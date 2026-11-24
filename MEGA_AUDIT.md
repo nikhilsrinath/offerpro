@@ -316,7 +316,7 @@ $ git ls-files | grep -E "^\.env"
 `.gitignore` contains `*.local` but **no `.env` entry**. The tracked file contains a live credential:
 
 ```
-VITE_NVIDIA_API_KEY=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
+VITE_NVIDIA_API_KEY=nvapi-[REDACTED]
 ```
 
 It is present across multiple commits in history (`cd8b4f0`, `f2ebe2d`).
