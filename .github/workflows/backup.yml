@@ -6,7 +6,8 @@
 #
 # Output: a GitHub Actions artifact per run, retained 90 days, containing
 #   db/edgeos-<date>.dump   pg_dump custom format (restore with pg_restore)
-#   storage/<bucket>/...    every object in the three buckets
+#   storage/<bucket>/...    every object in every bucket the app writes to (the
+#                           list in "Download Storage objects"; add new buckets there)
 #
 # Required repository secrets (Settings → Secrets and variables → Actions):
 #   SUPABASE_DB_URL            Direct Postgres connection string, session mode
@@ -102,7 +103,13 @@ jobs:
           const base = process.env.SUPABASE_URL.replace(/\/$/, '');
           const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
           const H = { apikey: key, Authorization: `Bearer ${key}` };
-          const buckets = ['org-branding', 'signatures', 'uploads'];
+          // Every bucket the migrations create. A bucket that does not exist on
+          // this project is skipped (list() returns nothing on 400/404), so the
+          // legacy 'uploads' entry is harmless where it is gone.
+          const buckets = [
+            'org-branding', 'signatures', 'announcements', 'employee-photos',
+            'library', 'project-files', 'receipts', 'uploads',
+          ];
 
           async function list(bucket, prefix) {
             const out = [];
