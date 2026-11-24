@@ -498,14 +498,25 @@ async function applyHrNotice(grant, document) {
 
     // Pay is a separate, admin-only table; a notice that names a new salary
     // updates it there rather than on the employee row.
+    //
+    // Only when an owner or admin wrote the notice. This write runs with the
+    // service role, and members may create and edit records, so without the
+    // check any member could set anyone's pay by issuing a notice and
+    // acknowledging it through its own link. A notice a member created or
+    // edited is still signed and its role change applied; the salary waits for
+    // an owner or admin, who are told so.
     if (document.new_salary) {
-      const { error: compErr } = await admin.from('employee_compensation')
-        .upsert({
-          employee_id: document.employee_id,
-          org_id: grant.org_id,
-          amount: Number(document.new_salary),
-        }, { onConflict: 'employee_id' });
-      if (compErr) console.warn('[api/portal] compensation not applied:', compErr.message);
+      if (await writtenOnlyByAdmins(grant)) {
+        const { error: compErr } = await admin.from('employee_compensation')
+          .upsert({
+            employee_id: document.employee_id,
+            org_id: grant.org_id,
+            amount: Number(document.new_salary),
+          }, { onConflict: 'employee_id' });
+        if (compErr) console.warn('[api/portal] compensation not applied:', compErr.message);
+      } else {
+        await notifySalaryPending(grant, document);
+      }
     }
     return;
   }
@@ -528,6 +539,60 @@ async function applyHrNotice(grant, document) {
       .eq('org_id', grant.org_id);
     if (error) console.warn('[api/portal] termination not applied:', error.message);
   }
+}
+
+const PAY_ROLES = new Set(['owner', 'admin']);
+
+/**
+ * True when every person who created or edited this record is, now, an owner
+ * or admin of its org. Read from audit_log, which app.write_audit() fills
+ * from auth.uid() inside the database (0068), so a client cannot forge it;
+ * rows with no actor are this server's own service-role writes (status,
+ * viewed-at) and do not count. No insert row, or a failed read, is a no:
+ * the salary then waits for an admin rather than being applied unchecked.
+ */
+async function writtenOnlyByAdmins(grant) {
+  const admin = supabaseAdmin();
+  const { data: rows, error } = await admin.from('audit_log')
+    .select('actor_id, action')
+    .eq('org_id', grant.org_id)
+    .eq('entity_type', 'records')
+    .eq('entity_id', grant.record_id);
+  if (error || !rows?.some((r) => r.action === 'records.insert')) return false;
+
+  const actors = [...new Set(rows.map((r) => r.actor_id).filter(Boolean))];
+  if (!actors.length) return false;
+
+  const { data: members, error: mErr } = await admin.from('memberships')
+    .select('user_id, role')
+    .eq('org_id', grant.org_id)
+    .in('user_id', actors);
+  if (mErr) return false;
+  return actors.every((id) => (members || []).some((m) => m.user_id === id && PAY_ROLES.has(m.role)));
+}
+
+/** Tells each owner and admin, and only them, that a notice's salary was not applied. */
+async function notifySalaryPending(grant, document) {
+  const admin = supabaseAdmin();
+  const { data: payAdmins } = await admin.from('memberships')
+    .select('user_id, role').eq('org_id', grant.org_id);
+  const recipients = (payAdmins || []).filter((m) => PAY_ROLES.has(m.role)).map((m) => m.user_id);
+  if (!recipients.length) return;
+
+  const who = document.issued_to || 'The employee';
+  const amount = `${currencySymbol()}${(Number(document.new_salary) || 0).toLocaleString(currencyLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const { error } = await admin.from('notifications').insert(recipients.map((userId) => ({
+    org_id: grant.org_id,
+    user_id: userId,
+    type: 'role_change_acknowledged',
+    title: `New salary for ${who} needs an owner or admin`,
+    message: `${who} acknowledged ${document.doc_number || 'the role change'} and the new role is applied. `
+      + `The new salary on it (${amount}) was not applied, because the notice was not issued and edited only by `
+      + `owners or admins. If it is correct, update pay on ${who}'s employee record.`,
+    record_id: grant.record_id,
+    financial_doc_id: null,
+  })));
+  if (error) console.warn('[api/portal] salary-pending notification not written:', error.message);
 }
 
 // employees.employment_type is an enum of four values; the offer forms speak in
