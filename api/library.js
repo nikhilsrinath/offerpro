@@ -19,14 +19,13 @@ import { logAiUsage } from './_lib/aiUsage.js';
 import { allowedResources } from './_lib/brainRetrieval.js';
 import { extractDocument, chunkMarkdown, leadSummary } from './_lib/libraryExtract.js';
 import { geminiGenerate, hasAiKey, AI_MODEL as MODEL } from './_lib/llm.js';
+import { aiLimitFor } from './_lib/aiLimits.js';
 
 export const config = { maxDuration: 60 };
 
 const BUCKET = 'library';
 // Inline data is capped by the API at ~20 MB per request, base64 included.
 const OCR_MAX_BYTES = 14 * 1024 * 1024;
-// Mirrors api/nvidia.js and api/brain.js.
-const AI_MESSAGE_LIMITS = { free: 10, pro: 50, max: Infinity };
 
 export default async function handler(req, res) {
   if (!methodIs(req, res, 'POST')) return undefined;
@@ -137,7 +136,7 @@ async function ocr(orgId, bytes, mimeType, hint, user) {
   if (meterErr) console.warn('[library] AI usage not counted:', meterErr.message);
   const { data: sub } = await supabaseAdmin()
     .from('subscriptions').select('plan').eq('org_id', orgId).maybeSingle();
-  const limit = AI_MESSAGE_LIMITS[sub?.plan || 'free'] ?? AI_MESSAGE_LIMITS.free;
+  const limit = aiLimitFor(sub?.plan || 'free');
   if (Number(used) > limit) {
     await logAiUsage({ orgId, user, surface: 'library', outcome: 'blocked' });
     throw new Error('Your plan\'s AI message limit is reached, so this file could not be read. Text documents are unaffected.');
