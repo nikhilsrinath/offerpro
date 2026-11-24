@@ -48,6 +48,12 @@ export default async function handler(req, res) {
   }
 }
 
+/** True when a storage path sits directly inside the org's own folder. */
+export function inOrgFolder(path, orgId) {
+  const p = String(path || '');
+  return !!orgId && p.startsWith(`${orgId}/`) && !/(^|\/)\.\.?(\/|$)/.test(p);
+}
+
 async function processDocument(orgId, docId, user) {
   const db = supabaseAdmin();
   const { data: doc, error } = await db.from('library_documents')
@@ -55,6 +61,10 @@ async function processDocument(orgId, docId, user) {
     .eq('id', docId).eq('org_id', orgId).maybeSingle();
   if (error) throw new HttpError(500, error.message);
   if (!doc) throw new HttpError(404, 'Document not found');
+  // The file is read with the service role, so the row's path is the only thing
+  // tying it to this org. Uploads always use '<org_id>/<uuid>.<ext>'; anything
+  // else is refused before it is downloaded (0117 enforces the same on write).
+  if (!inOrgFolder(doc.storage_path, orgId)) throw new HttpError(404, 'Document not found');
 
   await db.from('library_documents')
     .update({ extraction_status: 'processing', extraction_error: null }).eq('id', doc.id);
