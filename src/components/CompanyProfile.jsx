@@ -1077,7 +1077,7 @@ function SubHead({ t, icon, children }) {
   );
 }
 
-function ActionRow({ t, title, note, action, children }) {
+function ActionRow({ t, title, action, children }) {
   return (
     <div style={{ border: '1px solid ' + t.lineSoft, borderRadius: 10, padding: '12px 14px', background: t.panelAlt }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

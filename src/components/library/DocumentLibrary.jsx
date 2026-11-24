@@ -161,7 +161,6 @@ export default function DocumentLibrary() {
         setQueue((q) => [...jobs.map(({ file: _f, ...j }) => ({ ...j, state: j.error ? 'failed' : 'queued' })), ...q]);
         const set = (key, patch) => setQueue((q) => q.map((j) => (j.key === key ? { ...j, ...patch } : j)));
 
-        let ok = 0;
         // One at a time: each read can take a while, and a burst of parallel
         // reads is how a plan's AI allowance disappears on one drag-and-drop.
         for (const job of jobs) {
@@ -173,7 +172,6 @@ export default function DocumentLibrary() {
                     category: category !== 'all' ? category : 'general',
                     collection,
                 });
-                ok += 1;
                 set(job.key, { state: 'done', status: row.extraction_status, error: row.extraction_error });
                 setDocs((d) => [row, ...(d || []).filter((x) => x.id !== row.id)]);
             } catch (e) {

@@ -77,7 +77,9 @@ export default function Vendors() {
       if (!l.last || p.bill_date > l.last) l.last = p.bill_date;
     }
     for (const e of expenses) {
-      const l = e.vendor_id && out[e.vendor_id];
+      // A ternary, not `&&`: with `&&` the compiler cannot tell `l` from the
+      // hook-owned `e.vendor_id` and flags the += below as mutating it.
+      const l = e.vendor_id ? out[e.vendor_id] : null;
       if (!l) continue;
       l.billed += Number(e.amount) || 0;
       l.paid += Number(e.amount) || 0;

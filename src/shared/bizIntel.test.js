@@ -400,14 +400,14 @@ describe('the automatic run', () => {
   });
 
   it('the summary names figures it could not read', () => {
-    const data = {
+    const partial = {
       finance: {
         docs: [{ id: 'i1', type: 'invoice', status: 'sent', doc_number: 'INV-1', issue_date: '2026-10-14', due_date: '2026-10-30', grand_total: 11800, taxable_amount: 10000, amount_paid: 0, payments: [] }],
         purchases: [], expenses: [], income: [],
       },
       coverage: { docs: 'ok', income: 'ok', purchases: 'ok', expenses: 'not_visible' },
     };
-    const snap = buildSnapshot(data, { period: { id: 'custom', from: '2026-10-12', to: '2026-10-18' }, compare: { from: '2026-10-05', to: '2026-10-11' }, today: TODAY });
+    const snap = buildSnapshot(partial, { period: { id: 'custom', from: '2026-10-12', to: '2026-10-18' }, compare: { from: '2026-10-05', to: '2026-10-11' }, today: TODAY });
     const s = buildWeeklySummary(snap, 'Test Co');
     expect(s.title).toMatch(/^Business Intelligence Agent: week of /);
     expect(s.text).toMatch(/Invoiced: ₹11,800.00/);

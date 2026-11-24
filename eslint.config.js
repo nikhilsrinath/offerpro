@@ -65,9 +65,18 @@ export default defineConfig([
       // useToast) — the idiomatic shape, and splitting each into two files buys
       // nothing but a slightly faster hot reload of a provider nobody edits.
       // DEPT_PALETTE is a constant two screens import from TeamHierarchy.
+      // AuthContext / OrgContext are the contexts those providers create;
+      // useRailPin is the rail-pin hook beside its control; timing (KanbanChart)
+      // and projectSections / activeSection / projectRail (ProjectDetail) are
+      // small helpers other project screens import from the component they
+      // belong to.
       'react-refresh/only-export-components': ['error', {
         allowConstantExport: true,
-        allowExportNames: ['useAuth', 'useOrg', 'useToast', 'DEPT_PALETTE'],
+        allowExportNames: [
+          'useAuth', 'useOrg', 'useToast', 'DEPT_PALETTE',
+          'AuthContext', 'OrgContext', 'useRailPin',
+          'timing', 'projectSections', 'activeSection', 'projectRail',
+        ],
       }],
 
       // These two come from the React Compiler rule set bundled into
