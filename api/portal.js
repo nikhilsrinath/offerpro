@@ -3,6 +3,7 @@ import { sendError, readJsonBody, HttpError } from './_lib/auth.js';
 import { verifyToken } from './_lib/portalToken.js';
 import { recordFromRow, financialDocFromRow } from './_lib/docShape.js';
 import { currencySymbol, currencyLocale, setBaseCurrency } from '../src/shared/currency.js';
+import { withCurrencyScope } from './_lib/currencyScope.js';
 
 /**
  * The recipient portal's only door into the database.
@@ -23,7 +24,12 @@ const SIGNATURE_BUCKET = 'signatures';
 const BRANDING_BUCKET = 'org-branding';
 const SIGNED_URL_TTL = 60 * 60; // an hour, matching the app's signing elsewhere
 
-export default async function handler(req, res) {
+// Each request formats money in its own org's currency (see _lib/currencyScope.js).
+export default function handler(req, res) {
+  return withCurrencyScope(() => handle(req, res));
+}
+
+async function handle(req, res) {
   try {
     if (req.method === 'GET') return await getDocument(req, res);
     if (req.method === 'POST') return await postAction(req, res);
@@ -128,6 +134,16 @@ async function loadCompany(orgId, document, table) {
   return { ...(document.company_profile || {}), ...prune(company) };
 }
 
+/** Sets this request's base currency from the org (INR where 0091 is not applied). */
+async function applyOrgCurrency(orgId) {
+  const { data, error } = await supabaseAdmin()
+    .from('organizations').select('currency').eq('id', orgId).maybeSingle();
+  if (error && !/currency/.test(error.message || '')) {
+    console.warn('[api/portal] org currency not read:', error.message);
+  }
+  setBaseCurrency(data?.currency);
+}
+
 function prune(obj) {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== '' && v != null));
 }
@@ -165,10 +181,15 @@ async function signIfPresent(path) {
  * payment: it is the client's word until the org verifies it. It used to jump
  * straight to `advance_paid`, so an unverified claim read as money received.
  */
+//
+// Every action names its `types`, or a `notTypes` list. The three record
+// actions used to have neither, so an invoice link could send accept_offer and
+// push the invoice into a terminal `signed` status no payment could follow.
+// The lists match the buttons RecipientPortal shows for each document type.
 const ACTIONS = {
-  accept_offer:         { status: 'signed',             outcome: 'accepted',     signs: true },
-  acknowledge:          { status: 'acknowledged',       outcome: 'acknowledged', signs: true },
-  mou_sign:             { status: 'fully_signed',       outcome: 'accepted',     signs: true },
+  accept_offer:         { status: 'signed',             outcome: 'accepted',     signs: true, types: ['offer', 'offer_letter'] },
+  acknowledge:          { status: 'acknowledged',       outcome: 'acknowledged', signs: true, types: ['role_change', 'termination'] },
+  mou_sign:             { status: 'fully_signed',       outcome: 'accepted',     signs: true, types: ['mou'] },
   accept_quotation:     { status: 'accepted',           outcome: 'accepted',     signs: true, types: ['quotation'] },
   decline:              { status: 'declined',           outcome: 'declined',     notTypes: ['invoice', 'proforma'] },
   request_revision:     { status: 'revision_requested', types: ['quotation'] },
@@ -185,7 +206,8 @@ async function postAction(req, res) {
   const body = await readJsonBody(req);
   const { token, action, payload = {} } = body || {};
 
-  const spec = ACTIONS[action];
+  // Own keys only: ACTIONS['constructor'] is Object, which used to pass as an action.
+  const spec = typeof action === 'string' && Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : null;
   if (!spec) throw new HttpError(400, `Unknown action: ${action}`);
 
   const grant = await verifyToken(token, { requireScope: 'sign' });
@@ -204,6 +226,11 @@ async function postAction(req, res) {
   if (spec.signs && !payload.signature) {
     throw new HttpError(400, 'A signature is required.');
   }
+
+  // The notification below prints amounts in the org's currency. This used to
+  // be whatever an earlier GET on the same warm instance had left behind,
+  // possibly another org's; now it is read for this org, in this request.
+  await applyOrgCurrency(grant.org_id);
 
   // Claim the document before doing any of the work.
   //
