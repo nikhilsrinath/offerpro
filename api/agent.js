@@ -25,8 +25,14 @@ import { runChat, runResume } from './_lib/agent/loop.js';
 import { confirm, cancel, undo } from './_lib/agent/pipeline.js';
 import { loadMany, toCard } from './_lib/agent/actions.js';
 import { AGENT_MODEL } from './_lib/agent/model.js';
+import { withCurrencyScope } from './_lib/currencyScope.js';
 
-export default async function handler(req, res) {
+// Each request formats money in its own org's currency (see _lib/currencyScope.js).
+export default function handler(req, res) {
+  return withCurrencyScope(() => handle(req, res));
+}
+
+async function handle(req, res) {
   if (!methodIs(req, res, 'POST')) return undefined;
   let streaming = false;
   try {

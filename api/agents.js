@@ -65,6 +65,8 @@ import {
   recentRuns as opsRecentRuns, alertState as opsAlertState, runOpsForOrg, runOpsScheduled,
 } from './_lib/operations.js';
 
+import { withCurrencyScope } from './_lib/currencyScope.js';
+
 const MAIL = { loadOrgCredentials, claimQuota, smtpMessage };
 
 /** Constant-time check of the cron secret. */
@@ -76,7 +78,12 @@ export function cronAuthorized(req, secret = process.env.CRON_SECRET) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export default async function handler(req, res) {
+// Each request formats money in its own org's currency (see _lib/currencyScope.js).
+export default function handler(req, res) {
+  return withCurrencyScope(() => handle(req, res));
+}
+
+async function handle(req, res) {
   try {
     if (req.method === 'GET') {
       if (!process.env.CRON_SECRET) throw new HttpError(503, 'CRON_SECRET is not set; scheduled runs are disabled.');

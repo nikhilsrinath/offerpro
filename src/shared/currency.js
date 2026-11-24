@@ -7,8 +7,9 @@
 // hold whatever the org has always entered, and a foreign-currency cash entry
 // still keeps its own currency and rate beside the base figure.
 //
-// Isomorphic like the rest of src/shared: no browser globals. On the server
-// nothing calls setBaseCurrency, so it stays INR unless a request sets it.
+// Isomorphic like the rest of src/shared: no browser globals. On the server a
+// request that formats money calls setBaseCurrency inside withCurrencyScope()
+// (api/_lib/currencyScope.js), which keeps the value to that one request.
 
 export const CURRENCY_OPTIONS = [
   { code: 'INR', symbol: '₹', name: 'Indian Rupee', locale: 'en-IN' },
@@ -36,15 +37,33 @@ const DEFAULT = 'INR';
 
 let base = DEFAULT;
 
+// A server sets a per-request scope (api/_lib/currencyScope.js), so one org's
+// currency never leaks into another request handled by the same warm function
+// instance. The browser never sets one and keeps using `base`.
+let scope = null;
+
+/** Server only: `getStore` returns the current request's `{ base }`, or undefined outside one. */
+export function setCurrencyScope(getStore) {
+  scope = typeof getStore === 'function' ? getStore : null;
+}
+
+const cur = () => {
+  const store = scope ? scope() : undefined;
+  return store ? store.base : base;
+};
+
 const norm = (code) => String(code || '').trim().slice(0, 3).toUpperCase();
 
 /** Called by OrgContext whenever the active org (or its currency) changes. */
 export function setBaseCurrency(code) {
   const c = norm(code);
-  base = /^[A-Z]{3}$/.test(c) ? c : DEFAULT;
+  const next = /^[A-Z]{3}$/.test(c) ? c : DEFAULT;
+  const store = scope ? scope() : undefined;
+  if (store) store.base = next;
+  else base = next;
 }
 
-export const baseCurrency = () => base;
+export const baseCurrency = () => cur();
 
 /**
  * The currency a stored record is shown in. Every currency column defaults to
@@ -54,20 +73,20 @@ export const baseCurrency = () => base;
  */
 export const recordCurrency = (code) => {
   const c = norm(code);
-  return !c || c === DEFAULT ? base : c;
+  return !c || c === DEFAULT ? cur() : c;
 };
 
 /** "₹" for INR, "$" for USD; an unlisted code prints as "XYZ ". */
-export const currencySymbol = (code = base) => {
-  const c = norm(code) || base;
+export const currencySymbol = (code = cur()) => {
+  const c = norm(code) || cur();
   return BY_CODE[c]?.symbol ?? `${c} `;
 };
 
 /** The digit grouping a currency is read in: 1,00,000 for INR, 100,000 elsewhere. */
-export const currencyLocale = (code = base) => BY_CODE[norm(code) || base]?.locale || 'en-US';
+export const currencyLocale = (code = cur()) => BY_CODE[norm(code) || cur()]?.locale || 'en-US';
 
 /** A plain number grouped the way the base currency is read, no symbol. */
-export const groupNumber = (v, opts = {}, code = base) => (Number(v) || 0).toLocaleString(currencyLocale(code), opts);
+export const groupNumber = (v, opts = {}, code = cur()) => (Number(v) || 0).toLocaleString(currencyLocale(code), opts);
 
 /**
  * "₹31,800.00" / "$31,800.50". Money always shows two decimals (the user's
@@ -75,8 +94,8 @@ export const groupNumber = (v, opts = {}, code = base) => (Number(v) || 0).toLoc
  * to L / Cr / M / k. `digits` / `minDigits` can only add decimals, never drop
  * them below two.
  */
-export function formatCurrency(v, { currency = base, digits = 2, minDigits = 2 } = {}) {
-  const c = norm(currency) || base;
+export function formatCurrency(v, { currency = cur(), digits = 2, minDigits = 2 } = {}) {
+  const c = norm(currency) || cur();
   const n = Number(v) || 0;
   const s = n < 0 ? '−' : '';
   const max = Math.max(2, Number(digits) || 0);
@@ -86,15 +105,15 @@ export function formatCurrency(v, { currency = base, digits = 2, minDigits = 2 }
 }
 
 /** Kept for older callers: now the full figure, never L / Cr / M / k. */
-export function formatCurrencyShort(v, currency = base) {
+export function formatCurrencyShort(v, currency = cur()) {
   return formatCurrency(v, { currency });
 }
 
 /** "1,23,456.00": any figure shown to people, grouped, always two decimals. */
-export const fixed2 = (v, currency = base) => (Number(v) || 0).toLocaleString(currencyLocale(currency), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const fixed2 = (v, currency = cur()) => (Number(v) || 0).toLocaleString(currencyLocale(currency), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Kept for older callers (chart axes, tiles): the full figure, no scale suffix. */
-export function compactNumber(v, currency = base) {
+export function compactNumber(v, currency = cur()) {
   return fixed2(v, currency);
 }
 
