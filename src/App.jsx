@@ -69,6 +69,7 @@ import CalendarPage from './components/workspace/CalendarPage';
 import MyTasksPage from './components/workspace/MyTasksPage';
 import NotesPage from './components/workspace/NotesPage';
 import { HOME } from './components/shell/modules';
+import ErrorBoundary from './components/shared/ErrorBoundary';
 import { useTaskDeadlineMonitor } from './hooks/useTaskDeadlineMonitor';
 import { useTheme } from './hooks/useTheme';
 import { usePrefsReady } from './services/userPrefs';
@@ -651,6 +652,9 @@ function AppContent() {
             guide={openProject ? null : <PageGuide id={activePage === 'ai' ? `ai/${location.pathname.split('/')[2] || 'ask'}` : activePage} />}
             onToggleTheme={toggleTheme} onLogout={askLogout}
           >
+          {/* A page that throws shows a reload screen in its own area; the
+              rail and top bar stay usable, and moving to another page retries. */}
+          <ErrorBoundary resetKey={location.pathname}>
           <Routes>
             <Route index element={<Navigate to={HOME} replace />} />
             <Route path="dashboard" element={<Navigate to={HOME} replace />} />
@@ -748,6 +752,7 @@ function AppContent() {
             ))}
             <Route path="*" element={<Navigate to={HOME} replace />} />
           </Routes>
+          </ErrorBoundary>
           </ShellFrame>
         </div>
       </div>

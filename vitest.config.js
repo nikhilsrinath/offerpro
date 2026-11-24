@@ -4,6 +4,10 @@ import { defineConfig } from 'vitest/config';
 // and registers dev-server middleware for the api/ routes; none of it belongs in
 // a unit-test run, and all of it fails noisily without secrets present.
 export default defineConfig({
+  // The app is built with @vitejs/plugin-react (automatic JSX runtime); this
+  // config does not load that plugin, so tell esbuild the same, or a .jsx
+  // component imported by a test needs `React` in scope.
+  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
     // src/lib/supabase.js calls createClient() at import time and throws without
