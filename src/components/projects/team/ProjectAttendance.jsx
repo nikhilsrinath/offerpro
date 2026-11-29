@@ -92,7 +92,7 @@ export default function ProjectAttendance({ project, onOpen }) {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <Seg value={view} onChange={setView} label="Attendance" options={[
                 { id: 'sheet', label: 'Attendance' },
                 { id: 'leave', label: 'Leave' },
@@ -166,7 +166,7 @@ function LegacyProjectAttendance({ project, onOpen }) {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <Seg value={view} onChange={setView} label="Attendance view" options={[
                 { id: 'day', label: 'Day' },
                 { id: 'month', label: 'Month' },

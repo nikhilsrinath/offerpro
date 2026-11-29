@@ -174,7 +174,7 @@ export default function ProjectAnnouncements({ project }) {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <Row gap={8} wrap>
                 <Seg size="sm" value={show} onChange={setShow} label="Show" options={[
                     { id: 'board', label: 'Current' },

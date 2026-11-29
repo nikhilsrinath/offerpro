@@ -419,7 +419,7 @@ function AddVendor({ project, all, linked, onNew, onClose }) {
             {choices.length === 0 ? (
                 <p style={{ margin: 0, fontSize: 13, color: t.dim }}>Every vendor is already on this project. Create a new one instead.</p>
             ) : (
-                <div style={{ display: 'grid', gap: 12 }}>
+                <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                     <Field required label="An existing vendor">
                         <Select value={id} onChange={(e) => setId(e.target.value)} autoFocus>
                             <option value="">Choose…</option>

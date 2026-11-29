@@ -162,7 +162,8 @@ export default function PaymentStatus({ project }) {
     if (!scope) return null;
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        // minmax(0, 1fr): the page fits the screen and its wide table scrolls inside its box.
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <StatBand items={[
                 { label: 'Total project value', value: money(totals.value), note: totals.invoiced ? `${money(totals.invoiced)} invoiced` : 'nothing invoiced yet' },
                 { label: 'Amount received', value: money(totals.received), tone: totals.received ? 'up' : undefined },
@@ -242,7 +243,7 @@ function InvoiceRow({ r, money, files, project, show, span, open, onToggle, canP
                 <td style={td()}>
                     <button type="button" onClick={onToggle} aria-expanded={open} className="edge-btn" style={{
                         border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: MONO, fontSize: 12.5, color: t.text,
-                        textDecoration: 'underline', textUnderlineOffset: 3,
+                        textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap',
                     }}>{r.doc.doc_number}</button>
                     {r.share < 1 && <div style={{ fontSize: 10.5, color: t.faint }}>{Number(r.share * 100).toFixed(2)}% of the invoice</div>}
                 </td>
@@ -326,7 +327,7 @@ function AttachFile({ r, project, onClose }) {
         <Modal open onClose={onClose} width={440} title={`Attach to ${r.doc.doc_number}`}
             note="Kept with the invoice and in Project Documents"
             footer={<><Btn onClick={onClose}>Cancel</Btn><Btn primary disabled={!file || saving} onClick={save}>{saving ? 'Uploading…' : 'Attach'}</Btn></>}>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <Seg value={kind} onChange={setKind} label="Kind of file" options={[{ id: 'invoice', label: 'Invoice copy' }, { id: 'receipt', label: 'Payment receipt' }]} />
                 <input type="file" aria-label="File" onChange={(e) => setFile(e.target.files?.[0] || null)} />
             </div>

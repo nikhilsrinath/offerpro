@@ -70,7 +70,7 @@ export default function LeaveTab({ orgId, me, types, balances, requests, setRequ
   );
 
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
       <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
         {balances.length ? balances.map((b) => {
           const total = Number(b.quota) + Number(b.adjusted);

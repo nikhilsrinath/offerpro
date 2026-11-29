@@ -31,7 +31,7 @@ export default function PmOverview({ project, onOpen }) {
     const broken = sched.edges.filter((e) => e.violated).length;
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <StatBand items={[
                 { label: 'Complete', value: `${Number(total.progress).toFixed(2)}%`, note: `${total.done} of ${total.leaves} work items done` },
                 { label: 'Overdue', value: total.overdue, tone: total.overdue ? 'down' : undefined, note: 'work items past their finish' },

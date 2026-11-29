@@ -501,7 +501,7 @@ function FileDialog({ file, tags: known, onClose }) {
     return (
         <Modal open onClose={onClose} width={460} title="Rename & tag"
             footer={<><Btn onClick={onClose}>Cancel</Btn><Btn primary onClick={save}>Save</Btn></>}>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <Field required label="Name"><Input value={name} maxLength={255} onChange={(e) => setName(e.target.value)} /></Field>
                 <Field label="Tags" hint={known.length ? `Separate with commas. In use: ${known.slice(0, 8).join(', ')}` : 'Separate with commas, e.g. contract, signed'}>
                     <Input value={tags} onChange={(e) => setTags(e.target.value)} />

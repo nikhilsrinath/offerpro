@@ -196,7 +196,7 @@ export default function ProjectTemplates({ project, onOpen }) {
     ]);
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
         <ReadyTemplates project={project} />
         <SetupGate setup={setup} what="custom templates">
             <Panel title="Custom Templates" note={`${templates.length} written for this project`}

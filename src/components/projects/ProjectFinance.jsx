@@ -276,7 +276,8 @@ export default function ProjectFinanceStatus({ project, onOpen }) {
     }, [scope, period]);
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        // minmax(0, 1fr): the page keeps to the screen; nothing in it can widen it.
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <PeriodPicker value={periodId} onChange={setPeriodId} choices={choices}
                 note={`Before GST, in ${currencySymbol()}. Revenue is what was invoiced; collected cash is beside it.`} />
 
@@ -1048,7 +1049,8 @@ export function ProjectProfitLoss({ project }) {
     const pct = (v) => (v == null ? '' : `${Number(v).toFixed(2)}%`);
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        // minmax(0, 1fr): the page keeps to the screen; nothing in it can widen it.
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <PeriodPicker value={periodId} onChange={setPeriodId} choices={choices}
                 note={`Before GST, in ${currencySymbol()}. A split entry counts only this project’s share.`} />
             {loading ? <Loading /> : error ? (

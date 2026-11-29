@@ -37,7 +37,7 @@ export default function ProjectsTab({ orgId }) {
     if (rows.length === 0) return <Empty icon={FolderKanban}>You are not on any project right now.</Empty>;
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             {rows.map((p) => {
                 const upcoming = (p.milestones || []).filter((m) => m.status === 'pending' || m.status === 'in_progress').slice(0, 3);
                 return (

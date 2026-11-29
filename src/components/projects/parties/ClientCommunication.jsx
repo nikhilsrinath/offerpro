@@ -1,4 +1,4 @@
-import { Building2, SearchX } from 'lucide-react';
+import { Building2, SearchX, MessageSquare, CircleCheck } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -123,7 +123,7 @@ export default function ClientCommunication({ project }) {
 
     return (
         <SetupGate setup={setup} what="client communication">
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <Row gap={8} wrap>
                     <Seg value={view} onChange={setView} label="View" options={[
                         { id: 'general', label: 'General' },
@@ -170,7 +170,7 @@ export default function ClientCommunication({ project }) {
                             {filtered && <Btn size="sm" onClick={clear}>Clear</Btn>}
                         </Bar>
                         {timeline.length === 0 ? (
-                            <Empty icon={SearchX} action={!filtered && can.create && <Btn primary onClick={() => setEditing({ kind: 'comm' })}>Log the first one</Btn>}>
+                            <Empty icon={filtered ? SearchX : MessageSquare} action={!filtered && can.create && <Btn primary onClick={() => setEditing({ kind: 'comm' })}>Log the first one</Btn>}>
                                 {filtered ? 'Nothing matches these filters.' : 'Nothing logged yet. Record calls, emails and meetings with the client.'}
                             </Empty>
                         ) : (
@@ -288,7 +288,7 @@ function Approvals({ rows, clientName, can, onAdd, onEdit, onDelete }) {
                 <>
                     <TableBar lead={statusPick} />
                     <Panel>
-                        <Empty icon={SearchX} action={!rows.length && can.create && <Btn primary onClick={onAdd}>Send something for approval</Btn>}>
+                        <Empty icon={rows.length ? SearchX : CircleCheck} action={!rows.length && can.create && <Btn primary onClick={onAdd}>Send something for approval</Btn>}>
                             {rows.length ? 'Nothing with this status.' : 'Nothing sent for approval yet. Track designs, documents, milestones and quotes the client has to sign off.'}
                         </Empty>
                     </Panel>
@@ -402,7 +402,7 @@ function CommForm({ project, clients, contacts, row, defaultClient, onClose }) {
     return (
         <Modal open onClose={onClose} width={600} title={row ? 'Edit communication' : 'Log communication'}
             footer={<><Btn onClick={onClose}>Cancel</Btn><Btn primary disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Btn></>}>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <ClientField clients={clients} value={form.client_id} onChange={set('client_id')} />
                 <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
                     <Field required label="Date & time">
@@ -492,7 +492,7 @@ function ApprovalForm({ project, clients, row, defaultClient, onClose }) {
     return (
         <Modal open onClose={onClose} width={620} title={row ? 'Edit approval' : 'Send for approval'}
             footer={<><Btn onClick={onClose}>Cancel</Btn><Btn primary disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Btn></>}>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <ClientField clients={clients} value={form.client_id} onChange={set('client_id')} />
                 <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
                     <Field required label="Item">

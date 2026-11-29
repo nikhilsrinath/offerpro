@@ -171,7 +171,7 @@ export default function RaciPage({ project, onOpen }) {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <Row gap={8} wrap>
                 <Seg value={view} onChange={setView} label="View" options={[
                     { id: 'matrix', label: 'Who does what' }, { id: 'org', label: 'Reporting structure' },

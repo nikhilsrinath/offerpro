@@ -621,7 +621,7 @@ export default function WhiteboardPage({ project }) {
                 onFit={() => fit()} mapOn={mapOn} onMap={() => setMapOn((x) => !x)} />
 
             {items.length === 0 && !draft && (
-                <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
+                <div className="wb-hint" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
                     <div style={{ textAlign: 'center', maxWidth: 360, color: '#5B6675' }}>
                         <div style={{ fontSize: 15, fontWeight: 600, color: '#14293E', marginBottom: 6 }}>
                             {readOnly ? 'Nothing on this board yet' : 'Start the board'}

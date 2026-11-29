@@ -1482,6 +1482,9 @@
   .edge-shell main .platform-chips.is-filter { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
   .edge-shell main .platform-chips.is-filter > button { flex-shrink: 0; }
 
+  /* The whiteboard's first hint clears the tool palette on its left. */
+  .edge-shell main .wb-hint { padding: 0 12px 0 72px; }
+
   /* The ledger's Record buttons one under the other. */
   .edge-shell main .gl-record > div > div:first-child { grid-template-columns: minmax(0, 1fr) !important; flex-basis: 100% !important; }
 }

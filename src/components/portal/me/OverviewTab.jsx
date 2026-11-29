@@ -45,7 +45,7 @@ export default function OverviewTab({
   const firstName = (me.full_name || '').split(/\s+/)[0];
 
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
       {/* ── hero: who, and today ─────────────────────────────────────────── */}
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1.7fr) minmax(260px, 1fr)' }}>
         <div style={{

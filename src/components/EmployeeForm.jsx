@@ -314,7 +314,7 @@ export default function EmployeeForm({ onBack, onSuccess, employee }) {
 
     return (
         <Page>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 {/* Who they are and how to reach them, under a strip with their
                     photo, name and role as they are being filled in. */}
                 <Panel title="Personal details" note="Who they are and how to reach them" pad={16}>

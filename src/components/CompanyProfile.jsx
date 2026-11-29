@@ -759,7 +759,7 @@ export default function CompanyProfile() {
               </Panel>
 
               <Panel t={t} title="Account & data">
-                <div style={{ display: 'grid', gap: 12 }}>
+                <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                   <ActionRow t={t} title="Password" note="Change the password you sign in with, when you sign in with an email address."
                     action={!pw.open && <Btn onClick={() => setPw((p) => ({ ...p, open: true }))}><KeyRound size={13} /> Change password</Btn>}>
                     {pw.open && googleOnly && (

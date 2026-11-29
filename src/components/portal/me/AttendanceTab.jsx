@@ -32,7 +32,7 @@ export default function AttendanceTab({ monthKey, setMonthKey, rows, loading, na
   const listed = Object.values(rows || {}).sort((a, b) => b.work_date.localeCompare(a.work_date));
 
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <Btn size="sm" onClick={() => setMonthKey(shiftMonth(monthKey, -1))} title="Previous month"><ChevronLeft size={13} /></Btn>

@@ -50,7 +50,7 @@ export default function ProjectOverview({ project, onTab }) {
     const burn = burnVsTime(project, f?.budget_burn_pct ?? null, today);
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             {fin && f && (
                 <StatBand items={[
                     { label: 'Contract', value: money(f.contract_value) },
