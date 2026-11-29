@@ -8,11 +8,13 @@ import {
 } from './socialModel';
 import { useProjectRows } from './socialHooks';
 import { PlatformDots } from './socialUi';
+import SocialAccounts from './SocialAccounts';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Social › Overview: the project's social work at a glance. What goes out
    in the next two weeks, what is waiting for a yes, which campaigns are
-   live and what they cost, the next launch, and the latest audience.
+   live and what they cost, the next launch, and the latest audience. On
+   top, the brand's own accounts (SocialAccounts).
    ══════════════════════════════════════════════════════════════════════════ */
 
 const DAY = 86400000;
@@ -54,6 +56,8 @@ export default function SocialOverview({ project, onOpen }) {
 
     if (empty) {
         return (
+            <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+            <SocialAccounts project={project} />
             <Panel>
                 <Empty action={<Row gap={8} wrap style={{ justifyContent: 'center' }}>
                     <Btn primary onClick={() => onOpen('social-calendar')}>Plan the first post</Btn>
@@ -62,11 +66,13 @@ export default function SocialOverview({ project, onOpen }) {
                     Nothing here yet. Social keeps this project's content calendar, campaigns, launches and audience numbers in one place.
                 </Empty>
             </Panel>
+            </div>
         );
     }
 
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+            <SocialAccounts project={project} />
             <StatBand items={stats} />
             <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>
                 <Panel title="Coming up" note="Next 14 days" actions={<Btn size="sm" onClick={() => onOpen('social-calendar')}>Calendar</Btn>}>

@@ -197,6 +197,8 @@ begin
     insert into social_competitors (org_id, project_id, name) values (o, pj, 'Competitor ' || s);
     insert into social_metrics (org_id, project_id, platform, period)
       values (o, pj, 'linkedin', date_trunc('month', current_date)::date);
+    -- The project's own accounts (0125).
+    insert into social_accounts (org_id, project_id, platform, handle) values (o, pj, 'instagram', '@brand' || s);
 
     -- CRM deals (0113), on the `clients` permission. The insert writes the
     -- deal's own 'created' activity row too.
@@ -347,6 +349,8 @@ select c.table_name as tbl,
                                 when 'social_posts' then 'tasks'
                                 when 'social_competitors' then 'tasks'
                                 when 'social_metrics' then 'tasks'
+                                when 'social_accounts' then 'tasks'
+                                when 'employment_stints' then 'employees'
                                 when 'project_raci_items' then 'project_members'
                                 when 'project_raci_assignments' then 'project_members'
                                 when 'project_clients' then 'clients'
@@ -418,6 +422,11 @@ begin
       if t.tbl = 'project_members' then
         j := jsonb_set(jsonb_set(j, '{start_date}', to_jsonb((current_date - 400)::text)),
                        '{end_date}', to_jsonb((current_date - 399)::text));
+      end if;
+      -- A stint copy overlaps the original (and may be a second open one);
+      -- both are refused by its guard after RLS. Give it years of its own.
+      if t.tbl = 'employment_stints' then
+        j := jsonb_set(jsonb_set(j, '{started_on}', '"1990-01-01"'), '{ended_on}', '"1990-01-31"');
       end if;
       if t.tbl = 'project_allocations' then
         insert into income_entries (org_id, description, original_amount) values (o, 'Alloc probe', 10)

@@ -183,6 +183,10 @@ export function latestSnapshot(competitor, platform) {
 /** "Something went wrong" in words, for a save that the database refused. */
 export function socialError(e) {
     const m = e?.message || String(e || '');
+    if (/social_accounts/.test(m) && /relation|schema cache|does not exist/.test(m)) {
+        return 'Accounts are not set up on this database yet: migration 0125 has to be applied first.';
+    }
+    if (/social_accounts_named/.test(m)) return 'Add the handle or a link.';
     if (/social_(posts|campaigns|launches|competitors|metrics)/.test(m) && /relation|schema cache|does not exist/.test(m)) {
         return 'Social is not set up on this database yet: migration 0119 has to be applied first.';
     }
@@ -190,4 +194,39 @@ export function socialError(e) {
     if (/social_campaigns_dates/.test(m)) return 'The end date is before the start date.';
     if (/row-level security|permission denied|42501/.test(m)) return 'You do not have permission to do that.';
     return m || 'That did not save. Try again.';
+}
+
+/* ─── The project's own accounts (0125) ─────────────────────────────────── */
+
+// Where a handle lives on each platform: the profile link is built from it
+// when none is given. Google Business and Other have no handle to build from.
+const PROFILE = {
+    instagram: (h) => `https://www.instagram.com/${h}`,
+    facebook: (h) => `https://www.facebook.com/${h}`,
+    linkedin: (h) => `https://www.linkedin.com/${/^(company|in|school|showcase)\//i.test(h) ? h : `company/${h}`}`,
+    x: (h) => `https://x.com/${h}`,
+    youtube: (h) => `https://www.youtube.com/@${h}`,
+    threads: (h) => `https://www.threads.net/@${h}`,
+    pinterest: (h) => `https://www.pinterest.com/${h}`,
+    whatsapp: (h) => (h.replace(/\D/g, '').length >= 8 ? `https://wa.me/${h.replace(/\D/g, '')}` : null),
+};
+
+/** A link typed by hand, as a web address: `acme.com/x` gains https://; anything else is no link. */
+export function webLink(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return null;
+    if (/^https?:\/\/\S+\.\S+/i.test(v)) return v;
+    if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v)) return `https://${v}`;
+    return null;
+}
+
+/** The profile an account opens: its own link, else one built from the handle. */
+export function accountLink(account) {
+    const own = webLink(account?.url);
+    if (own) return own;
+    const typed = webLink(account?.handle);
+    if (typed) return typed;
+    const h = String(account?.handle || '').trim().replace(/^@/, '').replace(/^\/+|\/+$/g, '');
+    if (!h || (account.platform !== 'whatsapp' && /\s/.test(h))) return null;
+    return PROFILE[account?.platform]?.(h) || null;
 }

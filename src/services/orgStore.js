@@ -594,6 +594,19 @@ const SECTIONS = {
       snapshots: jsonList(i.snapshots),
     }),
   },
+  // The project's own accounts (0125).
+  social_accounts: {
+    table: 'social_accounts',
+    order: 'created_at',
+    fromRow: (r) => ({
+      id: r.id, project_id: r.project_id, platform: r.platform, handle: r.handle || '', url: r.url || '',
+      created_at: r.created_at, updated_at: r.updated_at,
+    }),
+    toRow: (i) => ({
+      project_id: i.project_id, platform: i.platform || 'other',
+      handle: nn(String(i.handle || '').trim()), url: nn(String(i.url || '').trim()),
+    }),
+  },
   social_metrics: {
     table: 'social_metrics',
     order: 'period',

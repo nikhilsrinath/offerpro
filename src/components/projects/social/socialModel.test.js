@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     monthGrid, dayKey, prevMonth, readiness, engagementRate, change, latestFigures, sumOf, latestSnapshot,
-    toLocalInput, fromLocalInput, socialError,
+    toLocalInput, fromLocalInput, socialError, accountLink, webLink,
 } from './socialModel';
 
 describe('monthGrid', () => {
@@ -79,5 +79,30 @@ describe('socialError', () => {
     it('explains a missing migration and a duplicate month', () => {
         expect(socialError({ message: 'relation "public.social_posts" does not exist' })).toMatch(/0119/);
         expect(socialError({ message: 'duplicate key value violates unique constraint "social_metrics_one_per_month"' })).toMatch(/already has figures/);
+    });
+});
+
+describe('accountLink', () => {
+    it('builds the profile from a handle', () => {
+        expect(accountLink({ platform: 'instagram', handle: '@acme.in' })).toBe('https://www.instagram.com/acme.in');
+        expect(accountLink({ platform: 'linkedin', handle: 'acme' })).toBe('https://www.linkedin.com/company/acme');
+        expect(accountLink({ platform: 'linkedin', handle: 'in/ravi' })).toBe('https://www.linkedin.com/in/ravi');
+        expect(accountLink({ platform: 'youtube', handle: '@acmeindia' })).toBe('https://www.youtube.com/@acmeindia');
+        expect(accountLink({ platform: 'whatsapp', handle: '+91 98450 12345' })).toBe('https://wa.me/919845012345');
+    });
+    it('prefers the link given, and takes a link typed as the handle', () => {
+        expect(accountLink({ platform: 'instagram', handle: '@acme', url: 'https://instagram.com/acme_official' })).toBe('https://instagram.com/acme_official');
+        expect(accountLink({ platform: 'facebook', handle: 'facebook.com/acme' })).toBe('https://facebook.com/acme');
+    });
+    it('opens nothing it cannot place', () => {
+        expect(accountLink({ platform: 'google_business', handle: 'Acme Store' })).toBe(null);
+        expect(accountLink({ platform: 'other', handle: 'acme' })).toBe(null);
+        expect(accountLink({ platform: 'instagram', url: 'javascript:alert(1)' })).toBe(null);
+    });
+    it('takes only web addresses as links', () => {
+        expect(webLink('acme.com/about')).toBe('https://acme.com/about');
+        expect(webLink('http://acme.com')).toBe('http://acme.com');
+        expect(webLink('javascript:alert(1)')).toBe(null);
+        expect(webLink('@acme')).toBe(null);
     });
 });
