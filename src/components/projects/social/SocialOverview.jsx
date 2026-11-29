@@ -52,7 +52,7 @@ export default function SocialOverview({ project, onOpen }) {
 
     const stats = [
         { label: 'Posts in the next 7 days', value: thisWeek, note: `${upcoming.length} in the next 14` },
-        { label: 'Waiting for approval', value: waiting.length, note: `${waiting.filter((p) => p.status === 'client_review').length} with the client` },
+        { label: 'Waiting for approval', value: waiting.length, note: project.client_id ? `${waiting.filter((p) => p.status === 'client_review').length} with the client` : 'With the team' },
         { label: 'Live campaigns', value: live.length, note: fin && live.length ? `${money(live.reduce((s, c) => s + (Number(c.spent) || 0), 0))} spent` : `${campaigns.length} in all` },
         {
             label: 'Followers', value: count(followers),

@@ -8,11 +8,11 @@ import { fmtDate } from '../../financial/financeHooks';
 import { useToast } from '../../shared/Toast';
 import { orgStore } from '../../../services/orgStore';
 import {
-    PLATFORMS, POST_STATUSES, postStatusOf, platformOf, monthGrid, dayKey, dayOf, timeOf, toLocalInput, fromLocalInput, socialError,
+    PLATFORMS, POST_STATUSES, postStatusesFor, postStatusOf, platformOf, monthGrid, dayKey, dayOf, timeOf, toLocalInput, fromLocalInput, socialError,
     webLink, monthLabel,
 } from './socialModel';
 import { useProjectRows, useSocialAccess } from './socialHooks';
-import { PlatformChips, PlatformDots, PlatformTag, PlatformBadge, Gap, FormError, GroupField } from './socialUi';
+import { PlatformChips, PlatformTag, PlatformBadge, Gap, FormError, GroupField } from './socialUi';
 import PostCard from './PostCard';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -30,7 +30,7 @@ import PostCard from './PostCard';
 
 const MAX_IN_DAY = 3;
 const VIEW_KEY = 'opstead.social.calendarView';
-const VIEWS = ['board', 'month', 'list'];
+const VIEWS = ['month', 'board', 'list'];
 const savedView = () => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.includes(v) ? v : null; } catch { return null; } };
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -91,6 +91,7 @@ export default function ContentCalendar({ project }) {
         scheduled_at: day ? fromLocalInput(`${day}T10:00`) : null,
     });
     const campaignById = useMemo(() => Object.fromEntries(campaigns.map((c) => [c.id, c])), [campaigns]);
+    const statuses = postStatusesFor(project, posts.map((p) => p.status));
 
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
@@ -114,10 +115,10 @@ export default function ContentCalendar({ project }) {
                         <Btn size="sm" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={15} /></Btn>
                     </Row>
                     <Btn size="sm" onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}>Today</Btn>
-                    <Seg label="View" value={view} onChange={setView} options={[{ id: 'board', label: 'Board' }, { id: 'month', label: 'Month' }, { id: 'list', label: 'List' }]} />
+                    <Seg label="View" value={view} onChange={setView} options={[{ id: 'month', label: 'Month' }, { id: 'board', label: 'Board' }, { id: 'list', label: 'List' }]} />
                     <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 168 }}>
                         <option value="">Every status</option>
-                        {POST_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                        {statuses.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                     </Select>
                 </>}
             </Toolbar>
@@ -127,7 +128,7 @@ export default function ContentCalendar({ project }) {
                 <History posts={posts.filter((p) => !platforms.length || p.platforms.some((x) => platforms.includes(x)))}
                     platforms={platforms} range={range} onOpen={setEditing} />
             ) : board ? (
-                <Board posts={[...inMonth, ...undated]} only={status}
+                <Board posts={[...inMonth, ...undated]} only={status} statuses={statuses}
                     campaignById={campaignById} access={access} onOpen={setEditing}
                     onNew={(st) => setEditing({ project_id: project.id, status: st, platforms: platforms.length ? platforms : [], scheduled_at: null })} />
             ) : view === 'month' ? (
@@ -187,7 +188,7 @@ export default function ContentCalendar({ project }) {
                         </Empty>
                     </Panel>
                 ) : (
-                    <PostTable posts={inMonth} campaignById={campaignById} access={access} onOpen={setEditing} dated
+                    <PostTable posts={inMonth} statuses={statuses} campaignById={campaignById} access={access} onOpen={setEditing} dated
                         lead={<TableTitle note={`${inMonth.length}`}>{`Posts in ${monthName}`}</TableTitle>} />
                 )
             )}
@@ -197,7 +198,7 @@ export default function ContentCalendar({ project }) {
                     <Empty>No ideas waiting. Jot one down here and give it a date when it is ready.</Empty>
                 </Panel>
             ) : (
-                <PostTable posts={undated} campaignById={campaignById} access={access} onOpen={setEditing}
+                <PostTable posts={undated} statuses={statuses} campaignById={campaignById} access={access} onOpen={setEditing}
                     lead={<TableTitle note={`${undated.length}`}>Ideas and unscheduled posts</TableTitle>}
                     actions={access.edit && <Btn onClick={() => newPost(null)}>Add idea</Btn>} />
             )}
@@ -221,7 +222,10 @@ function PostChip({ post, onOpen }) {
         }}>
             <span style={{ color: t.faint, flexShrink: 0 }}>{timeOf(post.scheduled_at)}</span>
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{post.title}</span>
-            <PlatformDots ids={post.platforms} />
+            <span style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
+                {post.platforms.slice(0, 3).map((x) => <PlatformBadge key={x} id={x} size={16} />)}
+                {post.platforms.length > 3 && <span style={{ fontSize: 10.5, color: t.faint, alignSelf: 'center' }}>+{post.platforms.length - 3}</span>}
+            </span>
         </button>
     );
 }
@@ -231,18 +235,18 @@ function PostChip({ post, onOpen }) {
  * Dragging a card to another column moves the post; one that needs a date
  * or a platform there opens for them instead.
  */
-function Board({ posts, only, campaignById, access, onOpen, onNew }) {
+function Board({ posts, only, statuses, campaignById, access, onOpen, onNew }) {
     const t = useT();
     const toast = useToast();
     const [drag, setDrag] = useState(null);      // the post being dragged
     const [over, setOver] = useState(null);      // the column under it
     const [allPublished, setAllPublished] = useState(false);
-    const columns = useMemo(() => POST_STATUSES.filter((s) => !only || s.id === only).map((s) => {
+    const columns = useMemo(() => statuses.filter((s) => !only || s.id === only).map((s) => {
         const list = posts.filter((p) => p.status === s.id).sort((a, b) => (s.id === 'published'
             ? String(b.scheduled_at || b.published_at || '').localeCompare(String(a.scheduled_at || a.published_at || ''))
             : String(a.scheduled_at || '9').localeCompare(String(b.scheduled_at || '9'))));
         return { ...s, list };
-    }), [posts, only]);
+    }), [posts, only, statuses]);
 
     const move = async (post, status) => {
         if (!post || post.status === status) return;
@@ -409,7 +413,7 @@ const linkStyle = (t) => ({
     background: t.soft, color: t.softText, fontSize: 12, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap',
 });
 
-function PostTable({ posts, campaignById, access, onOpen, dated, lead, actions }) {
+function PostTable({ posts, statuses = POST_STATUSES, campaignById, access, onOpen, dated, lead, actions }) {
     const toast = useToast();
     const setStatus = async (p, status) => {
         try { await orgStore.updateItem('social_posts', p.id, { status }); toast('Status changed', 'success'); } catch (e) { toast(socialError(e), 'error'); }
@@ -433,7 +437,7 @@ function PostTable({ posts, campaignById, access, onOpen, dated, lead, actions }
                                 {access.edit ? (
                                     <Select aria-label={`Status of ${p.title}`} value={p.status} style={{ width: 150, height: 27 }}
                                         onChange={(e) => setStatus(p, e.target.value)}>
-                                        {POST_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                                        {statuses.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                                     </Select>
                                 ) : <Status tone={postStatusOf(p.status).tone}>{postStatusOf(p.status).label}</Status>}
                             </Td>
@@ -449,7 +453,7 @@ function PostTable({ posts, campaignById, access, onOpen, dated, lead, actions }
     );
 }
 
-export function PostSheet({ post, campaigns, access, onClose }) {
+export function PostSheet({ project, post, campaigns, access, onClose }) {
     const toast = useToast();
     const isEdit = !!post.id;
     const ro = !access.edit;
@@ -516,7 +520,7 @@ export function PostSheet({ post, campaigns, access, onClose }) {
                     <Field label="Date and time" hint="Leave empty to keep it as an idea"><Input type="datetime-local" value={form.when} onChange={set('when')} /></Field>
                     <Field label="Status">
                         <Select value={form.status} onChange={set('status')}>
-                            {POST_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                            {postStatusesFor(project, [post.status]).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                         </Select>
                     </Field>
                     <Field label="Owner">

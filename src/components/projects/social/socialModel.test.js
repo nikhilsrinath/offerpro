@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     monthGrid, dayKey, prevMonth, readiness, engagementRate, change, latestFigures, sumOf, latestSnapshot,
-    toLocalInput, fromLocalInput, socialError, accountLink, webLink,
+    toLocalInput, fromLocalInput, socialError, accountLink, webLink, postStatusesFor,
 } from './socialModel';
 
 describe('monthGrid', () => {
@@ -104,5 +104,14 @@ describe('accountLink', () => {
         expect(webLink('http://acme.com')).toBe('http://acme.com');
         expect(webLink('javascript:alert(1)')).toBe(null);
         expect(webLink('@acme')).toBe(null);
+    });
+});
+
+describe('postStatusesFor', () => {
+    it('leaves out client approval on an internal project, unless a post is there', () => {
+        const ids = (l) => l.map((s) => s.id);
+        expect(ids(postStatusesFor({ client_id: null }))).not.toContain('client_review');
+        expect(ids(postStatusesFor({ client_id: 'c1' }))).toContain('client_review');
+        expect(ids(postStatusesFor({ client_id: null }, ['client_review']))).toContain('client_review');
     });
 });

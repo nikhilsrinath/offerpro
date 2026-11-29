@@ -31,6 +31,13 @@ export const POST_STATUSES = [
     { id: 'published', label: 'Published', tone: 'up' },
 ];
 export const postStatusOf = (id) => POST_STATUSES.find((s) => s.id === id) || POST_STATUSES[0];
+/**
+ * The statuses a project's posts go through: an internal project (no
+ * client) has no client to approve, so no Client approval, unless a post
+ * already sits there (`keep`), so it is never stranded.
+ */
+export const postStatusesFor = (project, keep = []) => POST_STATUSES.filter((s) =>
+    s.id !== 'client_review' || !!project?.client_id || keep.includes('client_review'));
 /** Waiting on someone to say yes: the team, or the client. */
 export const awaitingApproval = (p) => p.status === 'review' || p.status === 'client_review';
 
