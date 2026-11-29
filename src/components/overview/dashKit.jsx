@@ -480,10 +480,15 @@ export function Tile({ icon: Icon, label, value, exact, delta, foot, spark, spar
                 <span style={{ fontSize: 12.5, fontWeight: 500, color: t.dim, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{titleCase(label)}</span>
                 {delta && !arrange && <span className="ov-pill" style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 99, background: t.panelAlt, border: '1px solid ' + t.line, flexShrink: 0 }}>{delta}</span>}
             </span>
-            <span style={{
-                fontSize: hero ? 26 : big ? 22 : 20, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1,
-                color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
-            }}>{value}</span>
+            {value == null || value === '' || value === '-' ? (
+                // No figure: said in words at the figure's height, not a lone dash.
+                <span style={{ fontSize: 14, fontWeight: 600, color: t.dim, lineHeight: hero ? '26px' : big ? '22px' : '20px', whiteSpace: 'nowrap' }}>No data yet</span>
+            ) : (
+                <span style={{
+                    fontSize: hero ? 26 : big ? 22 : 20, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1,
+                    color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
+                }}>{value}</span>
+            )}
             {spark && (
                 <span style={{ display: 'block', marginTop: big ? 'auto' : undefined }}>
                     <Spark values={spark} color={color} bars={sparkBars} height={hero ? 96 : big ? 56 : 28} />

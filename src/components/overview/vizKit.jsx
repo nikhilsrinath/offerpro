@@ -1,3 +1,4 @@
+import { ChartNoAxesColumn } from 'lucide-react';
 import React, { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
 import { MONO, useT } from '../ui/edgeUtils';
 import { fmtAxis } from './overviewModel';
@@ -715,7 +716,9 @@ export function EmptyNote({ children }) {
     const { t } = useViz();
     return (
         <div style={{ padding: '26px 8px', display: 'grid', placeItems: 'center' }}>
-            <span style={{ fontSize: 12.5, color: t.faint, padding: '6px 14px', borderRadius: 99, background: t.panelAlt, border: '1px dashed ' + t.lineStrong }}>{children}</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: t.faint, padding: '6px 14px', borderRadius: 99, background: t.panelAlt, border: '1px dashed ' + t.lineStrong }}>
+                <ChartNoAxesColumn size={14} aria-hidden="true" />{children}
+            </span>
         </div>
     );
 }

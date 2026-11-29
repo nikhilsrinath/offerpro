@@ -218,7 +218,17 @@ button.w-li:hover .w-t, button.w-li:focus-visible .w-t { text-decoration: underl
 .w-link:hover { color: var(--text); }
 .w-link svg { transition: transform .15s; }
 .w-link:hover svg { transform: translateX(2px); }
-.w-empty { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.w-empty { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+/* Its icon: a small light-blue disc (teal for the good kind of empty). */
+.w-empty-icon { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; background: var(--brand-soft-l); color: var(--brand-soft-text-l); }
+.w-empty-icon.is-done { background: var(--brand-teal-soft-l); color: var(--brand-teal-btn); }
+[data-theme="dark"] .w-empty-icon { background: var(--brand-soft-d); color: var(--brand-soft-text-d); }
+[data-theme="dark"] .w-empty-icon.is-done { background: var(--brand-teal-soft-d); }
+/* While a widget's data loads: grey lines, breathing unless motion is down. */
+.w-skeleton { align-items: stretch; gap: 10px; }
+.w-skeleton i { display: block; height: 10px; border-radius: 6px; background: var(--line); animation: w-breathe 1.4s ease-in-out infinite; }
+@keyframes w-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .w-skeleton i { animation: none; } }
 
 /* ask EdgeBrain */
 .w-ask { display: flex; align-items: center; gap: 4px; padding: 2px 2px 2px 10px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
