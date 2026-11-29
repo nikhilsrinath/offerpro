@@ -25,9 +25,9 @@ export default function EmploymentHistory({ emp, former = false }) {
     const departments = useSection('departments');
     const stints = useMemo(() => stintsFor(all, emp), [all, emp]);
     const latest = stints[stints.length - 1];
-    const role = orgStore.getRole();
-    const canWrite = ['owner', 'admin', 'member'].includes(role);
-    const canDelete = ['owner', 'admin'].includes(role);
+    // The same access as people themselves (0123: the employees permission).
+    const canWrite = orgStore.can('employees', 'create') && orgStore.can('employees', 'edit');
+    const canDelete = orgStore.can('employees', 'delete');
     // Until the database has their stints (a record it has not reached yet),
     // there is nothing here to edit.
     const loaded = stints.length > 0 && !stints[0].synthetic;

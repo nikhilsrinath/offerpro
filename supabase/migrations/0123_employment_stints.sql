@@ -25,11 +25,12 @@
 --                            former employee, the exit date and reason.
 --     Earlier stints are history only: adding or correcting one touches
 --     nothing else.
---   · Read as employees are (any member); written by those who can write
---     employees; deleted by owner/admin. Audited.
+--   · Exactly the access employees have, from the permission matrix: who can
+--     view, add, edit or delete people can do the same to their stints.
+--     Audited.
 --   · Everyone gets their present record as their first stint.
 --
--- Needs 0001, 0002, 0003, 0020. Safe to run again.
+-- Needs 0001, 0020, 0027. Safe to run again.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 create table if not exists public.employment_stints (
@@ -52,21 +53,9 @@ create index if not exists employment_stints_emp_idx on public.employment_stints
 create unique index if not exists employment_stints_one_open
   on public.employment_stints (employee_id) where ended_on is null;
 
-alter table public.employment_stints enable row level security;
-alter table public.employment_stints force row level security;
-
-drop policy if exists employment_stints_select on public.employment_stints;
-create policy employment_stints_select on public.employment_stints for select to authenticated
-  using (app.is_member(org_id));
-drop policy if exists employment_stints_insert on public.employment_stints;
-create policy employment_stints_insert on public.employment_stints for insert to authenticated
-  with check (app.can_write(org_id));
-drop policy if exists employment_stints_update on public.employment_stints;
-create policy employment_stints_update on public.employment_stints for update to authenticated
-  using (app.can_write(org_id)) with check (app.can_write(org_id));
-drop policy if exists employment_stints_delete on public.employment_stints;
-create policy employment_stints_delete on public.employment_stints for delete to authenticated
-  using (app.is_admin(org_id));
+-- The same access as employees (view / create / edit / delete), from the
+-- organization's permission matrix (0026, 0027).
+select app.secure_tenant_table('public.employment_stints'::regclass, 'employees');
 
 grant select, insert, update, delete on public.employment_stints to authenticated;
 
