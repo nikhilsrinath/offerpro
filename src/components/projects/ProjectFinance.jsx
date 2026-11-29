@@ -28,7 +28,7 @@ import {
 import { useToast } from '../shared/Toast';
 import { useProjectScope } from './projectScope';
 import { currencySymbol } from '../../shared/currency.js';
-import { isReceiptShare } from '../../shared/invoiceReceipt.js';
+import { isReceiptShare, linkedEntryOf } from '../../shared/invoiceReceipt.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Two of a project's finance pages: Financial Status and Profit & Loss,
@@ -107,6 +107,9 @@ function useSources() {
         // A share of a client receipt laid over the invoice (0110) is not a
         // receipt of its own: the receipt is on the ledger already.
         const paidOn = (d) => (d.payments || []).filter((p) => p.confirmed_at && Number(p.amount) > 0 && !isReceiptShare(p));
+        // TDS the client withheld (0124), by the receipt it is on: a payment
+        // recorded from one (Mark Paid) carries it inside its amount.
+        const tdsOfEntry = Object.fromEntries(income.filter((e) => Number(e.tds_amount) > 0).map((e) => [e.id, Number(e.tds_amount)]));
         return [
             ...invoices.map((d) => ({
                 type: 'invoice', id: d.id, date: d.issue_date, net: Number(d.taxable_amount) || 0, gross: Number(d.grand_total) || 0,
@@ -124,9 +127,12 @@ function useSources() {
                 party: d.clientName || clientName[d.customer_id] || '', kind: 'Receipt',
                 number: d.doc_number || d.invoiceNumber || '', client_id: d.customer_id, created: p.created_at || '',
                 receiptNo: p.reference || '', method: p.method || '',
+                tds: tdsOfEntry[linkedEntryOf(p)] || 0,
             }))),
             ...income.map((e) => ({
                 type: 'income_entry', id: e.id, date: e.received_on, net: netOfTax(e), gross: Number(e.amount) || 0,
+                // 0124: not inside gross, the cash. On the Client ledger it is paid all the same.
+                tds: Number(e.tds_amount) || 0,
                 party: clientName[e.client_id] || vendorName[e.vendor_id] || PAID_TO[e.paid_to] || e.description || '', kind: typeOfCategory(e.category), subKind: categoryLabel(e.category),
                 number: e.reference || '', client_id: e.client_id, vendor_id: e.vendor_id || null, description: e.description || '', created: e.created_at || '',
                 // 0118: Miscellaneous or Internal Purpose, from no client.
@@ -511,7 +517,12 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
                 const valueOf = (p) => (!p.s || p.s.void ? 0
                     : p.a.mode === 'full' ? p.s.gross
                         : (Number(p.a.amount) || 0) * (p.s.net > 0 ? p.s.gross / p.s.net : 1));
-                const value = parts.reduce((n, p) => n + valueOf(p), 0);
+                // TDS the client withheld (0124) settles what they owe as the cash
+                // does: on the Client ledger a receipt counts both (a Mark Paid
+                // payment already has it inside its amount). `tds` is that part.
+                const tdsOf = (p) => (sales && p.s?.tds > 0 && p.s.gross > 0 ? p.s.tds * (valueOf(p) / p.s.gross) : 0);
+                const tds = parts.reduce((n, p) => n + tdsOf(p), 0);
+                const value = parts.reduce((n, p) => n + valueOf(p) + (p.a.source_type === 'income_entry' ? tdsOf(p) : 0), 0);
                 const billOf = (p) => (String(p.s?.settles || '').startsWith('purchase_invoice:') ? sourceById[p.s.settles] : null);
                 // What each entry of a grouped payment did, for the row's note.
                 const breakdown = parts.length > 1
@@ -545,7 +556,7 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
                     : toNoVendor ? `${PAID_TO[s.paidTo].toLowerCase()}, ${a.source_type === 'income_entry' ? 'not from a client' : 'not paid to a vendor'}` : '';
                 const before = out.length ? out[out.length - 1].balance : 0;
                 out.push({
-                    a, s, parts, value, credit, settles, other, aside, pays, breakdown,
+                    a, s, parts, value, tds, credit, settles, other, aside, pays, breakdown,
                     balance: settles ? before : before + (credit ? value : -value) * sign,
                     splitCount: company ? 0 : allocations.filter((x) => x.source_type === a.source_type && x.source_id === a.source_id).length,
                     projects: company ? projectsOf[s ? keyOf(s) : `${a.source_type}:${a.source_id}`] || [] : null,
@@ -592,6 +603,8 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
         const counted = shown.filter((r) => !r.settles);
         const debit = counted.filter((r) => !r.credit).reduce((n, r) => n + r.value, 0);
         const credit = counted.filter((r) => r.credit).reduce((n, r) => n + r.value, 0);
+        // Of the credit, the TDS clients withheld (0124): paid, not received in cash.
+        const tds = counted.filter((r) => r.credit).reduce((n, r) => n + (r.tds || 0), 0);
         // The GST on the bills and invoices shown, at the share of each that is shown.
         const tax = counted.reduce((n, r) => n + (r.s?.tax && r.s.gross > 0 ? r.s.tax * (r.value / r.s.gross) : 0), 0);
         // What is still owed on the invoices shown, at the share of each that is shown.
@@ -609,14 +622,14 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
             if (r.credit) p.credit += r.value; else p.debit += r.value;
         });
         return {
-            debit, credit, balance: credit - debit, tax, due, other, otherCount,
+            debit, credit, tds, balance: credit - debit, tax, due, other, otherCount,
             inCount: counted.filter((r) => r.credit).length, outCount: counted.filter((r) => !r.credit).length,
             byParty: Object.values(byParty).map((p) => ({ ...p, balance: (p.credit - p.debit) * sign })),
         };
     }, [shown, sign]);
     // The tiles above the ledger show these same totals, so the two never disagree.
     useEffect(() => {
-        onTotals?.({ credit: closing.credit, debit: closing.debit, balance: closing.balance * sign, tax: closing.tax, due: closing.due, other: closing.other, otherCount: closing.otherCount, inCount: closing.inCount, outCount: closing.outCount, byParty: closing.byParty });
+        onTotals?.({ credit: closing.credit, tds: closing.tds, debit: closing.debit, balance: closing.balance * sign, tax: closing.tax, due: closing.due, other: closing.other, otherCount: closing.otherCount, inCount: closing.inCount, outCount: closing.outCount, byParty: closing.byParty });
     }, [onTotals, closing, sign]);
 
     // A project's ledger is a view of the company's entries, so deleting here
@@ -739,7 +752,12 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
     );
 
     const amount = (r, show) => (show
-        ? <span style={{ color: r.settles ? t.faint : t.text }}>{money(r.value, 2)}</span>
+        ? (
+            <span style={{ color: r.settles ? t.faint : t.text }}>
+                {money(r.value, 2)}
+                {r.tds > 0.005 && <span style={{ display: 'block', fontSize: 11, color: t.faint }}>incl. {money(r.tds, 2)} TDS</span>}
+            </span>
+        )
         : null);
 
     const exportBtn = <Btn size={toolbar ? 'md' : 'sm'} onClick={exportCsv}><Download size={14} aria-hidden="true" /> Export</Btn>;

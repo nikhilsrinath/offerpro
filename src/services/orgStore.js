@@ -1001,6 +1001,8 @@ const SECTIONS = {
       ...('receipt_number' in r ? { receipt_number: r.receipt_number || '' } : {}),
       // 0098, money back from a vendor.
       ...('vendor_id' in r ? { vendor_id: r.vendor_id || null } : {}),
+      // 0124: TDS the client withheld, and the rate it was worked out at.
+      ...('tds_amount' in r ? { tds_amount: Number(r.tds_amount) || 0, tds_rate: r.tds_rate == null ? null : Number(r.tds_rate) } : {}),
       // 0118: Miscellaneous or Internal Purpose, present only when the database has the column.
       ...('paid_to' in r ? { paid_to: r.paid_to || null } : {}),
       created_at: r.created_at, updated_at: r.updated_at,
@@ -1026,6 +1028,8 @@ const SECTIONS = {
       receipt_path: nn(i.receipt_path), notes: nn(i.notes),
       // 0095, as on expenses.
       ...optional(i, { receipt_number: nn }),
+      // 0124. Sent only once the form has touched TDS, so a credit still saves before 0124.
+      ...optional(i, { tds_amount: (v) => num(v, 0), tds_rate: (v) => (v === '' || v == null ? null : num(v)) }),
       // 0098. Sent only once the entry has one (picked on the form, or read
       // from a database with the column), so a credit still saves before 0098.
       ...optional(i, { vendor_id: nn }),

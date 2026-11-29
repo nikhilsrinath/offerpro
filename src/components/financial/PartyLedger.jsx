@@ -137,8 +137,9 @@ export default function PartyLedger({ party = 'client', projectId = null, onOpen
       <div className="prod-stats">
         <Stat icon={<ArrowUpRight size={15} />} label="Invoiced" value={money(totals?.debit || 0, 2)}
           sub={view === 'out' ? 'Showing debit only' : undefined} onClick={() => flip('out')} />
-        <Stat icon={<ArrowDownLeft size={15} />} label="Received" value={money(totals?.credit || 0, 2)}
-          sub={view === 'in' ? 'Showing credit only' : undefined} onClick={() => flip('in')} />
+        {/* The cash; TDS clients withheld (0124) settles what they owe too, and is said under it. */}
+        <Stat icon={<ArrowDownLeft size={15} />} label="Received" value={money((totals?.credit || 0) - (totals?.tds || 0), 2)}
+          sub={view === 'in' ? 'Showing credit only' : totals?.tds > 0.005 ? `+ ${money(totals.tds, 2)} TDS deducted` : undefined} onClick={() => flip('in')} />
         <Stat icon={<Scale size={15} />} label={outstanding < 0 ? 'Received in Advance' : 'Outstanding'}
           value={money(Math.abs(outstanding), 2)} accent="var(--text-primary)"
           sub={view === 'due' ? 'Showing unpaid invoices only' : undefined} onClick={() => flip('due')} />
