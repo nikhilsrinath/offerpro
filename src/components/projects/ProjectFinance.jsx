@@ -805,7 +805,8 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
         return sort.dir === 'asc' ? c : -c;
     });
 
-    const perPage = party ? PARTY_LEDGER_PAGE : LEDGER_PAGE;
+    // The Client and Vendor General Ledgers (and one party's) show 50 a page.
+    const perPage = party || only ? PARTY_LEDGER_PAGE : LEDGER_PAGE;
     // A row stands for every entry of a payment saved as several (0094).
     const focusKeys = (r) => (r.parts || [r]).map((p) => `${p.a.source_type}:${p.a.source_id}`).join(' ');
     if (focus && focus !== focusSeen) {

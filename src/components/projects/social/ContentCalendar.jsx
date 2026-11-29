@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import {
     Panel, Row, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, Status, ConfirmBtn, Toolbar, TableTitle,
 } from '../../ui/edge';
@@ -8,19 +8,24 @@ import { fmtDate } from '../../financial/financeHooks';
 import { useToast } from '../../shared/Toast';
 import { orgStore } from '../../../services/orgStore';
 import {
-    PLATFORMS, POST_STATUSES, postStatusOf, monthGrid, dayKey, dayOf, timeOf, toLocalInput, fromLocalInput, socialError,
+    PLATFORMS, POST_STATUSES, postStatusOf, platformOf, monthGrid, dayKey, dayOf, timeOf, toLocalInput, fromLocalInput, socialError,
 } from './socialModel';
 import { useProjectRows, useSocialAccess } from './socialHooks';
 import { PlatformChips, PlatformDots, PlatformTag, Gap, FormError, GroupField } from './socialUi';
+import PostCard from './PostCard';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Social › Content Calendar: every post of the project on one calendar, all
    platforms together, with the platforms as a filter. A post goes through
    idea → draft → internal review → client approval → scheduled → published.
-   Ideas without a date wait in the list under the calendar.
+   Ideas without a date wait in the list under the calendar. Board lays
+   every post out as a card in a column per status; dragging a card to
+   another column moves it along.
    ══════════════════════════════════════════════════════════════════════════ */
 
 const MAX_IN_DAY = 3;
+const VIEW_KEY = 'opstead.social.calendarView';
+const savedView = () => { try { return localStorage.getItem(VIEW_KEY); } catch { return null; } };
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function useNarrow(limit = 760) {
@@ -42,7 +47,9 @@ export default function ContentCalendar({ project }) {
 
     const now = new Date();
     const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() });
-    const [view, setView] = useState(() => (narrow ? 'list' : 'month'));
+    const [view, setViewState] = useState(() => savedView() || (narrow ? 'list' : 'month'));
+    const setView = (v) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* private window */ } };
+    const board = view === 'board';
     const [platforms, setPlatforms] = useState([]);
     const [status, setStatus] = useState('');
     const [editing, setEditing] = useState(null);
@@ -79,21 +86,25 @@ export default function ContentCalendar({ project }) {
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <Toolbar right={access.edit && <Btn primary onClick={() => newPost(null)}>New post</Btn>}>
-                <Row gap={4}>
+                {!board && <Row gap={4}>
                     <Btn size="sm" aria-label="Previous month" onClick={() => step(-1)}><ChevronLeft size={15} /></Btn>
                     <span style={{ minWidth: 128, textAlign: 'center', fontSize: 13, fontWeight: 600, color: t.text }}>{monthName}</span>
                     <Btn size="sm" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={15} /></Btn>
-                </Row>
-                <Btn size="sm" onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}>Today</Btn>
-                <Seg label="View" value={view} onChange={setView} options={[{ id: 'month', label: 'Month' }, { id: 'list', label: 'List' }]} />
-                <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 168 }}>
+                </Row>}
+                {!board && <Btn size="sm" onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}>Today</Btn>}
+                <Seg label="View" value={view} onChange={setView} options={[{ id: 'board', label: 'Board' }, { id: 'month', label: 'Month' }, { id: 'list', label: 'List' }]} />
+                {!board && <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 168 }}>
                     <option value="">Every status</option>
                     {POST_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                </Select>
+                </Select>}
             </Toolbar>
             <PlatformChips label="Show platforms" allLabel="All platforms" value={platforms} onChange={setPlatforms} />
 
-            {view === 'month' ? (
+            {board ? (
+                <Board posts={posts.filter((p) => !platforms.length || p.platforms.some((x) => platforms.includes(x)))}
+                    campaignById={campaignById} access={access} onOpen={setEditing}
+                    onNew={(st) => setEditing({ project_id: project.id, status: st, platforms: platforms.length ? platforms : [], scheduled_at: null })} />
+            ) : view === 'month' ? (
                 <Panel>
                     <div className="edge-scroll" style={{ overflowX: 'auto' }}>
                         <div style={{ minWidth: 700 }}>
@@ -155,7 +166,7 @@ export default function ContentCalendar({ project }) {
                 )
             )}
 
-            {undated.length === 0 ? (
+            {board ? null : undated.length === 0 ? (
                 <Panel title="Ideas and unscheduled posts" actions={access.edit && <Btn size="sm" onClick={() => newPost(null)}>Add idea</Btn>}>
                     <Empty>No ideas waiting. Jot one down here and give it a date when it is ready.</Empty>
                 </Panel>
@@ -176,7 +187,8 @@ function PostChip({ post, onOpen }) {
     const st = postStatusOf(post.status);
     const edge = st.tone === 'up' ? t.up : st.tone === 'accent' ? t.accent : st.tone === 'warn' ? (t.isDark ? '#e0a020' : '#c27c00') : t.ghost;
     return (
-        <button type="button" onClick={onOpen} title={`${post.title} · ${st.label}`} style={{
+        <button type="button" onClick={onOpen}
+            title={[`${post.title} · ${st.label}`, post.platforms.map((x) => platformOf(x).label).join(', '), post.caption && post.caption.slice(0, 140)].filter(Boolean).join('\n')} style={{
             all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, minWidth: 0,
             padding: '3px 6px', borderRadius: 6, fontSize: 11.5, color: t.text,
             background: t.card, border: '1px solid ' + t.line, borderLeft: `3px solid ${edge}`,
@@ -185,6 +197,87 @@ function PostChip({ post, onOpen }) {
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{post.title}</span>
             <PlatformDots ids={post.platforms} />
         </button>
+    );
+}
+
+/**
+ * The board: a column per status, soonest first (published: newest first).
+ * Dragging a card to another column moves the post; one that needs a date
+ * or a platform there opens for them instead.
+ */
+function Board({ posts, campaignById, access, onOpen, onNew }) {
+    const t = useT();
+    const toast = useToast();
+    const [drag, setDrag] = useState(null);      // the post being dragged
+    const [over, setOver] = useState(null);      // the column under it
+    const [allPublished, setAllPublished] = useState(false);
+    const columns = useMemo(() => POST_STATUSES.map((s) => {
+        const list = posts.filter((p) => p.status === s.id).sort((a, b) => (s.id === 'published'
+            ? String(b.scheduled_at || b.published_at || '').localeCompare(String(a.scheduled_at || a.published_at || ''))
+            : String(a.scheduled_at || '9').localeCompare(String(b.scheduled_at || '9'))));
+        return { ...s, list };
+    }), [posts]);
+
+    const move = async (post, status) => {
+        if (!post || post.status === status) return;
+        const needsDate = ['scheduled', 'published'].includes(status) && !post.scheduled_at;
+        const needsPlatform = status !== 'idea' && !post.platforms.length;
+        if (needsDate || needsPlatform) {
+            toast(needsDate ? 'Give it a date and time first.' : 'Pick its platforms first.', 'error');
+            onOpen({ ...post, status });
+            return;
+        }
+        try {
+            await orgStore.updateItem('social_posts', post.id, { status });
+            toast(`Moved to ${postStatusOf(status).label}`, 'success');
+        } catch (e) { toast(socialError(e), 'error'); }
+    };
+    const tone = (s) => (s.tone === 'up' ? t.up : s.tone === 'accent' ? t.accent : s.tone === 'warn' ? (t.isDark ? '#e0a020' : '#c27c00') : t.ghost);
+
+    return (
+        <div className="edge-scroll" style={{ overflowX: 'auto', paddingBottom: 4 }}>
+            <div style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(260px, 1fr)', gap: 12, alignItems: 'start' }}>
+                {columns.map((c) => {
+                    const cut = c.id === 'published' && !allPublished ? 12 : Infinity;
+                    const hot = over === c.id && drag && drag.status !== c.id;
+                    return (
+                        <section key={c.id} aria-label={`${c.label}, ${c.list.length}`}
+                            onDragOver={access.edit ? (e) => { e.preventDefault(); if (over !== c.id) setOver(c.id); } : undefined}
+                            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(null); }}
+                            onDrop={access.edit ? (e) => { e.preventDefault(); setOver(null); move(drag, c.id); setDrag(null); } : undefined}
+                            style={{
+                                minWidth: 0, borderRadius: 12, padding: 10, display: 'grid', gap: 8,
+                                background: hot ? t.soft : t.panelAlt, border: '1px solid ' + (hot ? t.accent : t.line),
+                                transition: 'background .12s ease, border-color .12s ease',
+                            }}>
+                            <header style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 4px', minHeight: 28 }}>
+                                <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: tone(c) }} />
+                                <span style={{ fontSize: 12.5, fontWeight: 650, color: t.text }}>{c.label}</span>
+                                <span style={{ fontSize: 11.5, fontWeight: 600, color: t.faint, background: t.card, border: '1px solid ' + t.line, borderRadius: 99, padding: '0 7px' }}>{c.list.length}</span>
+                                <span style={{ flex: 1 }} />
+                                {access.edit && c.id !== 'published' && (
+                                    <Btn size="sm" onClick={() => onNew(c.id)} aria-label={`New post in ${c.label}`} title="New post"><Plus size={13} /></Btn>
+                                )}
+                            </header>
+                            {c.list.length === 0 ? (
+                                <div style={{ fontSize: 11.5, color: t.faint, textAlign: 'center', padding: '18px 8px', border: '1px dashed ' + t.line, borderRadius: 10 }}>
+                                    {access.edit ? 'Drop a post here' : 'Nothing here'}
+                                </div>
+                            ) : c.list.slice(0, cut).map((p) => (
+                                <PostCard key={p.id} post={p} owner={access.empById.get(p.owner_id)?.name}
+                                    campaign={campaignById[p.campaign_id]?.name} onOpen={() => onOpen(p)}
+                                    draggable={access.edit} dragging={drag?.id === p.id}
+                                    onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.id); setDrag(p); }}
+                                    onDragEnd={() => { setDrag(null); setOver(null); }} />
+                            ))}
+                            {c.list.length > cut && (
+                                <Btn size="sm" onClick={() => setAllPublished(true)}>Show {c.list.length - cut} older</Btn>
+                            )}
+                        </section>
+                    );
+                })}
+            </div>
+        </div>
     );
 }
 
@@ -228,7 +321,7 @@ function PostTable({ posts, campaignById, access, onOpen, dated, lead, actions }
     );
 }
 
-function PostSheet({ post, campaigns, access, onClose }) {
+export function PostSheet({ post, campaigns, access, onClose }) {
     const toast = useToast();
     const isEdit = !!post.id;
     const ro = !access.edit;
@@ -311,9 +404,9 @@ function PostSheet({ post, campaigns, access, onClose }) {
                     <Textarea rows={2} value={form.asset_links} onChange={set('asset_links')} />
                 </Field>
                 <Gap />
-                {form.status === 'published' && (
+                {['scheduled', 'published'].includes(form.status) && (
                     <>
-                        <Field label="Link to the live post"><Input type="url" value={form.post_url} onChange={set('post_url')} placeholder="https://" /></Field>
+                        <Field label="Link to the post" hint={form.status === 'scheduled' ? 'If your scheduler gives one' : undefined}><Input type="url" value={form.post_url} onChange={set('post_url')} placeholder="https://" /></Field>
                         <Gap />
                     </>
                 )}

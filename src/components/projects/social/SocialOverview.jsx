@@ -4,11 +4,13 @@ import { useT } from '../../ui/edgeUtils';
 import { money, fmtDate } from '../../financial/financeHooks';
 import { canSeeFinancials } from '../../../services/projectService';
 import {
-    postStatusOf, awaitingApproval, campaignKindOf, launchStatusOf, readiness, timeOf, count, change, latestFigures, sumOf, monthLabel,
+    awaitingApproval, campaignKindOf, launchStatusOf, readiness, count, change, latestFigures, sumOf, monthLabel,
 } from './socialModel';
-import { useProjectRows } from './socialHooks';
+import { useProjectRows, useSocialAccess } from './socialHooks';
 import { PlatformDots } from './socialUi';
 import SocialAccounts from './SocialAccounts';
+import PostCard from './PostCard';
+import { PostSheet } from './ContentCalendar';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Social › Overview: the project's social work at a glance. What goes out
@@ -25,6 +27,10 @@ export default function SocialOverview({ project, onOpen }) {
     const launches = useProjectRows('social_launches', project.id);
     const metrics = useProjectRows('social_metrics', project.id);
     const fin = canSeeFinancials();
+    const access = useSocialAccess(project);
+    // The post opened from Coming Up or Waiting for Approval.
+    const [open, setOpen] = useState(null);
+    const campaignById = useMemo(() => Object.fromEntries(campaigns.map((c) => [c.id, c])), [campaigns]);
 
     // When the page opened: the windows below are counted from it.
     const [now] = useState(() => Date.now());
@@ -77,21 +83,23 @@ export default function SocialOverview({ project, onOpen }) {
             <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>
                 <Panel title="Coming up" note="Next 14 days" actions={<Btn size="sm" onClick={() => onOpen('social-calendar')}>Calendar</Btn>}>
                     {upcoming.length === 0 ? <Empty>Nothing scheduled in the next two weeks.</Empty> : (
-                        <List items={upcoming.slice(0, 8)} render={(p) => (
-                            <>
-                                <span style={{ width: 96, flexShrink: 0 }}><Muted>{fmtDate(p.scheduled_at)} {timeOf(p.scheduled_at)}</Muted></span>
-                                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title}</span>
-                                <PlatformDots ids={p.platforms} />
-                                <Status tone={postStatusOf(p.status).tone}>{postStatusOf(p.status).label}</Status>
-                            </>
-                        )} />
+                        <div style={{ display: 'grid', gap: 10, padding: 12 }}>
+                            {upcoming.slice(0, 6).map((p) => (
+                                <PostCard key={p.id} post={p} showStatus owner={access.empById.get(p.owner_id)?.name}
+                                    campaign={campaignById[p.campaign_id]?.name} onOpen={() => setOpen(p)} />
+                            ))}
+                            {upcoming.length > 6 && (
+                                <Btn size="sm" onClick={() => onOpen('social-calendar')}>{upcoming.length - 6} more in the calendar</Btn>
+                            )}
+                        </div>
                     )}
                 </Panel>
                 <Panel title="Waiting for approval" actions={<Btn size="sm" onClick={() => onOpen('social-calendar')}>Review</Btn>}>
                     {waiting.length === 0 ? <Empty>Nothing is waiting for a yes.</Empty> : (
-                        <List items={waiting.slice(0, 8)} render={(p) => (
+                        <List items={waiting.slice(0, 8)} onPick={setOpen} render={(p) => (
                             <>
                                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title}</span>
+                                <PlatformDots ids={p.platforms} />
                                 <Muted>{p.scheduled_at ? fmtDate(p.scheduled_at) : 'No date'}</Muted>
                                 <Status tone="warn">{p.status === 'client_review' ? 'Client' : 'Team'}</Status>
                             </>
@@ -140,20 +148,26 @@ export default function SocialOverview({ project, onOpen }) {
                 </Panel>
             </div>
             {month && <Muted>Followers are from the {monthLabel(month)} figures.</Muted>}
+            {open && <PostSheet project={project} post={open} campaigns={campaigns} access={access} onClose={() => setOpen(null)} />}
         </div>
     );
 }
 
-/** Rows inside a panel, hairline between them. */
-function List({ items, render }) {
+/** Rows inside a panel, hairline between them; with `onPick`, a row opens its item. */
+function List({ items, render, onPick }) {
     const t = useT();
     return (
         <div>
             {items.map((x, i) => (
-                <div key={x.id} style={{
-                    display: 'flex', alignItems: 'center', gap: 10, padding: '9px 14px', fontSize: 12.5, minWidth: 0,
-                    borderTop: i ? '1px solid ' + t.line : 'none',
-                }}>{render(x)}</div>
+                <div key={x.id}
+                    {...(onPick ? {
+                        role: 'button', tabIndex: 0, onClick: () => onPick(x),
+                        onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(x); } },
+                    } : {})}
+                    style={{
+                        display: 'flex', alignItems: 'center', gap: 10, padding: '9px 14px', fontSize: 12.5, minWidth: 0,
+                        borderTop: i ? '1px solid ' + t.line : 'none', cursor: onPick ? 'pointer' : undefined,
+                    }}>{render(x)}</div>
             ))}
         </div>
     );

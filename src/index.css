@@ -13406,6 +13406,10 @@ label {
   margin-top: 0.1rem;
 }
 
+/* The ledgers' tiles: the figures sit on one line even when one tile says
+   more under its label (the TDS a client withheld, "Showing debit only"). */
+.prod-stats--top .prod-stat { align-items: flex-start; }
+
 /* How a P&L figure is worked out, under its label. */
 .prod-stat-label .pl-formula {
   display: block;

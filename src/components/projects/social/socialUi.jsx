@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import { Instagram, Facebook, Linkedin, Youtube, MessageCircle, Store, AtSign, Pin, Globe } from 'lucide-react';
 import { useT, MONO, InDrawer } from '../../ui/edgeUtils';
 import { PLATFORMS, platformOf } from './socialModel';
 
@@ -15,6 +16,30 @@ export function PlatformTag({ id, size = 12 }) {
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: size, color: t.dim, whiteSpace: 'nowrap' }}>
             <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: p.color, flexShrink: 0 }} />
             {p.label}
+        </span>
+    );
+}
+
+const ICONS = {
+    instagram: Instagram, facebook: Facebook, linkedin: Linkedin, youtube: Youtube, whatsapp: MessageCircle,
+    google_business: Store, threads: AtSign, pinterest: Pin, other: Globe,
+};
+// Instagram's mark is a gradient, not one colour.
+const FILL = { instagram: 'linear-gradient(45deg, #F58529 0%, #DD2A7B 45%, #8134AF 75%, #515BD4 100%)' };
+
+/** A platform's mark: its icon, white on the platform's own colour. */
+export function PlatformBadge({ id, size = 36 }) {
+    const p = platformOf(id);
+    const Icon = ICONS[id];
+    const glyph = Math.round(size * 0.5);
+    return (
+        <span aria-hidden="true" style={{
+            width: size, height: size, borderRadius: Math.round(size * 0.28), flexShrink: 0,
+            display: 'inline-grid', placeItems: 'center', color: '#fff',
+            background: FILL[id] || p.color, boxShadow: `0 4px 12px -4px ${p.color}99`,
+        }}>
+            {Icon ? <Icon size={glyph} strokeWidth={2} />
+                : <span style={{ fontSize: glyph, fontWeight: 700, lineHeight: 1, fontFamily: 'system-ui, sans-serif' }}>𝕏</span>}
         </span>
     );
 }

@@ -98,8 +98,11 @@ export function Panel({ children, title, note, actions, pad = 0, style }) {
                     display: 'flex', alignItems: 'center', gap: 10, borderBottom: hasBody ? '1px solid ' + t.line : 'none',
                     ...(drawer ? { padding: '12px 20px', background: t.panelAlt } : { padding: '10px 14px' }),
                 }}>
-                    <span style={{ fontSize: 13, color: t.text, fontWeight: 600, letterSpacing: '-0.005em' }}>{titleCaseNode(title)}</span>
-                    {note && <span style={{ fontSize: 11.5, color: t.faint }}>{note}</span>}
+                    {/* The title and its note share a baseline: the note is smaller, so centring them sets it low. */}
+                    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10, minWidth: 0, flexWrap: 'wrap', rowGap: 2 }}>
+                        <span style={{ fontSize: 13, color: t.text, fontWeight: 600, letterSpacing: '-0.005em' }}>{titleCaseNode(title)}</span>
+                        {note && <span style={{ fontSize: 11.5, color: t.faint }}>{note}</span>}
+                    </span>
                     <div style={{ flex: 1 }} />
                     {actions}
                 </header>

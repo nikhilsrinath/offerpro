@@ -134,7 +134,7 @@ export default function PartyLedger({ party = 'client', projectId = null, onOpen
     <div style={{ maxWidth: '100%' }}>
       <RecordMoneyCard t={t} scoped logs={logs} onRecord={record} style={{ marginBottom: 12 }} labels={CLIENT_LABELS} />
 
-      <div className="prod-stats">
+      <div className="prod-stats prod-stats--top">
         <Stat icon={<ArrowUpRight size={15} />} label="Invoiced" value={money(totals?.debit || 0, 2)}
           sub={view === 'out' ? 'Showing debit only' : undefined} onClick={() => flip('out')} />
         {/* The cash; TDS clients withheld (0124) settles what they owe too, and is said under it. */}

@@ -328,7 +328,7 @@ export default function PurchaseInvoices({ project = null, party = null, onOpen 
     <div style={{ maxWidth: '100%' }}>
       <RecordMoneyCard t={t} scoped logs={logs} onRecord={money$.record} style={{ marginBottom: 12 }}
         labels={isVendor ? VENDOR_LABELS : undefined} />
-      <div className="prod-stats">
+      <div className="prod-stats prod-stats--top">
         <Stat icon={<ArrowDownLeft size={15} />} label={isVendor ? 'Total Billed' : 'Total Credit'} value={money(credit, 2)}
           sub={view === 'in' ? 'Showing credit only' : undefined} onClick={() => flip('in')} />
         <Stat icon={<ArrowUpRight size={15} />} label={isVendor ? 'Paid' : 'Total Debit'} value={money(debit, 2)}
