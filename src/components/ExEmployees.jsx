@@ -13,6 +13,8 @@ import { useToast } from './shared/Toast';
 import { useAuth } from '../context/AuthContext';
 import { Detail } from './Employees';
 import { hasSalary } from '../shared/payroll';
+import { useSection } from './financial/financeHooks';
+import { stintsFor, servedSpan, dayAfter } from '../shared/employment';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Ex-employees.
@@ -33,12 +35,15 @@ function getDisplayName(emp) {
 
 const leftOn = (e) => e.terminated_at || e.archived_at || e.exited_at || null;
 
-/** Tenure as a person would say it, not as a date range. */
-function tenure(emp) {
+/** Tenure as a person would say it, not as a date range. Someone who worked
+ *  here more than once (employment_stints, 0123) counts each stint, not the gap. */
+function tenure(emp, stints = []) {
+    const own = stintsFor(stints, emp);
     const from = emp.startDate || emp.start_date || emp.created_at;
     const to = leftOn(emp);
-    if (!from || !to) return '-';
-    const months = Math.max(0, Math.round((new Date(to) - new Date(from)) / (1000 * 60 * 60 * 24 * 30.44)));
+    if (own.length < 2 && (!from || !to)) return '-';
+    const months = own.length > 1 ? servedSpan(own).months
+        : Math.max(0, Math.round((new Date(to) - new Date(from)) / (1000 * 60 * 60 * 24 * 30.44)));
     if (months < 1) return 'Under a month';
     if (months < 12) return months + (months === 1 ? ' month' : ' months');
     const y = Math.floor(months / 12);
@@ -64,6 +69,10 @@ export default function ExEmployees() {
     const [loading, setLoading] = useState(true);
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(null);
+    const stints = useSection('employment_stints');
+    // Revert asks when they rejoined: { emp, date }. No date undoes the exit.
+    const [revertFor, setRevertFor] = useState(null);
+    const [reverting, setReverting] = useState(false);
 
     useEffect(() => {
         if (!activeOrg?.id) return undefined;
@@ -111,19 +120,27 @@ export default function ExEmployees() {
 
     // Revert: they join again on their own record (same ID, history and
     // payments), back on the registry. Pay and projects stay as they were.
-    const revert = async (emp) => {
+    // With a Rejoined On date it is a new stint, and the one they left stays
+    // in their Employment History; without one the exit is undone, as if it
+    // never happened.
+    const revert = (emp) => setRevertFor({ emp, date: '' });
+    const firstRejoin = revertFor ? dayAfter(leftOn(revertFor.emp)) : '';
+    const rejoinProblem = revertFor?.date && firstRejoin && revertFor.date < firstRejoin
+        ? `They left on ${fmtDate(leftOn(revertFor.emp))}: they can rejoin from the day after.` : '';
+    const doRevert = async () => {
+        const { emp, date } = revertFor;
         const name = getDisplayName(emp) || 'this person';
-        if (!(await confirmDialog({
-            title: 'Revert to employee',
-            message: `Bring ${name} back onto the team? They move from Ex-Employees to the registry, with their record as it was. Their exit date and reason are cleared.`,
-            confirmLabel: 'Revert',
-        }))) return;
+        setReverting(true);
         try {
-            await orgStore.rejoinEmployee(emp.id);
+            await orgStore.rejoinEmployee(emp.id, date ? { startDate: date } : {});
+            orgStore.refreshSection('employment_stints').catch(() => {});
+            setRevertFor(null);
             setSelected(null);
             toast(`${name} is back on the team`, 'success');
         } catch (err) {
             toast(`Could not revert ${name}: ${err.message}`, 'error');
+        } finally {
+            setReverting(false);
         }
     };
 
@@ -256,7 +273,7 @@ export default function ExEmployees() {
                                                 </Row>
                                             ) : <span style={{ color: t.ghost }}>-</span>}
                                         </Td>
-                                        <Td muted nowrap>{tenure(emp)}</Td>
+                                        <Td muted nowrap>{tenure(emp, stints)}</Td>
                                         <Td muted nowrap>{fmtDate(leftOn(emp))}</Td>
                                         <Td nowrap>{a ? <Status tone={a.tone}>{a.label}</Status> : <span style={{ color: t.ghost }}>-</span>}</Td>
                                         <Td align="right">
@@ -293,6 +310,24 @@ export default function ExEmployees() {
                     onClose={() => setSelected(null)}
                     onDelete={() => remove(selected, true)}
                     onRevert={() => revert(selected)} />
+            )}
+
+            {revertFor && (
+                <Modal open compact onClose={() => setRevertFor(null)} width={480} title="Revert to employee"
+                    note={getDisplayName(revertFor.emp)}
+                    footer={(
+                        <Row gap={8} style={{ justifyContent: 'flex-end' }}>
+                            <Btn onClick={() => setRevertFor(null)}>Cancel</Btn>
+                            <Btn primary onClick={doRevert} disabled={reverting || !!rejoinProblem}>{reverting ? 'Reverting…' : 'Revert'}</Btn>
+                        </Row>
+                    )}>
+                    <Field label="Rejoined On" hint={rejoinProblem || (revertFor.date
+                        ? `A new stint from this date. Their time here until ${fmtDate(leftOn(revertFor.emp))} stays in their Employment History.`
+                        : 'Leave empty if ending their employment was a mistake: their exit date and reason are cleared, as if they never left.')}>
+                        <Input type="date" value={revertFor.date} min={firstRejoin || undefined}
+                            onChange={(e) => setRevertFor({ ...revertFor, date: e.target.value })} />
+                    </Field>
+                </Modal>
             )}
 
             {codeFor && (

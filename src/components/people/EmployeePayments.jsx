@@ -63,7 +63,12 @@ export default function EmployeePayments({ emp, narrow, onNotice }) {
             const list = out[e.id] || [];
             if (!list.length) return 'General';
             if (list.length === 1) return name[list[0].project_id];
-            return list.map((a) => `${name[a.project_id]} ${a.mode === 'full' ? '' : formatCurrency(a.amount)}`.trim()).join(' · ');
+            // Several: one under the other, each with its share.
+            return list.map((a) => (
+                <div key={a.id || a.project_id} style={{ whiteSpace: 'nowrap' }}>
+                    {name[a.project_id]}{a.mode === 'full' ? '' : ` · ${formatCurrency(a.amount)}`}
+                </div>
+            ));
         };
     }, [allocations, projects]);
     // Edit: the General Ledger's own form for the entry (amount, date, method,

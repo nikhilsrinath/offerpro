@@ -25,10 +25,12 @@ import {
 import EmployeeProjects from './people/EmployeeProjects';
 import { useEmployeeProjects } from './people/useEmployeeProjects';
 import { PhotoPortrait, Kpi } from './portal/me/portalKit';
-import { tenureLabel, daysUntilBirthday, useWindowWidth, hoursLabel } from './portal/me/portalUtils';
+import { daysUntilBirthday, useWindowWidth, hoursLabel } from './portal/me/portalUtils';
 import { initialQuery } from '../services/urlQuery';
 import PaySalaryPanel from './people/PaySalaryPanel';
 import EmployeePayments from './people/EmployeePayments';
+import EmploymentHistory from './people/EmploymentHistory';
+import { stintsFor, servedLabel } from '../shared/employment';
 import NoticeForm from './people/NoticeForm';
 import { confirmDialog } from '../services/confirm';
 import { useSection } from './financial/financeHooks';
@@ -226,6 +228,9 @@ export function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, onEn
     const [tab, setTab] = useState(initialTab);      // overview | attendance | leave | access | payment
     const work = useEmployeeWork(emp, orgId);
     const projects = useEmployeeProjects(emp.id);
+    // Every time they worked here (0123): tenure counts these, gaps left out.
+    const allStints = useSection('employment_stints');
+    const stints = useMemo(() => stintsFor(allStints, emp), [allStints, emp]);
 
     const winW = useWindowWidth();
     const isSelf = currentUserEmail && (emp.email || '').toLowerCase() === currentUserEmail.toLowerCase();
@@ -376,9 +381,10 @@ export function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, onEn
         );
     }
 
-    // A former employee's tenure runs to the day they left.
+    // Tenure is the time actually served: each stint to the day it ended (a
+    // former employee's last one to the day they left), the gaps between left out.
     const leftOn = former ? (emp.exited_at || emp.terminated_at || null) : null;
-    const tenure = tenureLabel(emp.startDate, leftOn ? new Date(leftOn) : undefined);
+    const tenure = servedLabel(stints);
     const bdayIn = daysUntilBirthday(emp.date_of_birth);
     const stacked = winW < 900;
     const narrow = winW < 1180;
@@ -434,7 +440,7 @@ export function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, onEn
                 <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 17, fontWeight: 500, letterSpacing: '-0.02em', color: t.text, wordBreak: 'break-word' }}>{name}</div>
                     <div style={{ fontSize: 12.5, color: t.dim, marginTop: 3 }}>{emp.role || 'No role set'}</div>
-                    {tenure && <div style={{ fontSize: 12, color: t.faint, marginTop: 3 }}>{tenure} {former ? 'with the company' : 'here'}</div>}
+                    {tenure && <div style={{ fontSize: 12, color: t.faint, marginTop: 3 }}>{tenure} {former ? 'with the company' : 'here'}{stints.length > 1 ? ` across ${stints.length} stints` : ''}</div>}
                 </div>
             </div>
 
@@ -492,6 +498,7 @@ export function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, onEn
                         {kpis}
                         <EmployeeProjects data={projects} />
                         <LeaveSummary work={work} narrow={narrow} />
+                        <EmploymentHistory emp={emp} former={former} />
                         {emp.bio && (
                             <Panel title="About" pad={14}>
                                 <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.65, color: t.dim, whiteSpace: 'pre-wrap' }}>{emp.bio}</p>

@@ -501,6 +501,24 @@ const SECTIONS = {
     }),
   },
 
+  // Employment stints (0123): each time someone worked here, from when to
+  // when (an open one is now). The database keeps the latest in step with
+  // the employee record (start_date, exited_at) in both directions.
+  employment_stints: {
+    table: 'employment_stints',
+    order: 'started_on',
+    fromRow: (r) => ({
+      id: r.id, employee_id: r.employee_id, started_on: r.started_on, ended_on: r.ended_on || null,
+      exit_reason: r.exit_reason || '', role: r.role || '', department_id: r.department_id || null,
+      note: r.note || '', created_at: r.created_at,
+    }),
+    toRow: (i) => ({
+      employee_id: i.employee_id, started_on: date(i.started_on), ended_on: date(i.ended_on),
+      exit_reason: nn(String(i.exit_reason || '').trim()), role: nn(String(i.role || '').trim()),
+      department_id: nn(i.department_id), note: nn(String(i.note || '').trim()),
+    }),
+  },
+
   // Social (0119): a project's content calendar, campaigns, launches,
   // competitors and monthly figures. Shapes and validation: socialModel.js.
   social_posts: {
@@ -1833,6 +1851,8 @@ export const orgStore = {
           exit_reason: nn(options.reason),
         }).eq('id', id);
       if (error) restore(error);
+      // The database closed their latest stint (0123).
+      orgStore.refreshSection('employment_stints').catch(() => {});
       return;
     }
 
@@ -1887,6 +1907,8 @@ export const orgStore = {
     persistToLS();
     notifySection('employees');
     notifySection('ex_employees');
+    // The database reopened their stint, or began a new one (0123).
+    orgStore.refreshSection('employment_stints').catch(() => {});
     return _cache.employees[id];
   },
 
