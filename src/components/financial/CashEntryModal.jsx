@@ -506,6 +506,7 @@ export default function CashEntryModal({ entry, fresh = blank, onClose, onType, 
 
         {/*: the essentials: how much, when, what for, who, where it belongs, then the proof, */}
         <div className="prod-form-grid">
+          <h3 className="form-section">What and How Much</h3>
           {typeFirst && typeRows}
 
           <div className="prod-field">
@@ -538,6 +539,7 @@ export default function CashEntryModal({ entry, fresh = blank, onClose, onType, 
               onChange={(e) => set('description', e.target.value)} />
           </div>
 
+          <h3 className="form-section">Who and Where</h3>
           {/* Who, then what kind: the party first, and the kind in two steps,
               the group (Type) and the category inside it (Sub-Type). */}
           {editing.direction === 'in' ? (
@@ -679,6 +681,7 @@ export default function CashEntryModal({ entry, fresh = blank, onClose, onType, 
           />
           )}
 
+          <h3 className="form-section">Proof and Payment</h3>
           <div className="prod-field">
             <label>Receipt or proof</label>
             <ReceiptField path={editing.receipt_path}

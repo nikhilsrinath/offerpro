@@ -176,13 +176,28 @@
   font-weight: 500;
 }
 
+/* ── sections: a long form in groups under small headings ─────────────────
+   <h3 className="form-section">Who and Where</h3> between a form's rows. */
+.edge-drawer-body .form-section,
+.prod-modal .form-section {
+  margin: 0;
+  padding: 10px var(--dr-pad);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--dr-dim);
+  background: var(--dr-field);
+  border-bottom: 1px solid var(--dr-line);
+}
+
 /* ── rows ─────────────────────────────────────────────────────────────────── */
 
 /* Anything in the body that is not a field row keeps the row's side margins,
    so notes, errors, switches and tables line up with the labels. */
-.edge-drawer-body > :not(.edge-field, .edge-drawer-foot):not(:has(.edge-field)),
-.prod-modal-body > :not(.prod-form-grid, .easy-row, .prod-modal-foot, .form-actions, .prod-field, .easy-field, .cb-more),
-.prod-modal > form > :not(.prod-form-grid, .easy-row, .prod-modal-foot, .form-actions, .prod-field, .easy-field, .cb-more) {
+.edge-drawer-body > :not(.edge-field, .edge-drawer-foot, .form-section):not(:has(.edge-field)),
+.prod-modal-body > :not(.prod-form-grid, .easy-row, .prod-modal-foot, .form-actions, .prod-field, .easy-field, .cb-more, .form-section),
+.prod-modal > form > :not(.prod-form-grid, .easy-row, .prod-modal-foot, .form-actions, .prod-field, .easy-field, .cb-more, .form-section) {
   margin-left: var(--dr-pad);
   margin-right: var(--dr-pad);
 }
@@ -206,7 +221,7 @@
   padding: 0 !important;
   margin: 0 !important;
 }
-.edge-drawer-body div:has(> .edge-field) > :not(.edge-field):not(:has(.edge-field)),
+.edge-drawer-body div:has(> .edge-field) > :not(.edge-field, .form-section):not(:has(.edge-field)),
 .edge-drawer-body .edge-panel-body > :not(.edge-field):not(:has(.edge-field)),
 .edge-drawer-body .edge-panel-body div:has(.edge-field) > :not(.edge-field):not(:has(.edge-field)) {
   margin: 12px var(--dr-pad);
