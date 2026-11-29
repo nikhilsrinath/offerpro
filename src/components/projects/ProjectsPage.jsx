@@ -161,21 +161,32 @@ export default function ProjectsPage() {
     }
 
     const totalContract = fin ? filtered.reduce((s, p) => s + (Number(p.contract_value) || 0), 0) : null;
+    // Open projects whose health has slipped.
+    const attention = projects.filter((p) => !p.archived_at && !isClosed(p)
+        && ['at_risk', 'off_track'].includes(money_[p.id]?.health)).length;
 
     return (
         <Page>
             {/* The headline numbers first, then the filters right over the list they narrow. */}
-            {fin && (
-                <StatBand items={[
-                    { label: 'Open projects', value: counts.open },
-                    { label: 'Contract value shown', value: money(totalContract) },
+            <StatBand items={[
+                {
+                    label: 'Open projects', value: counts.open,
+                    note: [counts.active && `${counts.active} active`, counts.onHold && `${counts.onHold} on hold`, counts.planned && `${counts.planned} planned`]
+                        .filter(Boolean).join(' · ') || 'None open',
+                },
+                {
+                    label: 'Needing attention', value: attention, tone: attention ? 'down' : undefined,
+                    note: attention ? 'At risk or off track' : 'Every open project on track',
+                },
+                ...(fin ? [
+                    { label: 'Contract value shown', value: money(totalContract), note: `Across ${countOf(filtered.length, 'project', 'projects')}` },
                     {
                         label: 'Net margin shown',
                         value: money(filtered.reduce((s, p) => s + (Number(money_[p.id]?.net_margin) || 0), 0)),
                         note: 'Invoiced revenue less direct costs and labour',
                     },
-                ]} />
-            )}
+                ] : []),
+            ]} />
 
             <Toolbar sticky={false} right={<>
                 {view === 'list' && <span ref={setColSlot} style={{ display: 'inline-flex', alignItems: 'center' }} />}
