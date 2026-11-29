@@ -333,7 +333,7 @@ export default function ProjectOverviewWidgets({ tabs, ctx }) {
     const cards = shown.filter((w) => w.kind === 'card');
 
     return (<PageGrid>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+        <div className="pd-tabrow" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 0 }}>{tabs}</div>
             <div style={{ margin: '-1px 0 14px', display: 'inline-flex', gap: 6 }}>
                 <Btn size="sm" onClick={() => setPicking(true)}><Plus size={13} strokeWidth={2.2} aria-hidden="true" />Add Widget</Btn>

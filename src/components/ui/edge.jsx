@@ -227,7 +227,7 @@ export function Seg({ value, onChange, options, size = 'md', label: groupLabel }
 export function Search({ value, onChange, placeholder = 'Search…', width = 240, height = 32 }) {
     const t = useT();
     return (
-        <span style={{ position: 'relative', display: 'inline-flex', width, maxWidth: '100%' }}>
+        <span className="edge-search" style={{ position: 'relative', display: 'inline-flex', width, maxWidth: '100%' }}>
             <SearchIcon size={14} aria-hidden="true" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: t.faint, pointerEvents: 'none' }} />
             <input
                 type="search"

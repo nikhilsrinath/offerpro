@@ -69,7 +69,7 @@ export function PlatformChips({ value = [], onChange, options = PLATFORMS.map((p
         background: on ? t.soft : t.card, color: on ? t.softText : t.dim,
     });
     return (
-        <div role="group" aria-label={label} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <div role="group" aria-label={label} className={allLabel ? 'platform-chips is-filter' : 'platform-chips'} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {allLabel && (
                 <button type="button" aria-pressed={value.length === 0} onClick={() => onChange([])} style={{ ...chip(value.length === 0), paddingLeft: 10 }}>
                     {allLabel}

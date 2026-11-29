@@ -1443,3 +1443,46 @@
   color: var(--th-text) !important;
   box-shadow: inset 0 -1px 0 var(--th-bg, var(--edge-line));
 }
+
+/* ── Phone (under 760px): the shared pieces every page is built from ─────────
+   Checked page by page at 390 × 844. Nothing here reaches a wider screen. */
+@media (max-width: 759px) {
+  /* Headline tiles two to a row and a little smaller, so the list they sum up
+     is not a screen away. */
+  .edge-shell main .edge-statband { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .edge-shell main .edge-statband .stat-box { padding: 12px !important; }
+  .edge-shell main .edge-statband .edge-stat-value { font-size: 17px !important; }
+
+  /* A toolbar's filters take the first line(s) and its actions the next,
+     instead of the actions sitting on top of the filters. */
+  .edge-shell main .edge-toolbar { flex-wrap: wrap; }
+  .edge-shell main .edge-toolbar > div:first-child { flex: 1 1 100% !important; }
+  .edge-shell main .edge-toolbar > div:last-child:not(:first-child) { margin-left: 0 !important; width: 100%; flex-wrap: wrap; }
+  /* A search box takes its whole line. */
+  .edge-shell main .edge-toolbar .edge-search { width: 100% !important; flex: 1 1 100%; }
+
+  /* Finance tiles: the whole figure on one line, a size smaller. */
+  .edge-shell main .prod-stat-value,
+  .edge-shell main .pro-stat-value { font-size: 1rem !important; white-space: nowrap; }
+  .edge-shell main .pro-stat-name { white-space: normal; }
+
+  /* A billing list's filters: two to a line, close together (the header is a
+     column here, so the group's 320px basis was being spent as height). */
+  .edge-shell main .fin-list-controls { flex: 0 0 auto !important; align-content: flex-start; gap: 8px; }
+  .edge-shell main .fin-list-controls select { flex: 1 1 140px; width: auto !important; }
+
+  /* Today: the date under the company's name, so the name is not cut short. */
+  .edge-shell main .td-hero > div:first-child { flex: 1 1 100% !important; }
+
+  /* A project's dashboard: its page tabs get their own line, the widget
+     buttons the next. */
+  .edge-shell main .pd-tabrow > div:first-child { flex: 1 1 100% !important; }
+
+  /* The platform filter on one line that swipes, instead of five rows. */
+  .edge-shell main .platform-chips.is-filter { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .edge-shell main .platform-chips.is-filter > button { flex-shrink: 0; }
+
+  /* The ledger's Record buttons one under the other. */
+  .edge-shell main .gl-record > div > div:first-child { grid-template-columns: minmax(0, 1fr) !important; flex-basis: 100% !important; }
+}
+
