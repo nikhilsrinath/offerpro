@@ -1,3 +1,4 @@
+import { SearchX, Users } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
     Panel, Row, Btn, Seg, Select, Table, Tr, Td, Empty, Avatar, Modal, Field, Input, Grid, ConfirmBtn, Status,
@@ -139,7 +140,7 @@ export default function ProjectTeam({ project }) {
 
             {people.length === 0 ? (
                 <Panel>
-                    <Empty action={canAdd && <Btn primary onClick={() => setAdding(true)}>Add the first person</Btn>}>
+                    <Empty icon={Users} action={canAdd && <Btn primary onClick={() => setAdding(true)}>Add the first person</Btn>}>
                         No one is on this project yet. People added here get a column on the RACI matrix,
                         a row on the attendance grid, and the project's announcements.
                     </Empty>
@@ -166,7 +167,7 @@ export default function ProjectTeam({ project }) {
                         <div>
                             <TableBar lead={filters} actions={addBtn} />
                             <Panel>
-                                <Empty action={filtered && <Btn onClick={clear}>Clear filters</Btn>}>No one matches these filters.</Empty>
+                                <Empty icon={SearchX} action={filtered && <Btn onClick={clear}>Clear filters</Btn>}>No one matches these filters.</Empty>
                             </Panel>
                         </div>
                     );

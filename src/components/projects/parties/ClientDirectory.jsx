@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { MapPin, FolderKanban, FileText, Edit3, Eye, Plus, Search as SearchIcon } from 'lucide-react';
+import { MapPin, FolderKanban, FileText, Edit3, Eye, Plus, Search as SearchIcon, Building2, SearchX } from 'lucide-react';
 import {
     Panel, Row, Btn, Seg, Select, Field, Empty, Modal, ConfirmBtn, Muted, RowMenu, Table, Tr, Td,
 } from '../../ui/edge';
@@ -129,13 +129,13 @@ export default function ClientDirectory({ project, onOpen }) {
 
                 {clients.length === 0 ? (
                     <Panel>
-                        <Empty action={canCreate && <Btn primary onClick={() => setAdding(true)}>Add the client</Btn>}>
+                        <Empty icon={Building2} action={canCreate && <Btn primary onClick={() => setAdding(true)}>Add the client</Btn>}>
                             No client on this project yet. Add the company it is for, and its contacts, communications and payments are kept here.
                         </Empty>
                     </Panel>
                 ) : shown.length === 0 ? (
                     <Panel>
-                        <Empty action={filtered && <Btn onClick={() => { setQuery(''); setIndustry(''); setStatus('all'); }}>Clear filters</Btn>}>
+                        <Empty icon={SearchX} action={filtered && <Btn onClick={() => { setQuery(''); setIndustry(''); setStatus('all'); }}>Clear filters</Btn>}>
                             No client matches these filters.
                         </Empty>
                     </Panel>

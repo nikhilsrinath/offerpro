@@ -1,3 +1,4 @@
+import { Database, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Empty, Loading } from '../../ui/edge';
 import { myProjects } from '../../../services/projectService';
@@ -24,8 +25,8 @@ export default function TimesheetTab({ orgId, me }) {
         return () => { cancelled = true; };
     }, [orgId, allowed]);
 
-    if (!allowed) return <Empty>Timesheets are not switched on for your workplace.</Empty>;
-    if (!me?.id) return <Empty>Your login is not linked to an employee record yet.</Empty>;
+    if (!allowed) return <Empty icon={Database}>Timesheets are not switched on for your workplace.</Empty>;
+    if (!me?.id) return <Empty icon={Users}>Your login is not linked to an employee record yet.</Empty>;
     if (!projects) return <Loading />;
     return <WeekGrid employeeId={me.id} projects={projects} entries={entries} />;
 }

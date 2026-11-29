@@ -1,3 +1,4 @@
+import { SearchX } from 'lucide-react';
 import React, { useState } from 'react';
 import { Btn, Seg, Status, Empty } from '../../ui/edge';
 import { MONO, useT, tableFrame, thStyle, tdStyle } from '../../ui/edgeUtils';
@@ -191,7 +192,7 @@ export default function ValidationTable({
                         ))}
                     </tbody>
                 </table>
-                {paginatedData.length === 0 && <Empty>No rows match this filter.</Empty>}
+                {paginatedData.length === 0 && <Empty icon={SearchX}>No rows match this filter.</Empty>}
             </div>
 
             {filteredData.length > ROWS_PER_PAGE && (

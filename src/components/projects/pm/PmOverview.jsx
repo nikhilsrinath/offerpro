@@ -1,3 +1,4 @@
+import { ListChecks } from 'lucide-react';
 import React from 'react';
 import { Panel, Row, Btn, Avatar, Empty, StatBand, Grid } from '../../ui/edge';
 import { useT } from '../../ui/edgeUtils';
@@ -17,7 +18,7 @@ export default function PmOverview({ project, onOpen }) {
     if (!tree.flat.length) {
         return (
             <Panel>
-                <Empty action={<Btn primary onClick={() => onOpen('wbs')}>Build the work breakdown</Btn>}>
+                <Empty icon={ListChecks} action={<Btn primary onClick={() => onOpen('wbs')}>Build the work breakdown</Btn>}>
                     No work breakdown yet. Add deliverables, tasks and the people responsible on Tasks (WBS).
                 </Empty>
             </Panel>

@@ -49,8 +49,7 @@ import {
     FolderKanban, Briefcase, ListTree, SquareKanban, ChartGantt, PenTool,
     UsersRound, Network, CalendarCheck, Megaphone,
     Package, Handshake, Building2, MessagesSquare, BadgeIndianRupee, Truck, FolderOpen, FilePen, Contact, Kanban,
-    Share2, CalendarDays, ChartLine, Swords, Target, Rocket,
-} from 'lucide-react';
+    Share2, CalendarDays, ChartLine, Swords, Target, Rocket, Lock } from 'lucide-react';
 
 /* ══════════════════════════════════════════════════════════════════════════
    One project, as its own workspace. It is laid out the way the hub is: the
@@ -231,7 +230,7 @@ export default function ProjectDetail() {
             <Page>
                 <div style={{ padding: 24 }}>
                     <Panel>
-                        <Empty action={<Btn onClick={() => navigate('/projects')}>All projects</Btn>}>
+                        <Empty icon={Lock} action={<Btn onClick={() => navigate('/projects')}>All projects</Btn>}>
                             This project does not exist, or you do not have access to it.
                         </Empty>
                     </Panel>

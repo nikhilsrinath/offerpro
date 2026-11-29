@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Download, History, Paperclip, Pencil,
-  Trash2, Wallet,
-} from 'lucide-react';
+  Trash2, Wallet, FolderKanban } from 'lucide-react';
 import { orgStore } from '../../services/orgStore';
 import { receiptService } from '../../services/receiptService';
 import { cashFlow, downloadCsv, inRange, periodBounds } from '../../services/financeAnalytics';
@@ -362,7 +361,7 @@ export default function CashBook({ projectId = null, children }) {
       {/* ── the entries ── */}
       {filtered.length === 0 ? (
         <Panel>
-          <Empty>
+          <Empty icon={FolderKanban}>
             {rows.length === 0 ? (scope ? 'Nothing recorded against this project yet.' : 'Nothing in the general ledger yet.') : 'Nothing in this period or filter.'}
           </Empty>
         </Panel>

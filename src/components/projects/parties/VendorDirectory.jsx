@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Plus, Search as SearchIcon } from 'lucide-react';
+import { Plus, Search as SearchIcon, SearchX, Truck } from 'lucide-react';
 import useRememberedState from '../../../hooks/useRememberedState';
 import {
     Panel, Row, Btn, Seg, Select, Field, Input, Empty, Modal, ConfirmBtn, Grid, Muted,
@@ -129,13 +129,13 @@ export default function VendorDirectory({ project }) {
 
                 {vendors.length === 0 ? (
                     <Panel>
-                        <Empty action={canCreate && <Btn primary onClick={() => setAdding(true)}>Add the first vendor</Btn>}>
+                        <Empty icon={Truck} action={canCreate && <Btn primary onClick={() => setAdding(true)}>Add the first vendor</Btn>}>
                             No vendors on this project yet. Add the suppliers and contractors working on it. Their contacts, contract and documents stay here.
                         </Empty>
                     </Panel>
                 ) : shown.length === 0 ? (
                     <Panel>
-                        <Empty action={filtered && <Btn onClick={() => { setQuery(''); setCategory(''); setStatus('all'); }}>Clear filters</Btn>}>No vendor matches these filters.</Empty>
+                        <Empty icon={SearchX} action={filtered && <Btn onClick={() => { setQuery(''); setCategory(''); setStatus('all'); }}>Clear filters</Btn>}>No vendor matches these filters.</Empty>
                     </Panel>
                 ) : (
                     <>

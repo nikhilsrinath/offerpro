@@ -5,7 +5,7 @@ import {
     Panel, Grid, Row, Btn, Select, Search, Table, Tr, Td, Empty, Muted, Status, StatBand, Modal, Field, Input,
     Loading, RowMenu,
 } from '../ui/edge';
-import { ChevronLeft, ChevronRight, Download, Eye, Paperclip, Pencil, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Eye, Paperclip, Pencil, Trash2, ChartNoAxesColumn, CircleCheck } from 'lucide-react';
 import { confirmDialog } from '../../services/confirm';
 import { orgStore } from '../../services/orgStore';
 import { receiptService } from '../../services/receiptService';
@@ -320,7 +320,7 @@ export default function ProjectFinanceStatus({ project, onOpen }) {
                     {owed.length > 0 && <span ref={setInvColSlot} style={{ display: 'inline-flex', alignItems: 'center' }} />}
                     {onOpen && <Btn size="sm" onClick={() => onOpen('billing')}>Go to billing</Btn>}
                 </Row>}>
-                {owed.length === 0 && <Empty>Nothing is owed on this project right now.</Empty>}
+                {owed.length === 0 && <Empty icon={CircleCheck} done>Nothing is owed on this project right now.</Empty>}
             </Panel>
             {owed.length > 0 && (
                     <Table id="project-open-invoices" pickerIn={invColSlot} pickerSize="sm" sticky sort={invSort} onSort={setInvSort} cols={OPEN_INVOICE_COLS}>
@@ -1237,7 +1237,7 @@ function PlLinePanel({ project, period, line, f, onClose }) {
                         </p>
                     )}
                     {rows.length === 0 ? (
-                        <Empty>Nothing on this line in this period.</Empty>
+                        <Empty icon={ChartNoAxesColumn}>Nothing on this line in this period.</Empty>
                     ) : (
                         <>
                             <section>

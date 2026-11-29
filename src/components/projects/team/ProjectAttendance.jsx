@@ -1,3 +1,4 @@
+import { CircleCheck, Users } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Panel, Row, Btn, Seg, Select, Field, Input, Textarea, Table, Tr, Td, Avatar, Status,
@@ -82,7 +83,7 @@ export default function ProjectAttendance({ project, onOpen }) {
     if (!team.people.length) {
         return (
             <Panel>
-                <Empty action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
+                <Empty icon={Users} action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
                     No one is on this project yet. Attendance and leave show here for each person on the team.
                 </Empty>
             </Panel>
@@ -156,7 +157,7 @@ function LegacyProjectAttendance({ project, onOpen }) {
     if (!team.people.length) {
         return (
             <Panel>
-                <Empty action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
+                <Empty icon={Users} action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
                     No one is on this project yet. Attendance and leave show here for each person on the team.
                 </Empty>
             </Panel>
@@ -270,7 +271,7 @@ function DayView({ people, orgId, day, setDay, canMark, requests, typeById, stam
             {loading && !Object.keys(rows).length ? <Loading>Loading…</Loading> : error ? (
                 <Empty action={<Btn onClick={load}>Try again</Btn>}>{error}</Empty>
             ) : onDay.length === 0 ? (
-                <Empty>No one is on the project on this day.</Empty>
+                <Empty icon={Users}>No one is on the project on this day.</Empty>
             ) : onDay.map((p) => {
                 const row = rows[p.id];
                 const lv = !row && approvedLeave(p.id);
@@ -395,7 +396,7 @@ function MonthView({ people, orgId, month, setMonth, stamp, requests, typeById, 
 
             {error ? <Empty action={<Btn onClick={load}>Try again</Btn>}>{error}</Empty>
                 : !rows ? <Loading>Loading {monthLabel(month)}…</Loading>
-                    : shown.length === 0 ? <Empty>No one was on the project in {monthLabel(month)}.</Empty> : (
+                    : shown.length === 0 ? <Empty icon={Users}>No one was on the project in {monthLabel(month)}.</Empty> : (
                         <div className="edge-scroll" tabIndex={0} aria-label={`Attendance for ${monthLabel(month)}, scrollable`}
                             style={{ overflow: 'auto', maxHeight: 'min(70vh, 640px)' }}>
                             <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontFamily: MONO, minWidth: '100%' }}>
@@ -537,7 +538,7 @@ function LeaveRequests({ people, team, requests, types, typeById, canDecide, org
                 <>
                     <TableBar lead={lead} actions={applyBtn} />
                     <Panel>
-                        <Empty action={tab === 'pending' && canApply && <Btn onClick={() => setApplying(true)}>Apply for leave</Btn>}>
+                        <Empty icon={CircleCheck} done action={tab === 'pending' && canApply && <Btn onClick={() => setApplying(true)}>Apply for leave</Btn>}>
                             {tab === 'pending' ? 'Nothing is waiting for a decision.' : `No ${tab} requests over these dates.`}
                         </Empty>
                     </Panel>

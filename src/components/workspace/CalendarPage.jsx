@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal, Repeat, MapPin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal, Repeat, MapPin, CalendarDays } from 'lucide-react';
 import { Page, Btn, Seg, Modal, Loading, Empty, Panel } from '../ui/edge';
 import { MONO, useT } from '../ui/edgeUtils';
 import { useToast } from '../shared/Toast';
@@ -378,7 +378,7 @@ function AgendaView({ from, to, today, byDay, onOpen, onNew }) {
     const days = [];
     for (let d = from; d <= to; d = addDays(d, 1)) if ((byDay.get(d) || []).length) days.push(d);
     if (!days.length) {
-        return <Panel><Empty action={<Btn variant="teal" onClick={() => onNew({ day: from })}>New Event</Btn>}>Nothing in the next thirty days.</Empty></Panel>;
+        return <Panel><Empty icon={CalendarDays} action={<Btn variant="teal" onClick={() => onNew({ day: from })}>New Event</Btn>}>Nothing in the next thirty days.</Empty></Panel>;
     }
     return (
         <div style={{ border: '1px solid ' + t.line, borderRadius: 12, background: t.card, overflow: 'hidden' }}>

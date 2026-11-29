@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Rocket } from 'lucide-react';
 import {
     Panel, Row, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, Status, ConfirmBtn, Bar, TableBar,
 } from '../../ui/edge';
@@ -50,7 +50,7 @@ export default function Launches({ project }) {
                 <div>
                     <TableBar lead={typePick} actions={newBtn} />
                     <Panel>
-                        <Empty action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Plan a launch</Btn>}>
+                        <Empty icon={Rocket} action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Plan a launch</Btn>}>
                             No launches yet. Plan a product or service launch here: the audience, the message, the price, and a checklist of what has to be ready.
                         </Empty>
                     </Panel>

@@ -1,3 +1,4 @@
+import { Building2, SearchX } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -117,7 +118,7 @@ export default function ClientCommunication({ project }) {
     };
 
     if (setup.state === 'ready' && clients.length === 0) {
-        return <Panel><Empty>Add a client to this project first (Client Directory), then log what you discuss with them here.</Empty></Panel>;
+        return <Panel><Empty icon={Building2}>Add a client to this project first (Client Directory), then log what you discuss with them here.</Empty></Panel>;
     }
 
     return (
@@ -169,7 +170,7 @@ export default function ClientCommunication({ project }) {
                             {filtered && <Btn size="sm" onClick={clear}>Clear</Btn>}
                         </Bar>
                         {timeline.length === 0 ? (
-                            <Empty action={!filtered && can.create && <Btn primary onClick={() => setEditing({ kind: 'comm' })}>Log the first one</Btn>}>
+                            <Empty icon={SearchX} action={!filtered && can.create && <Btn primary onClick={() => setEditing({ kind: 'comm' })}>Log the first one</Btn>}>
                                 {filtered ? 'Nothing matches these filters.' : 'Nothing logged yet. Record calls, emails and meetings with the client.'}
                             </Empty>
                         ) : (
@@ -287,7 +288,7 @@ function Approvals({ rows, clientName, can, onAdd, onEdit, onDelete }) {
                 <>
                     <TableBar lead={statusPick} />
                     <Panel>
-                        <Empty action={!rows.length && can.create && <Btn primary onClick={onAdd}>Send something for approval</Btn>}>
+                        <Empty icon={SearchX} action={!rows.length && can.create && <Btn primary onClick={onAdd}>Send something for approval</Btn>}>
                             {rows.length ? 'Nothing with this status.' : 'Nothing sent for approval yet. Track designs, documents, milestones and quotes the client has to sign off.'}
                         </Empty>
                     </Panel>

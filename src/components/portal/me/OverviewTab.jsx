@@ -147,7 +147,7 @@ export default function OverviewTab({
                   <Bar value={Number(b.taken)} max={total || 1} />
                 </div>
               );
-            }) : <Empty>No leave types configured yet.</Empty>}
+            }) : <Empty icon={Plane}>No leave types configured yet.</Empty>}
             {pending.length > 0 && (
               <div style={{ fontSize: 11.5, color: t.dim, borderTop: '1px solid ' + t.lineSoft, paddingTop: 10 }}>
                 {pending.length} request{pending.length === 1 ? '' : 's'} waiting for a decision
@@ -175,7 +175,7 @@ export default function OverviewTab({
                 onClick={() => go('announcements')}
               />
             ))}
-            {!upcoming.length && !notices.length && <Empty>Nothing scheduled and nothing announced.</Empty>}
+            {!upcoming.length && !notices.length && <Empty icon={CalendarDays}>Nothing scheduled and nothing announced.</Empty>}
           </div>
         </Panel>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Send, Users } from 'lucide-react';
+import { Send, Users, SearchX } from 'lucide-react';
 import {
   Panel, Grid, Btn, Field, Input, Textarea, Search, Seg, Empty, Row, Muted,
 } from '../ui/edge';
@@ -144,7 +144,7 @@ export default function AdminMail({ orgs, preset }) {
             maxHeight: 360, overflowY: 'auto', margin: '0 -4px',
             border: '1px solid ' + t.line, borderRadius: 8,
           }}>
-            {visible.length === 0 && <Empty>No tenants match.</Empty>}
+            {visible.length === 0 && <Empty icon={SearchX}>No tenants match.</Empty>}
             {visible.map((c, i) => {
               const on = recipients.includes(c.address);
               return (

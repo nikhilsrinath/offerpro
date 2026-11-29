@@ -12,7 +12,7 @@ import { portfolio, employeeAllocation, canSeeFinancials } from '../../services/
 import { hasFeature } from '../../services/planConfig';
 import { orgStore } from '../../services/orgStore';
 import HealthChip from './HealthChip';
-import { ChevronUp, ChevronDown } from 'lucide-react';
+import { ChevronUp, ChevronDown, FolderKanban } from 'lucide-react';
 import { projectRef } from './projectSlug';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -114,7 +114,7 @@ export default function Portfolio() {
 
     if (!allowed) {
         return (
-            <Page><Panel><Empty action={<Btn primary onClick={() => navigate('/pricing')}>See plans</Btn>}>
+            <Page><Panel><Empty icon={FolderKanban} action={<Btn primary onClick={() => navigate('/pricing')}>See plans</Btn>}>
                 The portfolio view (every project’s health, margin and team load on one page) is part of Pro and Max.
             </Empty></Panel></Page>
         );
@@ -213,7 +213,7 @@ export default function Portfolio() {
                 </Grid>
 
                 <div style={{ height: 14 }} />
-                {sorted.length === 0 ? <Panel><Empty>No projects yet.</Empty></Panel> : (
+                {sorted.length === 0 ? <Panel><Empty icon={FolderKanban}>No projects yet.</Empty></Panel> : (
                     <Table id="portfolio" cols={cols.map((c) => ({
                         ...c,
                         pickLabel: c.label,

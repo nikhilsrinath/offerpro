@@ -2,7 +2,7 @@
 // you asked for. The balance sits above the form because it is the number
 // people check before deciding which dates to pick.
 import { useEffect, useMemo, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X, Plane, SearchX } from 'lucide-react';
 import { Panel, Btn, Seg, Field, Input, Select, Textarea, Bar, Empty, ConfirmBtn } from '../../ui/edge';
 import { useT } from '../../ui/edgeUtils';
 import { leaveService, LEAVE_STATUSES, countLeaveDays } from '../../../services/leaveService';
@@ -95,7 +95,7 @@ export default function LeaveTab({ orgId, me, types, balances, requests, setRequ
               <span style={{ fontSize: 11, color: t.faint }}>{Number(b.taken)} used this year</span>
             </button>
           );
-        }) : <Empty>No leave types configured yet.</Empty>}
+        }) : <Empty icon={Plane}>No leave types configured yet.</Empty>}
       </div>
 
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'minmax(280px, 0.9fr) minmax(0, 1.3fr)', alignItems: 'start' }}>
@@ -188,7 +188,7 @@ export default function LeaveTab({ orgId, me, types, balances, requests, setRequ
                 {r.status === 'pending' && <ConfirmBtn label="Withdraw" title="Withdraw leave request" message="Withdraw this request? Your manager will no longer see it." onConfirm={() => cancel(r)} />}
               </div>
             );
-          }) : <Empty>{filter === 'all' ? 'You have not requested any leave yet.' : `No ${filter} requests.`}</Empty>}
+          }) : <Empty icon={SearchX}>{filter === 'all' ? 'You have not requested any leave yet.' : `No ${filter} requests.`}</Empty>}
         </Panel>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { ListChecks } from 'lucide-react';
 import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Toolbar, Btn, Panel, Empty, Status } from '../../ui/edge';
 import { useT } from '../../ui/edgeUtils';
@@ -60,7 +61,7 @@ export default function GanttPage({ project }) {
     }, [tree, roll, sched, project.start_date, project.target_end_date, data.today, boxW]);
 
     if (!tree.flat.length) {
-        return <Panel><Empty>No tasks yet. Build the work breakdown on Tasks (WBS) first.</Empty></Panel>;
+        return <Panel><Empty icon={ListChecks}>No tasks yet. Build the work breakdown on Tasks (WBS) first.</Empty></Panel>;
     }
     const { from, to, dayW, minor, major } = axis;
     const x = (day) => (day - from) * dayW;

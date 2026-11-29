@@ -9,7 +9,7 @@
 // Everything is read through the admin's own permissions: without `attendance`
 // or `leave` view the queries come back empty and the panels say so, rather
 // than the sheet failing to open.
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarCheck, Plane } from 'lucide-react';
 import { Panel, Btn, Bar, Breakdown, Empty } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
 import { currentMonthKey, formatDuration } from '../../services/attendanceService';
@@ -89,7 +89,7 @@ export function AttendanceSection({ work, narrow }) {
       <Panel title="Month breakdown" pad={14}>
         {statusRows.length
           ? <Breakdown rows={statusRows} />
-          : <Empty>Nothing marked in {monthLabel(monthKey)}.</Empty>}
+          : <Empty icon={CalendarCheck}>Nothing marked in {monthLabel(monthKey)}.</Empty>}
       </Panel>
     </div>
   );
@@ -99,7 +99,7 @@ export function AttendanceSection({ work, narrow }) {
 
 function Balances({ balances }) {
   const t = useT();
-  if (!balances.length) return <Empty>No leave types configured.</Empty>;
+  if (!balances.length) return <Empty icon={Plane}>No leave types configured.</Empty>;
   return (
     <div style={{ padding: 14, display: 'grid', gap: 11 }}>
       {balances.map((b) => {
@@ -121,7 +121,7 @@ function Balances({ balances }) {
 
 function Requests({ requests, typeName, limit }) {
   const t = useT();
-  if (!requests.length) return <Empty>No leave requested.</Empty>;
+  if (!requests.length) return <Empty icon={Plane}>No leave requested.</Empty>;
   return (limit ? requests.slice(0, limit) : requests).map((r, i) => {
     const s = LEAVE_STATUSES[r.status] || {};
     return (

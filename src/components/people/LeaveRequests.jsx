@@ -9,6 +9,7 @@
 // where the decision is made, and only a rejection stops for a comment, an
 // approval with nothing to add should not cost a dialog. History and the
 // catalogue are the other two tabs, in that order of how often they are opened.
+import { CircleCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSection } from '../financial/financeHooks';
 import { useToast } from '../shared/Toast';
@@ -187,7 +188,7 @@ export default function LeaveRequests({ employeeIds = null, renderActions = null
 
             {loading ? <Loading /> : tab === 'pending' ? (
                 pending.length === 0 ? (
-                    <Panel><Empty>Nothing is waiting. New applications land here the moment they are submitted.</Empty></Panel>
+                    <Panel><Empty icon={CircleCheck} done>Nothing is waiting. New applications land here the moment they are submitted.</Empty></Panel>
                 ) : (
                     <Table cols={[
                         { key: 'w', label: 'Who' },
@@ -216,7 +217,7 @@ export default function LeaveRequests({ employeeIds = null, renderActions = null
                 )
             ) : tab === 'history' ? (
                 history.length === 0 ? (
-                    <Panel><Empty>No decisions recorded yet.</Empty></Panel>
+                    <Panel><Empty icon={CircleCheck}>No decisions recorded yet.</Empty></Panel>
                 ) : (
                     <Table cols={[
                         { key: 'w', label: 'Who' },

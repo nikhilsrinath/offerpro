@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { storageService } from '../services/storageService';
@@ -858,7 +859,7 @@ export default function Employees() {
 
                     {list.length === 0 ? (
                         <Panel>
-                            <Empty action={employees.length === 0 ? <Btn primary onClick={() => navigate('/company/employees/new')}>Add the first employee</Btn> : undefined}>
+                            <Empty icon={Users} action={employees.length === 0 ? <Btn primary onClick={() => navigate('/company/employees/new')}>Add the first employee</Btn> : undefined}>
                                 {employees.length === 0
                                     ? 'Nobody is on the team yet. Employees added here appear on the org chart, in attendance and in leave.'
                                     : 'No one matches those filters.'}

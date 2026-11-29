@@ -1,6 +1,7 @@
 // EmployeeProjects: the projects one person is on, for their sheet's
 // Overview. Current memberships first (role, share of time, since when),
 // then past ones, muted. Each opens the project.
+import { FolderKanban } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fmtDate } from '../financial/financeHooks';
 import { statusLabel } from '../../services/projectAnalytics';
@@ -35,7 +36,7 @@ export default function EmployeeProjects({ data }) {
     return (
         <Panel title="Projects" note={current.length ? `${current.length} current${past.length ? ` · ${past.length} past` : ''}` : undefined}>
             {current.length + past.length === 0
-                ? <Empty>Not on any project.</Empty>
+                ? <Empty icon={FolderKanban}>Not on any project.</Empty>
                 : (
                     <>
                         {current.map(row)}

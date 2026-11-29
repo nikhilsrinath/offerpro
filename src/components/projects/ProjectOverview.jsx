@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Panel, Grid, Row, Avatar, Muted, StatBand, Status, Btn, Empty } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
@@ -105,7 +106,7 @@ export default function ProjectOverview({ project, onTab }) {
                 </Panel>
 
                 <Panel title="Team" pad={15} actions={<Btn size="sm" onClick={() => onTab('team')}>Manage</Btn>}>
-                    {team.length === 0 ? <Empty>No one is on this project yet.</Empty> : (
+                    {team.length === 0 ? <Empty icon={Users}>No one is on this project yet.</Empty> : (
                         <div style={{ display: 'grid', gap: 9 }}>
                             {team.map((m) => (
                                 <Row key={m.id} gap={9}>

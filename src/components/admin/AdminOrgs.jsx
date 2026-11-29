@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Mail, Download } from 'lucide-react';
+import { Mail, Download, SearchX } from 'lucide-react';
 import {
   Panel, Toolbar, Search, Seg, Btn, Table, Td, Tr, Empty, Loading, StatBand, Row,
 } from '../ui/edge';
@@ -135,7 +135,7 @@ export default function AdminOrgs({ orgs, loading, error, onChanged, onMailTo })
           { key: 'seen', label: 'Last seen', align: 'right', width: 92 },
         ]}
         empty={rows.length ? null : (
-          <Empty action={query ? <Btn size="sm" onClick={() => setQuery('')}>Clear search</Btn> : null}>
+          <Empty icon={SearchX} action={query ? <Btn size="sm" onClick={() => setQuery('')}>Clear search</Btn> : null}>
             {query ? `Nothing matches “${query}”.` : 'No organisations in this view.'}
           </Empty>
         )}

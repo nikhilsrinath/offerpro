@@ -1,3 +1,4 @@
+import { Database } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { Btn, Row, Input, Empty, Loading, Panel, Avatar, ConfirmBtn } from '../../ui/edge';
 import { useT, MONO } from '../../ui/edgeUtils';
@@ -16,7 +17,7 @@ const tint = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0')
 export function SetupGate({ setup, what, children }) {
     if (setup.state === 'loading') return <Panel><Loading>Loading {what}…</Loading></Panel>;
     if (setup.state === 'missing') {
-        return <Panel><Empty>{what[0].toUpperCase() + what.slice(1)} is not set up on this workspace yet. It needs database migration 0074.</Empty></Panel>;
+        return <Panel><Empty icon={Database}>{what[0].toUpperCase() + what.slice(1)} is not set up on this workspace yet. It needs database migration 0074.</Empty></Panel>;
     }
     if (setup.state === 'error') return <Panel><Empty action={<Btn onClick={setup.retry}>Try again</Btn>}>{setup.error}</Empty></Panel>;
     return children;

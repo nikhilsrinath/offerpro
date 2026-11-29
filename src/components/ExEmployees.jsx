@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useOrg } from '../context/OrgContext';
 import { orgStore } from '../services/orgStore';
@@ -232,7 +233,7 @@ export default function ExEmployees() {
                 <div style={{ minWidth: 0 }}>
                     {list.length === 0 ? (
                         <Panel>
-                            <Empty>
+                            <Empty icon={Users}>
                                 {people.length === 0
                                     ? 'Nobody has left yet. People arrive here once their employment is ended. Nothing is deleted, and Revert brings them back.'
                                     : 'Nobody matches that search.'}

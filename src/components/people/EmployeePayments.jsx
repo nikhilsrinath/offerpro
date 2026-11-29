@@ -4,7 +4,7 @@
 // (a reimbursement, say). Read from the ledger, so it is never out of step with it.
 // Under it, their notices: Create Notice opens the notice template (NoticeForm).
 import { useEffect, useMemo, useState } from 'react';
-import { FilePlus, Pencil, Eye, Trash2 } from 'lucide-react';
+import { FilePlus, Pencil, Eye, Trash2, Wallet } from 'lucide-react';
 import { orgStore } from '../../services/orgStore';
 import { receiptService } from '../../services/receiptService';
 import { confirmDialog } from '../../services/confirm';
@@ -105,7 +105,7 @@ export default function EmployeePayments({ emp, narrow, onNotice }) {
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             {rows.length === 0 ? (
-                <Empty>No payments to {emp.studentName || 'them'} yet. Salaries paid with Pay Salary, and anything recorded in the General Ledger as paid to them, show here.</Empty>
+                <Empty icon={Wallet}>No payments to {emp.studentName || 'them'} yet. Salaries paid with Pay Salary, and anything recorded in the General Ledger as paid to them, show here.</Empty>
             ) : (
                 <>
                     <div style={{ display: 'grid', gap: 10, gridTemplateColumns: narrow ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))' }}>

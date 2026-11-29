@@ -1,3 +1,4 @@
+import { History } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Panel, Empty, Loading, Muted } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
@@ -25,7 +26,7 @@ export default function ProjectActivity({ project }) {
 
     return (
         <Panel title="Activity" note="Changes to the project, its team, milestones, documents and money links">
-            {rows.length === 0 ? <Empty>Nothing recorded yet.</Empty> : (
+            {rows.length === 0 ? <Empty icon={History}>Nothing recorded yet.</Empty> : (
                 <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                     {rows.map((a) => (
                         <li key={a.id} style={{

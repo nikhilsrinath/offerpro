@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSection } from '../financial/financeHooks';
 import ProjectBadge from '../projects/ProjectBadge';
 import TaskModal from './TaskModal';
-import { Star, GripVertical, ArrowRight, Check, RotateCcw, CalendarDays } from 'lucide-react';
+import { Star, GripVertical, ArrowRight, Check, RotateCcw, CalendarDays, ListChecks, SearchX } from 'lucide-react';
 import {
     Page, Toolbar, Panel, Row, Btn, Seg, Search, Select, Table, Tr, Td,
     Avatar, Status, Breakdown, Empty, Muted,
@@ -365,7 +365,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
 
             {scoped.length === 0 ? (
                 <Panel>
-                    <Empty action={<Btn primary onClick={openCreate}>Create the first task</Btn>}>
+                    <Empty icon={ListChecks} action={<Btn primary onClick={openCreate}>Create the first task</Btn>}>
                         No tasks yet. Assign work here and the person sees it, with its deadline, in their portal.
                     </Empty>
                 </Panel>
@@ -429,7 +429,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
                     )}
                 </div>
             ) : sorted.length === 0 ? (
-                <Panel><Empty>Nothing matches those filters.</Empty></Panel>
+                <Panel><Empty icon={SearchX}>Nothing matches those filters.</Empty></Panel>
             ) : (
                 <Table id={projectId ? 'tasks-project' : 'tasks'} cols={[
                     { key: 't', label: 'Task', always: true },

@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
     IndianRupee, Wallet, Hourglass, TrendingUp, Receipt, FileSignature, FileText, Users, Gauge,
-    ListChecks, AlertTriangle, Briefcase,
-} from 'lucide-react';
+    ListChecks, AlertTriangle, Briefcase, Lock } from 'lucide-react';
 import { Page, Panel, Empty, Btn } from '../ui/edge';
 import { MONO } from '../ui/edgeUtils';
 import { useSection } from '../financial/financeHooks';
@@ -56,7 +55,7 @@ export default function ProjectDashboardPage() {
             <Page>
                 <div style={{ padding: 24 }}>
                     <Panel>
-                        <Empty action={<Btn onClick={() => navigate('/projects')}>All projects</Btn>}>
+                        <Empty icon={Lock} action={<Btn onClick={() => navigate('/projects')}>All projects</Btn>}>
                             This project does not exist, or you do not have access to it.
                         </Empty>
                     </Panel>

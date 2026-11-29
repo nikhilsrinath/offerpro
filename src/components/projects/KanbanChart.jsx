@@ -1,3 +1,4 @@
+import { FolderKanban, SearchX } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import useRememberedState from '../../hooks/useRememberedState';
 import { useNavigate } from 'react-router-dom';
@@ -138,7 +139,7 @@ export default function KanbanChart() {
     if (projects.length === 0) {
         return (
             <Page>
-                <Panel><Empty>No projects yet. Create one in the Projects tab and it appears here in its status column.</Empty></Panel>
+                <Panel><Empty icon={FolderKanban}>No projects yet. Create one in the Projects tab and it appears here in its status column.</Empty></Panel>
             </Page>
         );
     }
@@ -185,7 +186,7 @@ export default function KanbanChart() {
                 )}
             </Toolbar>
 
-            {shown.length === 0 ? <Panel><Empty>Nothing matches those filters.</Empty></Panel> : (
+            {shown.length === 0 ? <Panel><Empty icon={SearchX}>Nothing matches those filters.</Empty></Panel> : (
                 <div style={{
                     // Every status column is on screen: five across when there is room, wrapping
                     // (never scrolling sideways) when there is not.

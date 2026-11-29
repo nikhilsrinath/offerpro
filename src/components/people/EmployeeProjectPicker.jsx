@@ -4,7 +4,7 @@
 // form adds the queued memberships after the employee itself is saved, so a
 // new hire has an id to attach them to.
 import { useState } from 'react';
-import { Pencil, X } from 'lucide-react';
+import { Pencil, X, FolderKanban } from 'lucide-react';
 import { useSection } from '../financial/financeHooks';
 import { MEMBER_ROLES, isOpen, statusLabel } from '../../services/projectAnalytics';
 import AllocationBar from '../projects/AllocationBar';
@@ -175,7 +175,7 @@ export default function EmployeeProjectPicker({ employeeId, pending, onChange, d
                 </div>
             )}
             {choices.length === 0 ? (
-                rows.length === 0 && <Empty>There are no open projects to add them to.</Empty>
+                rows.length === 0 && <Empty icon={FolderKanban}>There are no open projects to add them to.</Empty>
             ) : (
                 // Top-aligned, with a spacer the height of a field's label over
                 // Add, so the button sits level with the inputs whatever room a

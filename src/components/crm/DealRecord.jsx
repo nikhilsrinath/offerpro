@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     Target, Star, X, Pencil, Copy, Trash2, UserCog, Printer, CheckSquare, CalendarPlus, StickyNote,
     FilePlus, FolderKanban, ChevronDown, ChevronRight, Mail, Phone, Building2, Link2, Users, FileText,
-    Calendar, MessageSquare, PhoneCall, Video, Flag, ArrowRightLeft, Sparkles, ExternalLink, UserPlus,
-} from 'lucide-react';
+    Calendar, MessageSquare, PhoneCall, Video, Flag, ArrowRightLeft, Sparkles, ExternalLink, UserPlus, History } from 'lucide-react';
 import { Btn, Seg, RowMenu, Status, Select, Textarea, Muted, Empty } from '../ui/edge';
 import { useT, fmtDate } from '../ui/edgeUtils';
 import { titleCaseNode } from '../../utils/titleCase';
@@ -572,7 +571,7 @@ function Activity({ deal, mine, editable, t }) {
                 <Seg size="sm" value={filter} onChange={setFilter} label="Show"
                     options={[{ id: 'all', label: 'Everything' }, { id: 'manual', label: 'Logged' }, { id: 'system', label: 'Changes' }]} />
             </div>
-            {list.length === 0 ? <Empty>Nothing on the timeline yet.</Empty> : (
+            {list.length === 0 ? <Empty icon={History}>Nothing on the timeline yet.</Empty> : (
                 <ol style={{ listStyle: 'none', margin: 0, padding: 0, position: 'relative' }}>
                     {list.map((a, i) => {
                         const K = KIND[a.kind] || KIND.note;

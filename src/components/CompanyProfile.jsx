@@ -459,7 +459,7 @@ export default function CompanyProfile() {
     return (
       <Page>
         {orgLoading ? <Loading>Loading your company profile…</Loading> : (
-          <Empty action={<Btn onClick={fetchOrganizations}>Retry</Btn>}>
+          <Empty icon={Building2} action={<Btn onClick={fetchOrganizations}>Retry</Btn>}>
             We could not find an organization linked to your account.
           </Empty>
         )}

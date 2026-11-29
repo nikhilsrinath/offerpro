@@ -1,3 +1,4 @@
+import { FolderKanban } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Btn, Empty, Loading, Status } from '../../ui/edge';
 import { useT } from '../../ui/edgeUtils';
@@ -33,7 +34,7 @@ export default function ProjectsTab({ orgId }) {
 
     if (error) return <Empty>{error}</Empty>;
     if (!rows) return <Loading />;
-    if (rows.length === 0) return <Empty>You are not on any project right now.</Empty>;
+    if (rows.length === 0) return <Empty icon={FolderKanban}>You are not on any project right now.</Empty>;
 
     return (
         <div style={{ display: 'grid', gap: 12 }}>

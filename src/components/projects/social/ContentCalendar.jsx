@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Pencil, History as HistoryIcon, CalendarDays, Paperclip, Link2, CalendarClock, ExternalLink } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Pencil, History as HistoryIcon, CalendarDays, Paperclip, Link2, CalendarClock, ExternalLink, CalendarCheck, Lightbulb } from 'lucide-react';
 import {
     Panel, Row, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Input, Textarea, Status, ConfirmBtn, Toolbar, TableTitle,
 } from '../../ui/edge';
@@ -184,7 +184,7 @@ export default function ContentCalendar({ project }) {
             ) : (
                 inMonth.length === 0 ? (
                     <Panel>
-                        <Empty action={access.edit && <Btn primary onClick={() => newPost(dayKey(monthStart > now ? monthStart : now))}>Plan a post</Btn>}>
+                        <Empty icon={CalendarDays} action={access.edit && <Btn primary onClick={() => newPost(dayKey(monthStart > now ? monthStart : now))}>Plan a post</Btn>}>
                             Nothing planned for {monthName}{platforms.length || status ? ' with these filters' : ''}.
                         </Empty>
                     </Panel>
@@ -196,7 +196,7 @@ export default function ContentCalendar({ project }) {
 
             {history || board ? null : undated.length === 0 ? (
                 <Panel title="Ideas and unscheduled posts" actions={access.edit && <Btn size="sm" onClick={() => newPost(null)}>Add idea</Btn>}>
-                    <Empty>No ideas waiting. Jot one down here and give it a date when it is ready.</Empty>
+                    <Empty icon={Lightbulb}>No ideas waiting. Jot one down here and give it a date when it is ready.</Empty>
                 </Panel>
             ) : (
                 <PostTable posts={undated} statuses={statuses} campaignById={campaignById} access={access} onOpen={setEditing}
@@ -368,7 +368,7 @@ function History({ posts, platforms, range, onOpen }) {
                 </div>
             </Panel>
             {months.length === 0 ? (
-                <Panel><Empty>Nothing went out in the last {rangeLabel(range)}{platforms.length ? ' on these platforms' : ''}. Posts marked Published, or Scheduled for a time now past, show here.</Empty></Panel>
+                <Panel><Empty icon={CalendarCheck}>Nothing went out in the last {rangeLabel(range)}{platforms.length ? ' on these platforms' : ''}. Posts marked Published, or Scheduled for a time now past, show here.</Empty></Panel>
             ) : months.map((m) => (
                 <Panel key={m.key} title={monthLabel(m.key)} note={`${m.posts.length} post${m.posts.length === 1 ? '' : 's'}`}
                     actions={<div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end' }}>{perPlatform(m.posts).map(([id, n]) => tag(id, n, 16))}</div>}>

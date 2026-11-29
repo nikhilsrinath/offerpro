@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
     Panel, Row, Btn, Seg, Select, Input, Empty, Modal, StatBand, ConfirmBtn, Table,
 } from '../../ui/edge';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Lock, Receipt, SearchX } from 'lucide-react';
 import { useT, MONO, fmtDate, tdStyle } from '../../ui/edgeUtils';
 import { useToast } from '../../shared/Toast';
 import { useSection } from '../../financial/financeHooks';
@@ -157,7 +157,7 @@ export default function PaymentStatus({ project }) {
     const exportCsv = () => { const x = table(); downloadCsv(`${base}.csv`, x.header, x.rows); };
 
     if (!allowed) {
-        return <Panel><Empty>Payments are visible to people who can see project financials and payments. Ask an owner or admin for access.</Empty></Panel>;
+        return <Panel><Empty icon={Lock}>Payments are visible to people who can see project financials and payments. Ask an owner or admin for access.</Empty></Panel>;
     }
     if (!scope) return null;
 
@@ -174,7 +174,7 @@ export default function PaymentStatus({ project }) {
                 own, as on the Client Directory, not inside it. */}
             <Panel title="Invoices & payments">
                 {rows.length === 0 ? (
-                    <Empty>No invoices on this project yet. Invoices raised from the project’s Billing page, or allocated to it, show here with their payments.</Empty>
+                    <Empty icon={Receipt}>No invoices on this project yet. Invoices raised from the project’s Billing page, or allocated to it, show here with their payments.</Empty>
                 ) : (
                         <div style={{ padding: '10px 13px' }}><Row gap={8} wrap>
                             <Seg size="sm" value={status} onChange={setStatus} label="Status" options={[
@@ -200,7 +200,7 @@ export default function PaymentStatus({ project }) {
                         </Row></div>
                 )}
             </Panel>
-            {rows.length > 0 && (shown.length === 0 ? <Panel><Empty>No invoice matches these filters.</Empty></Panel> : (
+            {rows.length > 0 && (shown.length === 0 ? <Panel><Empty icon={SearchX}>No invoice matches these filters.</Empty></Panel> : (
                 <div>
                     {/* Header frozen (sticky), 50 a page, columns chosen with the Columns button. */}
                     <Table id="project-payments" pickerIn={colSlot} pickerSize="sm" cols={COLS} sticky>

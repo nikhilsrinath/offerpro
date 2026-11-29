@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { RefreshCw, AlertTriangle, CheckCircle2, Bell, History } from 'lucide-react';
 import { useT, MONO, fmtDate } from '../ui/edgeUtils';
 import { Panel, Btn, Table, Tr, Td, Empty, Status, Muted, Grid, Bar, TableTitle } from '../ui/edge';
 import { kindLabel } from '../../services/brainService';
@@ -109,7 +109,7 @@ export default function BrainHealth({ status, syncing, onSync, onFullRebuild, er
             <Grid min={300} gap={12}>
                 <Panel title="Coverage" note="entities by kind" pad={13}>
                     {(status?.byKind || []).length === 0 ? (
-                        <Empty>Nothing projected yet.</Empty>
+                        <Empty icon={Bell}>Nothing projected yet.</Empty>
                     ) : (
                         <div style={{ display: 'grid', gap: 9 }}>
                             {status.byKind.map((k) => (
@@ -145,7 +145,7 @@ export default function BrainHealth({ status, syncing, onSync, onFullRebuild, er
             </Grid>
 
             {runs.length === 0 ? (
-                <Panel title="Recent runs"><Empty>No synchronisation has run yet.</Empty></Panel>
+                <Panel title="Recent runs"><Empty icon={History}>No synchronisation has run yet.</Empty></Panel>
             ) : (
                     <Table lead={<TableTitle>Recent runs</TableTitle>} cols={[
                         { key: 'when', label: 'Started' },

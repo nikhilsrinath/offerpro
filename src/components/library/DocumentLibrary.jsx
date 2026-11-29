@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload, FileText, SearchX } from 'lucide-react';
 import {
     Page, Toolbar, Row, Btn, Seg, Search, Table, Tr, Td, Empty, Loading, Muted, Modal,
     Field, Input, Select, Textarea, Status, StatBand, ConfirmBtn,
@@ -304,7 +304,7 @@ export default function DocumentLibrary() {
                             { key: 'd', label: 'Added' }, { key: 'x', label: '', align: 'right' },
                         ]}
                         empty={shown.length === 0 && (
-                            <Empty action={canCreate && !query && (
+                            <Empty icon={SearchX} action={canCreate && !query && (
                                 <Btn primary onClick={() => inputRef.current?.click()}>Upload the first file</Btn>
                             )}>
                                 {query || category !== 'all'
@@ -585,7 +585,7 @@ function DocumentSheet({ id, orgId, canEdit, canDelete, onClose, onChanged, onRe
                                 }}
                             >{doc.content_md}</pre>
                         ) : (
-                            <Empty>
+                            <Empty icon={FileText}>
                                 {doc.extraction_status === 'processing' || doc.extraction_status === 'pending'
                                     ? 'This file has not been read yet.'
                                     : 'No text was taken from this file, so the AI cannot answer from it. The original is still stored.'}

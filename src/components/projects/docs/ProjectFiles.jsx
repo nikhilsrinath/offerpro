@@ -17,8 +17,7 @@ import { RowMenu } from '../pm/pmUi';
 import { useSetup, useUserNames } from '../parties/partyData';
 import { SetupGate } from '../parties/partyUi';
 import {
-    Folder, File as FileIcon, FileText, FileImage, FileSpreadsheet, FileArchive, FileType2, Presentation,
-} from 'lucide-react';
+    Folder, File as FileIcon, FileText, FileImage, FileSpreadsheet, FileArchive, FileType2, Presentation, SearchX } from 'lucide-react';
 import { prefSet } from '../../../services/userPrefs';
 import { countOf } from '../../../utils/plural';
 
@@ -268,7 +267,7 @@ function FilesView({ project }) {
                     </div>
                 )}
                 {empty ? (
-                    <div style={{ border: '1px solid ' + t.line, borderRadius: 12, background: t.card }}><Empty action={!searching && can.create && at !== LINKED && (
+                    <div style={{ border: '1px solid ' + t.line, borderRadius: 12, background: t.card }}><Empty icon={SearchX} action={!searching && can.create && at !== LINKED && (
                         <Row gap={8} style={{ justifyContent: 'center' }} wrap>
                             <Btn primary onClick={() => input.current?.click()}>Upload files</Btn>
                             <Btn onClick={() => dirInput.current?.click()}>Upload folder</Btn>

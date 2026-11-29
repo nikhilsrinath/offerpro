@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Plus, ChevronRight, ArrowUp, ArrowDown, Trash2, UserCog, Flag, Trophy, XCircle, Calendar,
-} from 'lucide-react';
+    Plus, ChevronRight, ArrowUp, ArrowDown, Trash2, UserCog, Flag, Trophy, XCircle, Calendar, SearchX, Target } from 'lucide-react';
 import { Page, Toolbar, Btn, Seg, Search, Dropdown, Avatar, Status, RowMenu, Empty, Muted } from '../ui/edge';
 import { useT, fmtDate, useDialog } from '../ui/edgeUtils';
 import { useSection } from '../financial/financeHooks';
@@ -192,10 +191,10 @@ export default function DealsPage({ project = null }) {
                         selectedId={selectedId} onOpen={open} sort={sort} onSort={setSort}
                         picked={picked} onPick={togglePick} allPicked={allPicked} onPickAll={pickAll}
                         empty={scoped.length === 0
-                            ? <Empty action={can.create && <Btn primary onClick={() => newDeal()}><Plus size={14} aria-hidden="true" /> New Deal</Btn>}>
+                            ? <Empty icon={Target} action={can.create && <Btn primary onClick={() => newDeal()}><Plus size={14} aria-hidden="true" /> New Deal</Btn>}>
                                 No deals yet. A deal is one sale you are working on: its organisation, its value, and how far along it is.
                             </Empty>
-                            : <Empty>No deals match. Change the filters above.</Empty>} />
+                            : <Empty icon={SearchX}>No deals match. Change the filters above.</Empty>} />
                 )}
 
                 {/* The open deal: a panel over the whole page, from the right. */}

@@ -1,3 +1,4 @@
+import { Megaphone } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import {
     Panel, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, Status, ConfirmBtn, StatBand, Bar, TableBar,
@@ -65,7 +66,7 @@ export default function Campaigns({ project }) {
                 <div>
                     <TableBar lead={typePick} actions={newBtn} />
                     <Panel>
-                        <Empty action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Plan a campaign</Btn>}>
+                        <Empty icon={Megaphone} action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Plan a campaign</Btn>}>
                             No {kind === 'all' ? '' : campaignKindOf(kind).label.toLowerCase() + ' '}campaigns yet. A campaign groups posts, emails or events around one goal, with its own budget and results.
                         </Empty>
                     </Panel>

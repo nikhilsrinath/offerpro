@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Swords } from 'lucide-react';
 import {
     Panel, Row, Btn, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, ConfirmBtn, Toolbar, TableTitle,
 } from '../../ui/edge';
@@ -47,7 +47,7 @@ export default function Competitors({ project }) {
             </Toolbar>
             {rows.length === 0 ? (
                 <Panel>
-                    <Empty action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Add the first competitor</Btn>}>
+                    <Empty icon={Swords} action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Add the first competitor</Btn>}>
                         No competitors yet. Add the accounts you measure yourself against, and note their followers and activity from time to time.
                     </Empty>
                 </Panel>

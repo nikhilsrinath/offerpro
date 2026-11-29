@@ -13,6 +13,7 @@
 // button per person, one click, no dialog. The dialog is only for the details
 // (times and a note) that not every row needs. Statuses are shown as words
 // and counts, not colours.
+import { Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSection } from '../financial/financeHooks';
 import { useToast } from '../shared/Toast';
@@ -366,7 +367,7 @@ export default function AttendanceSheet({ people, isOn, scope = 'company' } = {}
             {tab === 'daily' ? (
                 <>
                     {loading ? <Loading /> : dayRoster.length === 0 ? (
-                        <Panel><Empty>{inProject
+                        <Panel><Empty icon={Users}>{inProject
                             ? 'No one is on the project on this day. Add people on Team Members.'
                             : 'No one to mark. Add employees to the registry first.'}</Empty></Panel>
                     ) : (
@@ -587,7 +588,7 @@ function TeamMonthView({ t, monthKey, rows, loading, roster, onPick, inProject }
 
     if (loading) return <Loading />;
     if (!roster.length) {
-        return <Panel><Empty>{inProject ? 'Add people on Team Members to see the month.' : 'Add employees to the registry to see the month.'}</Empty></Panel>;
+        return <Panel><Empty icon={Users}>{inProject ? 'Add people on Team Members to see the month.' : 'Add employees to the registry to see the month.'}</Empty></Panel>;
     }
 
     return (

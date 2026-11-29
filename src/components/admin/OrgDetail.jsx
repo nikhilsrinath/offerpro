@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Mail, Trash2, RotateCcw, Check } from 'lucide-react';
+import { Mail, Trash2, RotateCcw, Check, Building2, ChartNoAxesColumn, FileText, History, Receipt, Users, Wallet } from 'lucide-react';
 import {
   Modal, Panel, Grid, Seg, Btn, Select, Field, Input, Table, Td, Tr, Empty, Loading,
   StatBand, Status, Row, ConfirmBtn,
@@ -153,7 +153,7 @@ function ProfileTab({ t, data }) {
             <KeyVal label="IFSC" mono>{b.bank_ifsc}</KeyVal>
             <KeyVal label="Account type">{b.bank_account_type}</KeyVal>
           </Grid>
-        ) : <Empty>No billing details on file.</Empty>}
+        ) : <Empty icon={Receipt}>No billing details on file.</Empty>}
       </Panel>
     </div>
   );
@@ -209,7 +209,7 @@ function PeopleTab({ t, data, onMailTo }) {
         <Panel title="Team" note={`${employees.filter((e) => !e.exited_at).length} active`}>
           <Table
             cols={[{ key: 'n', label: 'Name' }, { key: 'r', label: 'Role' }]}
-            empty={employees.length ? null : <Empty>No employees.</Empty>}
+            empty={employees.length ? null : <Empty icon={Users}>No employees.</Empty>}
           >
             {employees.slice(0, 12).map((e) => (
               <Tr key={e.id}>
@@ -228,7 +228,7 @@ function PeopleTab({ t, data, onMailTo }) {
         <Panel title="Their customers" note={`${customers.length} on file`}>
           <Table
             cols={[{ key: 'n', label: 'Name' }, { key: 'c', label: 'Contact' }]}
-            empty={customers.length ? null : <Empty>No customers.</Empty>}
+            empty={customers.length ? null : <Empty icon={Building2}>No customers.</Empty>}
           >
             {customers.slice(0, 12).map((c) => (
               <Tr key={c.id}>
@@ -274,7 +274,7 @@ function RevenueTab({ t, data }) {
             { key: 'pd', label: 'Paid', align: 'right', width: 108 },
             { key: 'dt', label: 'Issued', align: 'right', width: 104 },
           ]}
-          empty={documents.length ? null : <Empty>No financial documents yet.</Empty>}
+          empty={documents.length ? null : <Empty icon={FileText}>No financial documents yet.</Empty>}
         >
           {documents.map((d) => (
             <Tr key={d.id}>
@@ -309,7 +309,7 @@ function RevenueTab({ t, data }) {
             { key: 'r', label: 'Reference' },
             { key: 'a', label: 'Amount', align: 'right', width: 116 },
           ]}
-          empty={payments.length ? null : <Empty>No payments recorded.</Empty>}
+          empty={payments.length ? null : <Empty icon={Wallet}>No payments recorded.</Empty>}
         >
           {payments.map((p, i) => (
             <Tr key={`${p.paid_on}-${p.reference || i}`}>
@@ -343,7 +343,7 @@ function ActivityTab({ data }) {
             <KeyVal label="Quotations">{u.quotations}</KeyVal>
             <KeyVal label="Proformas">{u.proformas}</KeyVal>
           </Grid>
-        ) : <Empty>No usage counters yet.</Empty>}
+        ) : <Empty icon={ChartNoAxesColumn}>No usage counters yet.</Empty>}
       </Panel>
 
       <Panel title="Audit trail" note="40 most recent">
@@ -353,7 +353,7 @@ function ActivityTab({ data }) {
             { key: 'a', label: 'Action' },
             { key: 'e', label: 'Entity', width: 140 },
           ]}
-          empty={audit.length ? null : <Empty>Nothing recorded yet.</Empty>}
+          empty={audit.length ? null : <Empty icon={History}>Nothing recorded yet.</Empty>}
         >
           {audit.map((a, i) => (
             <Tr key={`${a.created_at}-${i}`}>

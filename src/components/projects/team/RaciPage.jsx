@@ -13,7 +13,7 @@ import { MEMBER_ROLES } from '../../../services/projectAnalytics';
 import {
     RACI_ROLES, RACI_BY_ID, RACI_KINDS, raciCells, raciTable, reportingTree, isCurrent, raciOutline, personRaci,
 } from '../../../services/projectTeam';
-import { ChevronRight, ChevronDown } from 'lucide-react';
+import { ChevronRight, ChevronDown, Database, MousePointerClick, SearchX, Users } from 'lucide-react';
 import { useProjectPeople, teamError, needsMigration } from './teamData';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -158,7 +158,7 @@ export default function RaciPage({ project, onOpen }) {
     if (setup === 'missing') {
         return (
             <Panel>
-                <Empty>The RACI matrix is not set up on this workspace yet. It needs database migration 0073.</Empty>
+                <Empty icon={Database}>The RACI matrix is not set up on this workspace yet. It needs database migration 0073.</Empty>
             </Panel>
         );
     }
@@ -188,13 +188,13 @@ export default function RaciPage({ project, onOpen }) {
 
                     {columns.length === 0 ? (
                         <Panel>
-                            <Empty action={onOpen && <Btn primary onClick={() => onOpen('team')}>Go to Team Members</Btn>}>
+                            <Empty icon={Users} action={onOpen && <Btn primary onClick={() => onOpen('team')}>Go to Team Members</Btn>}>
                                 Add people to the project first. Each person gets a column here.
                             </Empty>
                         </Panel>
                     ) : items.length === 0 ? (
                         <Panel>
-                            <Empty action={canCreate && (
+                            <Empty icon={MousePointerClick} action={canCreate && (
                                 <Row gap={8} style={{ justifyContent: 'center' }} wrap>
                                     <ImportBtn project={project} items={items} busy={busy} setBusy={setBusy} primary />
                                     <Btn onClick={() => setAdding(true)}>Add a row by hand</Btn>
@@ -217,7 +217,7 @@ export default function RaciPage({ project, onOpen }) {
                                 </div>
                             )}
                             {shownRows.length === 0 ? (
-                                <Empty action={<Btn size="sm" onClick={() => setWho('')}>Show all</Btn>}>
+                                <Empty icon={SearchX} action={<Btn size="sm" onClick={() => setWho('')}>Show all</Btn>}>
                                     Nothing to show with this filter.
                                 </Empty>
                             ) : (
@@ -676,7 +676,7 @@ function OrgView({ team, cells, onPerson }) {
     }, [cells]);
 
     if (!people.length) {
-        return <Panel><Empty>No one is on this project yet, so there is no structure to show.</Empty></Panel>;
+        return <Panel><Empty icon={Users}>No one is on this project yet, so there is no structure to show.</Empty></Panel>;
     }
 
     return (

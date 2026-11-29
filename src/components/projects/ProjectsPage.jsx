@@ -17,7 +17,7 @@ import { isLimitReached, getPlanConfig } from '../../services/planConfig';
 import { orgStore } from '../../services/orgStore';
 import HealthChip from './HealthChip';
 import { useProjectPins, togglePin, movePin, placePin, withPinsFirst, MAX_PINS } from './projectPins';
-import { Pin, PinOff, GripVertical } from 'lucide-react';
+import { Pin, PinOff, GripVertical, FolderKanban, SearchX } from 'lucide-react';
 import { projectRef } from './projectSlug';
 import { countOf } from '../../utils/plural';
 
@@ -151,7 +151,7 @@ export default function ProjectsPage() {
             <Page>
                 <Toolbar right={newProject} sticky={false} />
                 <Panel>
-                    <Empty action={newProject}>
+                    <Empty icon={FolderKanban} action={newProject}>
                         No projects yet. A project ties together the invoices, bills and expenses
                         of a piece of work, the people on it and its tasks, so you can see whether it pays.
                     </Empty>
@@ -224,7 +224,7 @@ export default function ProjectsPage() {
                 <Board projects={filtered} empById={empById}
                     progressOf={progressOf} onOpen={open} />
             ) : filtered.length === 0 ? (
-                <Panel><Empty>Nothing matches those filters.</Empty></Panel>
+                <Panel><Empty icon={SearchX}>Nothing matches those filters.</Empty></Panel>
             ) : (
                 <Table id="projects" pickerIn={colSlot} cols={[
                     { key: 'sn', label: 'S.No', width: 56, always: true },

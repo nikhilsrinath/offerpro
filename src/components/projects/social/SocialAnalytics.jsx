@@ -1,3 +1,4 @@
+import { ChartNoAxesColumn } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import {
     Panel, Btn, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, ConfirmBtn, Toolbar, StatBand, Breakdown, TableTitle,
@@ -69,7 +70,7 @@ export default function SocialAnalytics({ project }) {
             </Toolbar>
             {metrics.length === 0 ? (
                 <Panel>
-                    <Empty action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Add this month's figures</Btn>}>
+                    <Empty icon={ChartNoAxesColumn} action={access.edit && <Btn primary onClick={() => setEditing(blank())}>Add this month's figures</Btn>}>
                         No figures yet. Add each platform's numbers once a month (from Instagram Insights, LinkedIn Analytics and so on) to see the trend here.
                     </Empty>
                 </Panel>

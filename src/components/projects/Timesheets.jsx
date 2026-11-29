@@ -1,3 +1,4 @@
+import { CircleCheck, Clock, Users } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Page, Toolbar, Panel, Row, Btn, Seg, Select, Table, Tr, Td, Empty, Muted, Input, TableTitle } from '../ui/edge';
@@ -59,7 +60,7 @@ export default function Timesheets() {
     };
 
     if (!allowed) {
-        return <Page><Panel><Empty action={<Btn primary onClick={() => navigate('/pricing')}>See plans</Btn>}>
+        return <Page><Panel><Empty icon={Clock} action={<Btn primary onClick={() => navigate('/pricing')}>See plans</Btn>}>
             Timesheets (log hours, approve them, cost projects by time and bill hours) are part of the Enterprise plan.
         </Empty></Panel></Page>;
     }
@@ -83,10 +84,10 @@ export default function Timesheets() {
 
             {view === 'week' ? (
                 person ? <WeekGrid employeeId={person} projects={personProjects} entries={entries} />
-                    : <Panel><Empty>Your login is not linked to an employee record, so there is no week of your own to fill. Choose a person above.</Empty></Panel>
+                    : <Panel><Empty icon={Users}>Your login is not linked to an employee record, so there is no week of your own to fill. Choose a person above.</Empty></Panel>
             ) : (
                 queue.length === 0 ? (
-                    <Panel title="Waiting for approval" note="Projects you manage"><Empty>Nothing to approve.</Empty></Panel>
+                    <Panel title="Waiting for approval" note="Projects you manage"><Empty icon={CircleCheck} done>Nothing to approve.</Empty></Panel>
                 ) : (
                             <Table lead={<TableTitle note="Projects you manage">Waiting for approval</TableTitle>} actions={(
                                 <>

@@ -14,8 +14,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, CalendarDays, Plane, Megaphone, UserRound, LogIn, LogOut, Sun, Moon,
-  ArrowLeft, UserCircle, FolderKanban, Clock,
-} from 'lucide-react';
+  ArrowLeft, UserCircle, FolderKanban, Clock, CalendarCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useOrg } from '../../context/OrgContext';
@@ -199,7 +198,7 @@ export default function EmployeePortal() {
         <div style={{ maxWidth: 420, border: '1px solid ' + t.line, borderRadius: 12, padding: 24, textAlign: 'center' }}>
           <UserCircle size={28} style={{ color: t.faint }} />
           <div style={{ fontSize: 15.5, margin: '10px 0 8px' }}>Your employee record isn&rsquo;t linked yet</div>
-          <Empty>
+          <Empty icon={CalendarCheck}>
             Your sign-in works, but no employee record in {orgName} is connected to it, so there is no
             attendance or leave to show. Ask an admin to link your record from the Employees page.
           </Empty>

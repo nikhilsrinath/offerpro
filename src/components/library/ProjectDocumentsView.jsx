@@ -1,3 +1,4 @@
+import { SearchX } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Panel, Btn, Select, Table, Tr, Td, Empty, Search, StatBand, TableBar } from '../ui/edge';
@@ -93,7 +94,7 @@ export default function ProjectDocumentsView() {
                 <div>
                     <TableBar lead={filters} />
                     <Panel>
-                        <Empty>
+                        <Empty icon={SearchX}>
                             {withProject.length
                                 ? 'No project document matches that.'
                                 : 'No project documents yet. Files uploaded on a project (Project › Documents) are listed here.'}

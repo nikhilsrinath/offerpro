@@ -1,3 +1,4 @@
+import { Flag } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -75,7 +76,7 @@ export default function ProjectMilestones({ project }) {
         <>
             {rows.length === 0 ? (
                 <Panel title="Milestones" note={note}>
-                    <Empty action={canAdd && <Btn primary onClick={() => setEditing({ project_id: project.id, sort_order: 0 })}>Add the first milestone</Btn>}>
+                    <Empty icon={Flag} action={canAdd && <Btn primary onClick={() => setEditing({ project_id: project.id, sort_order: 0 })}>Add the first milestone</Btn>}>
                         No milestones yet. A milestone is a stage of the work, and can bill a share of the contract.
                     </Empty>
                 </Panel>

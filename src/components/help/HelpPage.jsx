@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Copy, Check, Mail, Lightbulb, ChevronDown, Send } from 'lucide-react';
+import { ArrowRight, Copy, Check, Mail, Lightbulb, ChevronDown, Send, SearchX } from 'lucide-react';
 import { Panel, Btn, Search, Field, Input, Select, Textarea, Empty } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
 import { useAuth } from '../../context/AuthContext';
@@ -194,7 +194,7 @@ function Guides() {
                 <div style={{ flex: '1 0 0' }} />
                 {!q && <ExpandAll keys={groups.map((g) => g.label)} sections={sections} />}
             </div>
-            {groups.length === 0 ? <Panel><Empty>No page guide matches “{query}”.</Empty></Panel> : groups.map((g) => (
+            {groups.length === 0 ? <Panel><Empty icon={SearchX}>No page guide matches “{query}”.</Empty></Panel> : groups.map((g) => (
                 <Section key={g.label} title={g.label} count={`${g.keys.length} page${g.keys.length === 1 ? '' : 's'}`}
                     open={!!q || sections.open.has(g.label)} onToggle={() => sections.toggle(g.label)}>
                     <div>
@@ -235,7 +235,7 @@ function Faqs() {
                 {!q && <ExpandAll keys={topics.map((g) => g.topic)} sections={sections} />}
             </div>
             {topics.length === 0 ? (
-                <Panel><Empty action={<Link to="/help/contact">Ask us instead</Link>}>No question matches “{query}”.</Empty></Panel>
+                <Panel><Empty icon={SearchX} action={<Link to="/help/contact">Ask us instead</Link>}>No question matches “{query}”.</Empty></Panel>
             ) : topics.map((g) => (
                 <Section key={g.topic} title={g.topic} count={`${g.items.length} question${g.items.length === 1 ? '' : 's'}`}
                     open={!!q || sections.open.has(g.topic)} onToggle={() => sections.toggle(g.topic)}>

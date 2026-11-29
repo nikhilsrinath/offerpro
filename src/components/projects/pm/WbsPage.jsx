@@ -18,7 +18,7 @@ import {
 } from './pmData';
 import { RowMenu, PersonOptions, Progress, LevelTag, NodeSheet, ImportantStar } from './pmUi';
 import ProjectForm from '../ProjectForm';
-import { ChevronRight, ChevronDown, Plus, Star, Sparkles, Check, X } from 'lucide-react';
+import { ChevronRight, ChevronDown, Plus, Star, Sparkles, Check, X, ListChecks } from 'lucide-react';
 import { countOf } from '../../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -240,7 +240,7 @@ export default function WbsPage({ project }) {
 
             {tree.flat.length === 0 ? (
                 <Panel>
-                    <Empty action={can.create && (
+                    <Empty icon={ListChecks} action={can.create && (
                         <Row gap={8} wrap style={{ justifyContent: 'center' }}>
                             <Btn primary onClick={() => startAdding('root')}>Add the first deliverable</Btn>
                         </Row>
