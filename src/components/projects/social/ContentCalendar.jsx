@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Pencil, Paperclip, Link2, CalendarClock, ExternalLink } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Pencil, History as HistoryIcon, CalendarDays, Paperclip, Link2, CalendarClock, ExternalLink } from 'lucide-react';
 import {
     Panel, Row, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, Status, ConfirmBtn, Toolbar, TableTitle,
 } from '../../ui/edge';
@@ -21,14 +21,17 @@ import PostCard from './PostCard';
    idea → draft → internal review → client approval → scheduled → published.
    Ideas without a date wait in the list under the calendar. Board lays
    every post out as a card in a column per status; dragging a card to
-   another column moves it along. History lists what went out, month by
-   month, and on which platforms. A post opens as a summary; Edit opens
-   its form.
+   another column moves it along. All three keep to the month picked (the
+   board adds the posts with no date yet). History, a page of its own
+   behind its button, lists what went out in the last 3, 6 or 12 months,
+   month by month, and on which platforms. A post opens as a summary; Edit
+   opens its form.
    ══════════════════════════════════════════════════════════════════════════ */
 
 const MAX_IN_DAY = 3;
 const VIEW_KEY = 'opstead.social.calendarView';
-const savedView = () => { try { return localStorage.getItem(VIEW_KEY); } catch { return null; } };
+const VIEWS = ['board', 'month', 'list'];
+const savedView = () => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.includes(v) ? v : null; } catch { return null; } };
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function useNarrow(limit = 760) {
@@ -53,9 +56,9 @@ export default function ContentCalendar({ project }) {
     const [view, setViewState] = useState(() => savedView() || (narrow ? 'list' : 'month'));
     const setView = (v) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* private window */ } };
     const board = view === 'board';
-    const history = view === 'history';
-    // Board and History cover every month: no month to step through, and History is what went out.
-    const allMonths = board || history;
+    // History is its own page, over the calendar's views; its period is 3, 6 or 12 months.
+    const [history, setHistory] = useState(false);
+    const [range, setRange] = useState('3');
     const [platforms, setPlatforms] = useState([]);
     const [status, setStatus] = useState('');
     const [editing, setEditing] = useState(null);
@@ -91,26 +94,40 @@ export default function ContentCalendar({ project }) {
 
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-            <Toolbar right={access.edit && <Btn primary onClick={() => newPost(null)}>New post</Btn>}>
-                {!allMonths && <Row gap={4}>
-                    <Btn size="sm" aria-label="Previous month" onClick={() => step(-1)}><ChevronLeft size={15} /></Btn>
-                    <span style={{ minWidth: 128, textAlign: 'center', fontSize: 13, fontWeight: 600, color: t.text }}>{monthName}</span>
-                    <Btn size="sm" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={15} /></Btn>
-                </Row>}
-                {!allMonths && <Btn size="sm" onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}>Today</Btn>}
-                <Seg label="View" value={view} onChange={setView} options={[{ id: 'board', label: 'Board' }, { id: 'month', label: 'Month' }, { id: 'list', label: 'List' }, { id: 'history', label: 'History' }]} />
-                {!allMonths && <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 168 }}>
-                    <option value="">Every status</option>
-                    {POST_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                </Select>}
+            <Toolbar right={(
+                <Row gap={8}>
+                    {history
+                        ? <Btn onClick={() => setHistory(false)}><CalendarDays size={14} aria-hidden="true" /> Calendar</Btn>
+                        : <Btn onClick={() => setHistory(true)}><HistoryIcon size={14} aria-hidden="true" /> History</Btn>}
+                    {access.edit && <Btn primary onClick={() => newPost(null)}>New post</Btn>}
+                </Row>
+            )}>
+                {history ? (
+                    <>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: t.text }}>History</span>
+                        <Seg label="Period" value={range} onChange={setRange} options={RANGES} />
+                    </>
+                ) : <>
+                    <Row gap={4}>
+                        <Btn size="sm" aria-label="Previous month" onClick={() => step(-1)}><ChevronLeft size={15} /></Btn>
+                        <span style={{ minWidth: 128, textAlign: 'center', fontSize: 13, fontWeight: 600, color: t.text }}>{monthName}</span>
+                        <Btn size="sm" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={15} /></Btn>
+                    </Row>
+                    <Btn size="sm" onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}>Today</Btn>
+                    <Seg label="View" value={view} onChange={setView} options={[{ id: 'board', label: 'Board' }, { id: 'month', label: 'Month' }, { id: 'list', label: 'List' }]} />
+                    <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 168 }}>
+                        <option value="">Every status</option>
+                        {POST_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                    </Select>
+                </>}
             </Toolbar>
             <PlatformChips label="Show platforms" allLabel="All platforms" value={platforms} onChange={setPlatforms} />
 
             {history ? (
                 <History posts={posts.filter((p) => !platforms.length || p.platforms.some((x) => platforms.includes(x)))}
-                    platforms={platforms} onOpen={setEditing} />
+                    platforms={platforms} range={range} onOpen={setEditing} />
             ) : board ? (
-                <Board posts={posts.filter((p) => !platforms.length || p.platforms.some((x) => platforms.includes(x)))}
+                <Board posts={[...inMonth, ...undated]} only={status}
                     campaignById={campaignById} access={access} onOpen={setEditing}
                     onNew={(st) => setEditing({ project_id: project.id, status: st, platforms: platforms.length ? platforms : [], scheduled_at: null })} />
             ) : view === 'month' ? (
@@ -175,7 +192,7 @@ export default function ContentCalendar({ project }) {
                 )
             )}
 
-            {allMonths ? null : undated.length === 0 ? (
+            {history || board ? null : undated.length === 0 ? (
                 <Panel title="Ideas and unscheduled posts" actions={access.edit && <Btn size="sm" onClick={() => newPost(null)}>Add idea</Btn>}>
                     <Empty>No ideas waiting. Jot one down here and give it a date when it is ready.</Empty>
                 </Panel>
@@ -214,18 +231,18 @@ function PostChip({ post, onOpen }) {
  * Dragging a card to another column moves the post; one that needs a date
  * or a platform there opens for them instead.
  */
-function Board({ posts, campaignById, access, onOpen, onNew }) {
+function Board({ posts, only, campaignById, access, onOpen, onNew }) {
     const t = useT();
     const toast = useToast();
     const [drag, setDrag] = useState(null);      // the post being dragged
     const [over, setOver] = useState(null);      // the column under it
     const [allPublished, setAllPublished] = useState(false);
-    const columns = useMemo(() => POST_STATUSES.map((s) => {
+    const columns = useMemo(() => POST_STATUSES.filter((s) => !only || s.id === only).map((s) => {
         const list = posts.filter((p) => p.status === s.id).sort((a, b) => (s.id === 'published'
             ? String(b.scheduled_at || b.published_at || '').localeCompare(String(a.scheduled_at || a.published_at || ''))
             : String(a.scheduled_at || '9').localeCompare(String(b.scheduled_at || '9'))));
         return { ...s, list };
-    }), [posts]);
+    }), [posts, only]);
 
     const move = async (post, status) => {
         if (!post || post.status === status) return;
@@ -290,16 +307,16 @@ function Board({ posts, campaignById, access, onOpen, onNew }) {
     );
 }
 
-const RANGES = [{ id: '3', label: '3 months' }, { id: '6', label: '6 months' }, { id: '12', label: '12 months' }];
+const RANGES = [{ id: '3', label: '3 Months' }, { id: '6', label: '6 Months' }, { id: '12', label: '12 Months' }];
+const rangeLabel = (id) => RANGES.find((r) => r.id === id).label.toLowerCase();
 
 /**
  * What went out: posts published, or scheduled for a time now past, in the
  * last few months, newest first, a section a month, with how many went to
  * each platform. A past scheduled post not marked published is said so.
  */
-function History({ posts, platforms, onOpen }) {
+function History({ posts, platforms, range, onOpen }) {
     const t = useT();
-    const [range, setRange] = useState('3');
     const [now] = useState(() => new Date());
     const since = new Date(now.getFullYear(), now.getMonth() - (Number(range) - 1), 1);
     const when = (p) => p.scheduled_at || p.published_at;
@@ -340,14 +357,13 @@ function History({ posts, platforms, onOpen }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: 14 }}>
                     <div style={{ minWidth: 150 }}>
                         <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: t.text, lineHeight: 1.1 }}>{went.length}</div>
-                        <div style={{ fontSize: 12, color: t.faint }}>post{went.length === 1 ? '' : 's'} went out in the last {RANGES.find((r) => r.id === range).label}</div>
+                        <div style={{ fontSize: 12, color: t.faint }}>post{went.length === 1 ? '' : 's'} went out in the last {rangeLabel(range)}</div>
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, flex: 1, minWidth: 0 }}>{totals.map(([id, n]) => tag(id, n))}</div>
-                    <Seg label="Period" size="sm" value={range} onChange={setRange} options={RANGES} />
                 </div>
             </Panel>
             {months.length === 0 ? (
-                <Panel><Empty>Nothing went out in the last {RANGES.find((r) => r.id === range).label}{platforms.length ? ' on these platforms' : ''}. Posts marked Published, or Scheduled for a time now past, show here.</Empty></Panel>
+                <Panel><Empty>Nothing went out in the last {rangeLabel(range)}{platforms.length ? ' on these platforms' : ''}. Posts marked Published, or Scheduled for a time now past, show here.</Empty></Panel>
             ) : months.map((m) => (
                 <Panel key={m.key} title={monthLabel(m.key)} note={`${m.posts.length} post${m.posts.length === 1 ? '' : 's'}`}
                     actions={<div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end' }}>{perPlatform(m.posts).map(([id, n]) => tag(id, n, 16))}</div>}>
