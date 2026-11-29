@@ -1,6 +1,6 @@
 import React, { useRef, useId, useState, useEffect, useLayoutEffect, createContext, useContext } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, MoreHorizontal, Pencil, Search as SearchIcon, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, Inbox, MoreHorizontal, Pencil, Search as SearchIcon, X } from 'lucide-react';
 import { MONO, useT, useDialog, InDrawer, drawerWidth, tableFrame, thStyle, tdStyle } from './edgeUtils';
 import { confirmDialog } from '../../services/confirm';
 import { titleCase, titleCaseNode } from '../../utils/titleCase';
@@ -342,9 +342,16 @@ export function Textarea(props) {
 
 /** A status word, not a coloured pill: the dot carries the colour and the
     word carries the meaning, so it still reads without colour vision. */
+/**
+ * A status chip. The colour says what the status means, the same in every
+ * module: accent (teal) in progress, warn (amber) waiting on someone, up
+ * (green) done, down (red) at risk, neutral / mute (grey) not started or
+ * set aside. The words are in Title Case.
+ */
+const WARN_INK = (t) => (t.isDark ? '#e0a020' : '#9a6300');
 export function Status({ tone = 'neutral', children }) {
     const t = useT();
-    const color = tone === 'up' ? t.up : tone === 'down' ? t.down : tone === 'accent' ? t.accent : tone === 'warn' ? (t.isDark ? '#e0a020' : '#c27c00') : tone === 'mute' ? t.ghost : t.dim;
+    const color = tone === 'up' ? t.up : tone === 'down' ? t.down : tone === 'accent' ? t.accent : tone === 'warn' ? WARN_INK(t) : tone === 'mute' ? t.ghost : t.dim;
     return (
         <span style={{
             display: 'inline-flex', alignItems: 'center', gap: 6, height: 24, padding: '0 9px', borderRadius: 99,
@@ -354,7 +361,7 @@ export function Status({ tone = 'neutral', children }) {
             boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${color} 22%, transparent)`,
         }}>
             <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: color, flexShrink: 0 }} />
-            {children}
+            {titleCaseNode(children)}
         </span>
     );
 }
@@ -425,15 +432,22 @@ export function Breakdown({ rows, total, max = 6 }) {
     );
 }
 
-export function Stat({ label, value, note, tone, formula, reserveNote }) {
+export function Stat({ label, value, note, tone, formula, reserveNote, empty }) {
     const t = useT();
+    // No figure ('-', empty): say so in words, at the figure's height, so the
+    // tile does not read as broken. `empty` names why ("Not tracked yet").
+    const none = value == null || value === '' || value === '-';
     return (
         <div style={{ minWidth: 0 }}>
-            <div className="edge-stat-value" style={{
-                fontSize: 21, fontWeight: 600, lineHeight: 1.1, letterSpacing: '-0.03em',
-                fontVariantNumeric: 'tabular-nums',
-                color: tone === 'up' ? t.up : tone === 'down' ? t.down : t.text,
-            }}>{value}</div>
+            {none ? (
+                <div className="edge-stat-value is-empty" style={{ fontSize: 15, fontWeight: 600, lineHeight: '23px', color: t.dim }}>{empty || 'No data yet'}</div>
+            ) : (
+                <div className="edge-stat-value" style={{
+                    fontSize: 21, fontWeight: 600, lineHeight: 1.1, letterSpacing: '-0.03em',
+                    fontVariantNumeric: 'tabular-nums',
+                    color: tone === 'up' ? t.up : tone === 'down' ? t.down : t.text,
+                }}>{value}</div>
+            )}
             <div style={{ fontSize: 12, fontWeight: 500, color: t.dim, marginTop: 5 }}>{titleCaseNode(label)}</div>
             {note
                 ? <div style={{ fontSize: 11.5, color: t.faint, marginTop: 3 }}>{note}</div>
@@ -741,21 +755,47 @@ export function Tr({ children, onClick, selected, label, debit, focus }) {
 
 /* ── feedback ─────────────────────────────────────────────────────────────── */
 
-export function Empty({ children, action }) {
+/**
+ * Nothing to show yet: a small icon that fits the place (`icon`, a lucide
+ * icon; an inbox when none is given), an optional `title`, the words, and
+ * at most one `action`. `done` is the good kind of empty (all caught up):
+ * the icon on teal.
+ */
+export function Empty({ children, action, icon: Icon = Inbox, title, done = false }) {
     const t = useT();
     return (
-        <div className="edge-empty" style={{ padding: '38px 20px', textAlign: 'center' }}>
-            <div style={{ fontSize: 13, color: t.faint, lineHeight: 1.7, maxWidth: 380, margin: '0 auto' }}>
-                {children}
-            </div>
-            {action && <div style={{ marginTop: 14 }}>{action}</div>}
+        <div className="edge-empty" style={{ padding: '34px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            <span aria-hidden="true" style={{
+                width: 46, height: 46, borderRadius: 99, display: 'grid', placeItems: 'center', marginBottom: 4,
+                background: done ? t.tealSoft : t.soft, color: done ? t.accent : t.softText,
+            }}><Icon size={21} strokeWidth={1.8} /></span>
+            {title && <div style={{ fontSize: 13.5, fontWeight: 600, color: t.text }}>{titleCaseNode(title)}</div>}
+            {children && (
+                <div style={{ fontSize: 12.5, color: t.faint, lineHeight: 1.6, maxWidth: 380 }}>
+                    {children}
+                </div>
+            )}
+            {action && <div style={{ marginTop: 8 }}>{action}</div>}
         </div>
     );
 }
 
+/** While a page's data is on its way: grey shapes of a page, not a blank box that jumps. */
 export function Loading({ children = 'Loading…' }) {
     const t = useT();
-    return <div role="status" aria-live="polite" style={{ padding: '48px 20px', textAlign: 'center', fontSize: 12.5, color: t.faint }}>{children}</div>;
+    const bar = (w, h = 10) => <span style={{ display: 'block', width: w, height: h, borderRadius: 6, background: t.lineSoft }} />;
+    return (
+        <div role="status" aria-live="polite" className="edge-skeleton" style={{ padding: 18, display: 'grid', gap: 12 }}>
+            <span className="sr-only">{children}</span>
+            {bar('36%', 12)}
+            <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+                {[0, 1, 2].map((i) => <span key={i} style={{ height: 44, borderRadius: 9, background: t.lineSoft }} />)}
+            </span>
+            {bar('78%')}
+            {bar('62%')}
+            {bar('70%')}
+        </div>
+    );
 }
 
 /** A side panel. Slides in from the right edge at full height, one at a

@@ -472,7 +472,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
                                 )}
                                 {show('s') && (
                                     <Td nowrap>
-                                        <Status tone={task.status === 'done' ? 'up' : over ? 'down' : 'neutral'}>
+                                        <Status tone={task.status === 'done' ? 'up' : over ? 'down' : task.status === 'in-progress' ? 'accent' : 'neutral'}>
                                             {over && task.status !== 'done' ? 'Overdue' : COLUMNS.find((c) => c.id === task.status)?.label || task.status}
                                         </Status>
                                     </Td>

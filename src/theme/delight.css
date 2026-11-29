@@ -167,32 +167,18 @@
 }
 .edge-shell.delight .td-hero > span svg { color: rgba(255, 255, 255, .8) !important; }
 
-/* ── 8. empty states: a floating orb instead of a bare line of text ─────── */
-@keyframes dl-bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
-}
-.edge-shell.delight .edge-empty::before {
-  content: '';
-  display: block;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 16px;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .85), transparent 38%),
-    linear-gradient(135deg, var(--mod), var(--mod-2));
-  box-shadow: 0 16px 30px -14px color-mix(in srgb, var(--mod) 70%, transparent);
-  opacity: .9;
-  animation: dl-bob 3.4s ease-in-out infinite;
-}
+/* ── 8. empty states: Empty draws an icon that fits the place (edge.jsx) ── */
+
+/* ── loading: the grey shapes breathe ────────────────────────────────────── */
+@keyframes dl-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.edge-shell.delight .edge-skeleton > span:not(.sr-only) { animation: dl-breathe 1.4s ease-in-out infinite; }
 
 /* ── motion off for people who ask for less ──────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   :where(.edge-shell.delight #edge-main > * > *),
   .edge-shell.delight .td-hero::before,
   .edge-shell.delight .td-hero::after,
-  .edge-shell.delight .edge-empty::before { animation: none !important; }
+  .edge-shell.delight .edge-skeleton > span { animation: none !important; }
   .edge-shell.delight :is(.stat-box, .prod-stat, .pro-stat-card, .records-summary-card):hover { transform: none !important; }
   .edge-shell.delight :is(.edge-btn-primary, .prod-add-btn)::after { display: none; }
 }

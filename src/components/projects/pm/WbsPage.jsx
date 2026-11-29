@@ -694,7 +694,7 @@ function OutlineRow({ node, fresh, data, open, toggle, startAdding, move, reassi
 
             <div role="cell" style={{ minWidth: 0 }}>
                 {leaf ? (
-                    <Status tone={node.status === 'done' ? 'up' : over ? 'down' : node.status === 'in-progress' ? 'neutral' : 'mute'}>
+                    <Status tone={node.status === 'done' ? 'up' : over ? 'down' : node.status === 'in-progress' ? 'accent' : 'neutral'}>
                         {over ? 'Overdue' : STATUS_LABEL[node.status] || node.status}{slip ? ` · ${slip}d late` : ''}
                     </Status>
                 ) : (

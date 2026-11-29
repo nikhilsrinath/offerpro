@@ -34,6 +34,7 @@ import Products from '../Products';
 import ProjectFiles from './docs/ProjectFiles';
 import ProjectTemplates from './docs/ProjectTemplates';
 import SocialOverview from './social/SocialOverview';
+import SocialSummary from './social/SocialSummary';
 import ContentCalendar from './social/ContentCalendar';
 import SocialAnalytics from './social/SocialAnalytics';
 import Competitors from './social/Competitors';
@@ -174,7 +175,7 @@ export function projectRail(projectId, sections, current) {
     return items;
 }
 
-const STATUS_TONE = { active: 'up', on_hold: 'neutral', planned: 'mute', completed: 'mute', cancelled: 'mute' };
+const STATUS_TONE = { active: 'accent', on_hold: 'warn', planned: 'neutral', completed: 'up', cancelled: 'mute' };
 
 /** A fact about the project in the same pill the status wears; `lead` makes room for an avatar. */
 function Chip({ t, lead, children }) {
@@ -317,6 +318,7 @@ function ProjectWorkspace({ project, t, navigate, location, params }) {
                                 // Wraps rather than truncates: the section name is always shown in full.
                                 overflowWrap: 'anywhere',
                             }}>{section.label}</h1>
+                            {tab === 'social' && <SocialSummary project={project} />}
                         </div>
                         <Row gap={8} wrap style={{
                             flex: '0 1 auto', minWidth: 0, maxWidth: '100%',

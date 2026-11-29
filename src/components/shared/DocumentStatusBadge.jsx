@@ -32,7 +32,7 @@ const TONE = {
   declined: 'down', overdue: 'down', cancelled: 'down', expired: 'down',
   pending: 'attention', payment_submitted: 'attention', partially_paid: 'attention',
   revision_requested: 'attention', party_a_signed: 'attention', paused: 'attention',
-  draft: 'mute', completed: 'mute',
+  draft: 'mute', completed: 'up',
   sent: 'sent',
 };
 
