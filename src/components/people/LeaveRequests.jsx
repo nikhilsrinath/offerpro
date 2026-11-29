@@ -26,7 +26,8 @@ const BLANK_TYPE = {
     color: '#3b82f6', is_active: true, sort_order: 0,
 };
 
-const TONE = { approved: 'up', rejected: 'down', pending: 'neutral', cancelled: 'mute' };
+// Waiting on a decision is amber, as everywhere (ui/edge Status).
+const TONE = { approved: 'up', rejected: 'down', pending: 'warn', cancelled: 'mute' };
 
 /**
  * With no props, the whole company. A project passes its team's

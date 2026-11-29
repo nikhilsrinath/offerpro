@@ -29,7 +29,8 @@ import HubLeave from '../../people/LeaveRequests';
    unmarked working day; Saturday and Sunday are weekends unless marked.
    ══════════════════════════════════════════════════════════════════════════ */
 
-const TONE = { approved: 'up', rejected: 'down', pending: 'neutral', cancelled: 'mute' };
+// Waiting on a decision is amber, as everywhere (ui/edge Status).
+const TONE = { approved: 'up', rejected: 'down', pending: 'warn', cancelled: 'mute' };
 const tint = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 
 const monthOf = (day) => day.slice(0, 7);

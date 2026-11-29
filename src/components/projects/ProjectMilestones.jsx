@@ -25,7 +25,8 @@ const STATUS_OPTS = [
     { id: 'completed', label: 'Completed' },
     { id: 'cancelled', label: 'Cancelled' },
 ];
-const TONE = { pending: 'mute', in_progress: 'neutral', completed: 'up', invoiced: 'up', cancelled: 'mute' };
+// Not started grey, in progress teal, done green (ui/edge Status).
+const TONE = { pending: 'neutral', in_progress: 'accent', completed: 'up', invoiced: 'up', cancelled: 'mute' };
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function ProjectMilestones({ project }) {

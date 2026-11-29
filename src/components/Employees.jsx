@@ -762,7 +762,9 @@ export default function Employees() {
         all: employees.length,
         fulltime: employees.filter((e) => e.offerType === 'fulltime').length,
         intern: employees.filter((e) => e.offerType === 'internship' || e.offerType === 'intern').length,
-    }), [employees]);
+        joined: employees.filter((e) => String(e.startDate || '').slice(0, 7) === String(thisMonth).slice(0, 7)).length,
+        noDept: employees.filter((e) => !e.department).length,
+    }), [employees, thisMonth]);
 
     // Monthly payroll and what is still to pay this month (One-time pay is left out).
     const payroll = useMemo(() => {
@@ -797,10 +799,10 @@ export default function Employees() {
             {/* The headline numbers first, then the filters right over the list they narrow. */}
             {employees.length > 0 && (
                 <StatBand items={[
-                    { label: 'On the team', value: counts.all },
+                    { label: 'On the team', value: counts.all, note: counts.joined ? `${counts.joined} joined in ${monthName(thisMonth)}` : `No one new in ${monthName(thisMonth)}` },
                     { label: 'Full-time', value: counts.fulltime, note: counts.all ? Number((counts.fulltime / counts.all) * 100).toFixed(2) + '% of the team' : undefined },
-                    { label: 'Interns', value: counts.intern },
-                    { label: 'Departments', value: deptRows.length },
+                    { label: 'Interns', value: counts.intern, note: counts.intern ? Number((counts.intern / counts.all) * 100).toFixed(2) + '% of the team' : 'None right now' },
+                    { label: 'Departments', value: deptRows.length, note: counts.noDept ? `${counts.noDept} not in one yet` : 'Everyone is in one' },
                     ...(payroll.canSee ? [{
                         label: 'Monthly payroll', value: formatCurrency(payroll.total),
                         note: payroll.due ? `${payroll.due} to pay for ${monthName(thisMonth)} · ${formatCurrency(payroll.dueAmount)}` : `Everyone paid for ${monthName(thisMonth)}`,
