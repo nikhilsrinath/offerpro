@@ -16,8 +16,8 @@ import { canSeeFinancials, canCreateProjects, portfolio, activeProjectCount } fr
 import { isLimitReached, getPlanConfig } from '../../services/planConfig';
 import { orgStore } from '../../services/orgStore';
 import HealthChip from './HealthChip';
-import { useProjectPins, togglePin, movePin, withPinsFirst, MAX_PINS } from './projectPins';
-import { Pin, PinOff, ChevronUp, ChevronDown } from 'lucide-react';
+import { useProjectPins, togglePin, movePin, placePin, withPinsFirst, MAX_PINS } from './projectPins';
+import { Pin, PinOff, GripVertical } from 'lucide-react';
 import { projectRef } from './projectSlug';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -27,7 +27,7 @@ import { projectRef } from './projectSlug';
    status for the shape of the pipeline. Money columns appear only for people
    holding Project financials, and they come from project_portfolio(), never
    from sums over cached rows. Each person can pin projects to the top of the
-   list and move the pinned ones up and down (projectPins).
+   list and drag the pinned ones into the order they want (projectPins).
    ══════════════════════════════════════════════════════════════════════════ */
 
 const STATUS_TONE = { active: 'accent', on_hold: 'warn', planned: 'neutral', completed: 'up', cancelled: 'mute' };
@@ -111,6 +111,13 @@ export default function ProjectsPage() {
         return matchProject(p, query, clientName[p.client_id]);
     }).sort(latestFirst), pins), [projects, status, client, manager, healthFilter, money_, mine, myEmployeeId, members, query, clientName, pins]);
     const pinnedShown = filtered.filter((p) => pins.includes(p.id)).map((p) => p.id);
+    // A pinned project being dragged by its handle, and the pinned row it is over.
+    const [drag, setDrag] = useState(null);
+    const dragTo = (target) => setDrag((d) => (d && d.over !== target ? { ...d, over: target } : d));
+    const dropPin = () => {
+        if (drag?.over && drag.over !== drag.id) setPins((x) => placePin(x, drag.id, drag.over));
+        setDrag(null);
+    };
 
     const counts = useMemo(() => {
         const live = projects.filter((p) => !p.archived_at);
@@ -257,7 +264,8 @@ export default function ProjectsPage() {
                         const dash = <span style={{ color: t.ghost }}>-</span>;
                         const amt = (v) => (v == null ? dash : money(v));
                         return (
-                            <Tr key={p.id} onClick={() => open(p)} label={`Open ${p.name}`}>
+                            <Tr key={p.id} onClick={() => open(p)} label={`Open ${p.name}`}
+                                selected={!!drag && drag.over === p.id && drag.id !== p.id}>
                                 {show('sn') && <Td muted nowrap>{i + 1}</Td>}
                                 {show('c') && <Td muted nowrap>{p.code}</Td>}
                                 {show('n') && (
@@ -326,10 +334,13 @@ export default function ProjectsPage() {
                                 )}
                                 {show('pin') && (
                                     <Td align="right" nowrap>
-                                        <PinControls name={p.name} pinned={pins.includes(p.id)} full={pins.length >= MAX_PINS}
-                                            first={pinnedShown[0] === p.id} last={pinnedShown[pinnedShown.length - 1] === p.id}
+                                        <PinControls id={p.id} name={p.name} pinned={pins.includes(p.id)} full={pins.length >= MAX_PINS}
+                                            canMove={pinnedShown.length > 1} dragging={drag?.id === p.id}
                                             onToggle={() => setPins((x) => togglePin(x, p.id))}
-                                            onMove={(by) => setPins((x) => movePin(x, p.id, by))} />
+                                            onMove={(by) => setPins((x) => movePin(x, p.id, by))}
+                                            onDragStart={() => setDrag({ id: p.id, over: p.id })}
+                                            onDragOver={(target) => dragTo(pinnedShown.includes(target) ? target : null)}
+                                            onDrop={dropPin} onCancel={() => setDrag(null)} />
                                     </Td>
                                 )}
                             </Tr>
@@ -341,8 +352,12 @@ export default function ProjectsPage() {
     );
 }
 
-/** Pin / unpin, and for a pinned project, move it up or down among the pinned. */
-function PinControls({ name, pinned, full, first, last, onToggle, onMove }) {
+/**
+ * Pin / unpin, and for a pinned project a handle to drag it into place among
+ * the pinned (a grabbing hand while it moves; the row it is over is
+ * highlighted). From the keyboard, the arrow keys on the handle move it.
+ */
+function PinControls({ id, name, pinned, full, canMove, dragging, onToggle, onMove, onDragStart, onDragOver, onDrop, onCancel }) {
     const t = useT();
     // The row opens the project on click; these buttons do their own thing.
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
@@ -355,13 +370,38 @@ function PinControls({ name, pinned, full, first, last, onToggle, onMove }) {
                 color: disabled ? t.ghost : pressed ? t.accent : t.faint, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1,
             }}>{children}</button>
     );
+    // The pinned row under the pointer: its handle carries the project's id.
+    const rowAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('tr')?.querySelector('[data-pin-id]')?.dataset.pinId || null;
     return (
-        <span style={{ display: 'inline-flex', gap: 3 }}>
+        <span style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
             {/* Pinned projects also sit in the side rail: at most MAX_PINS. */}
             {btn(pinned ? `Unpin ${name}` : full ? `Up to ${MAX_PINS} projects can be pinned. Unpin one first.` : `Pin ${name} to the top and the side bar`, onToggle,
                 pinned ? <PinOff size={13} aria-hidden="true" /> : <Pin size={13} aria-hidden="true" />, !pinned && full, pinned)}
-            {pinned && btn(`Move ${name} up`, () => onMove(-1), <ChevronUp size={14} aria-hidden="true" />, first)}
-            {pinned && btn(`Move ${name} down`, () => onMove(1), <ChevronDown size={14} aria-hidden="true" />, last)}
+            {pinned && canMove ? (
+                <button type="button" data-pin-id={id} className="edge-btn"
+                    aria-label={`Drag to reorder ${name}. Arrow keys move it up or down.`} title="Drag to reorder"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); onMove(e.key === 'ArrowUp' ? -1 : 1); }
+                    }}
+                    onPointerDown={(e) => {
+                        if (e.button !== 0) return;
+                        e.stopPropagation();
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                        onDragStart();
+                    }}
+                    onPointerMove={(e) => { if (dragging) onDragOver(rowAt(e)); }}
+                    onPointerUp={(e) => { if (dragging) { e.stopPropagation(); onDrop(); } }}
+                    onPointerCancel={onCancel}
+                    onLostPointerCapture={() => { if (dragging) onCancel(); }}
+                    style={{
+                        width: 28, height: 28, padding: 0, display: 'inline-grid', placeItems: 'center', borderRadius: 8,
+                        border: '1px solid ' + (dragging ? t.accent : t.line), background: dragging ? t.accentSoft : t.panelAlt,
+                        color: dragging ? t.accent : t.faint, cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none',
+                    }}>
+                    <GripVertical size={14} aria-hidden="true" />
+                </button>
+            ) : pinned ? <span data-pin-id={id} style={{ width: 28 }} /> : null}
         </span>
     );
 }

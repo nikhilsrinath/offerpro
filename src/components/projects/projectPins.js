@@ -33,6 +33,16 @@ export function movePin(pins, id, by) {
     return next;
 }
 
+/** Moves a pinned id to where `target` is (dragged onto it); the others close up. */
+export function placePin(pins, id, target) {
+    const i = pins.indexOf(id);
+    const j = pins.indexOf(target);
+    if (i < 0 || j < 0 || i === j) return pins;
+    const next = pins.filter((x) => x !== id);
+    next.splice(j, 0, id);
+    return next;
+}
+
 /** The list with pinned projects first, in pin order; the rest keep their order. */
 export function withPinsFirst(projects, pins) {
     const at = new Map(pins.map((id, i) => [id, i]));

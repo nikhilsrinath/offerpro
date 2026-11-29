@@ -74,18 +74,29 @@ function Spark({ values, muted, label }) {
     );
 }
 
-/** Activity-ring style progress: one arc, the figure in the middle. */
-function Ring({ value, label, children, small }) {
+/**
+ * Activity-ring style progress: one arc, the figure in the middle. The
+ * figure is drawn in the ring's own SVG, sized to fit inside it, so the two
+ * grow together when the box does (hub.css lets the ring fill its space).
+ */
+function Ring({ value, label, text, unit, small }) {
     const r = 15.5; const c = 2 * Math.PI * r;
     const v = Math.max(0, Math.min(100, value || 0));
+    const figure = String(text ?? '');
+    // About 22 of the 36 units across fit inside the arc; a digit is ~0.58em, the unit is drawn at 60%.
+    const em = figure.length * 0.58 + (unit ? String(unit).length * 0.6 * 0.6 + 0.05 : 0);
+    const fs = Math.min(8, 22 / Math.max(em, 1));
     return (
         <div className={`w-ring${small ? ' is-small' : ''}`} role="img" aria-label={label}>
             <svg viewBox="0 0 36 36" aria-hidden="true">
                 <circle cx="18" cy="18" r={r} fill="none" stroke="var(--card-3)" strokeWidth="3.2" />
                 {v > 0 && <circle cx="18" cy="18" r={r} fill="none" stroke="var(--chart-a)" strokeWidth="3.2" strokeLinecap="round"
                     strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 18 18)" style={{ transition: 'stroke-dasharray .6s cubic-bezier(.16,1,.3,1)' }} />}
+                <text x="18" y="18" textAnchor="middle" dominantBaseline="central" className="w-ring-text" style={{ fontSize: fs }}>
+                    {figure}
+                    {unit && <tspan className="w-ring-unit" style={{ fontSize: fs * 0.6 }} dx={fs * 0.05}>{unit}</tspan>}
+                </text>
             </svg>
-            <span className="w-ring-in">{children}</span>
         </div>
     );
 }
@@ -257,9 +268,8 @@ function GrossProfit({ d, size, period, setPeriod }) {
     const gp = Number(f.grossPct || 0).toFixed(2);
     const op = Number(f.opRatio || 0).toFixed(2);
     const ring = (
-        <Ring value={f.grossPct} small={size === 'sm'} label={`Gross profit ${Number(gp).toFixed(2)}% of income, operating ratio ${Number(op).toFixed(2)}%, ${p.label.toLowerCase()}`}>
-            {gp}<small>%</small>
-        </Ring>
+        <Ring value={f.grossPct} small={size === 'sm'} text={gp} unit="%"
+            label={`Gross profit ${Number(gp).toFixed(2)}% of income, operating ratio ${Number(op).toFixed(2)}%, ${p.label.toLowerCase()}`} />
     );
     if (size === 'sm') {
         return <div className="w-center">{ring}<div className="w-cap">Gross · op. ratio {Number(op).toFixed(2)}%</div></div>;
@@ -460,9 +470,7 @@ function Settlement({ d, size }) {
     if (!m.invoiceCount) return <Empty>No invoices yet.</Empty>;
     const pct = Number(m.settled || 0).toFixed(2);
     const ring = (
-        <Ring value={m.settled} label={`${Number(pct).toFixed(2)}% of invoices settled`} small={size === 'sm'}>
-            {pct}<small>%</small>
-        </Ring>
+        <Ring value={m.settled} label={`${Number(pct).toFixed(2)}% of invoices settled`} small={size === 'sm'} text={pct} unit="%" />
     );
     if (size === 'sm') {
         return (
@@ -832,9 +840,7 @@ function Pipeline({ d, nav, size }) {
     if (size === 'sm') {
         return (
             <div className="w-center">
-                <Ring value={p.winRate || 0} small label={p.winRate === null ? 'No decided deals yet' : `${Number(p.winRate).toFixed(2)}% win rate`}>
-                    {p.total}
-                </Ring>
+                <Ring value={p.winRate || 0} small text={p.total} label={p.winRate === null ? 'No decided deals yet' : `${Number(p.winRate).toFixed(2)}% win rate`} />
                 <div className="w-cap">{p.winRate === null ? 'leads' : `leads · ${Number(p.winRate).toFixed(2)}% won`}</div>
                 {perLead !== null && <div className="w-cap">{inrShort(perLead)} / lead</div>}
             </div>

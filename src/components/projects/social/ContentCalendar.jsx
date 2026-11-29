@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Pencil, Paperclip, Link2, CalendarClock, ExternalLink } from 'lucide-react';
 import {
     Panel, Row, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, Status, ConfirmBtn, Toolbar, TableTitle,
 } from '../../ui/edge';
@@ -9,9 +9,10 @@ import { useToast } from '../../shared/Toast';
 import { orgStore } from '../../../services/orgStore';
 import {
     PLATFORMS, POST_STATUSES, postStatusOf, platformOf, monthGrid, dayKey, dayOf, timeOf, toLocalInput, fromLocalInput, socialError,
+    webLink, monthLabel,
 } from './socialModel';
 import { useProjectRows, useSocialAccess } from './socialHooks';
-import { PlatformChips, PlatformDots, PlatformTag, Gap, FormError, GroupField } from './socialUi';
+import { PlatformChips, PlatformDots, PlatformTag, PlatformBadge, Gap, FormError, GroupField } from './socialUi';
 import PostCard from './PostCard';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -20,7 +21,9 @@ import PostCard from './PostCard';
    idea → draft → internal review → client approval → scheduled → published.
    Ideas without a date wait in the list under the calendar. Board lays
    every post out as a card in a column per status; dragging a card to
-   another column moves it along.
+   another column moves it along. History lists what went out, month by
+   month, and on which platforms. A post opens as a summary; Edit opens
+   its form.
    ══════════════════════════════════════════════════════════════════════════ */
 
 const MAX_IN_DAY = 3;
@@ -50,6 +53,9 @@ export default function ContentCalendar({ project }) {
     const [view, setViewState] = useState(() => savedView() || (narrow ? 'list' : 'month'));
     const setView = (v) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* private window */ } };
     const board = view === 'board';
+    const history = view === 'history';
+    // Board and History cover every month: no month to step through, and History is what went out.
+    const allMonths = board || history;
     const [platforms, setPlatforms] = useState([]);
     const [status, setStatus] = useState('');
     const [editing, setEditing] = useState(null);
@@ -86,21 +92,24 @@ export default function ContentCalendar({ project }) {
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <Toolbar right={access.edit && <Btn primary onClick={() => newPost(null)}>New post</Btn>}>
-                {!board && <Row gap={4}>
+                {!allMonths && <Row gap={4}>
                     <Btn size="sm" aria-label="Previous month" onClick={() => step(-1)}><ChevronLeft size={15} /></Btn>
                     <span style={{ minWidth: 128, textAlign: 'center', fontSize: 13, fontWeight: 600, color: t.text }}>{monthName}</span>
                     <Btn size="sm" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={15} /></Btn>
                 </Row>}
-                {!board && <Btn size="sm" onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}>Today</Btn>}
-                <Seg label="View" value={view} onChange={setView} options={[{ id: 'board', label: 'Board' }, { id: 'month', label: 'Month' }, { id: 'list', label: 'List' }]} />
-                {!board && <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 168 }}>
+                {!allMonths && <Btn size="sm" onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}>Today</Btn>}
+                <Seg label="View" value={view} onChange={setView} options={[{ id: 'board', label: 'Board' }, { id: 'month', label: 'Month' }, { id: 'list', label: 'List' }, { id: 'history', label: 'History' }]} />
+                {!allMonths && <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: 168 }}>
                     <option value="">Every status</option>
                     {POST_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                 </Select>}
             </Toolbar>
             <PlatformChips label="Show platforms" allLabel="All platforms" value={platforms} onChange={setPlatforms} />
 
-            {board ? (
+            {history ? (
+                <History posts={posts.filter((p) => !platforms.length || p.platforms.some((x) => platforms.includes(x)))}
+                    platforms={platforms} onOpen={setEditing} />
+            ) : board ? (
                 <Board posts={posts.filter((p) => !platforms.length || p.platforms.some((x) => platforms.includes(x)))}
                     campaignById={campaignById} access={access} onOpen={setEditing}
                     onNew={(st) => setEditing({ project_id: project.id, status: st, platforms: platforms.length ? platforms : [], scheduled_at: null })} />
@@ -166,7 +175,7 @@ export default function ContentCalendar({ project }) {
                 )
             )}
 
-            {board ? null : undated.length === 0 ? (
+            {allMonths ? null : undated.length === 0 ? (
                 <Panel title="Ideas and unscheduled posts" actions={access.edit && <Btn size="sm" onClick={() => newPost(null)}>Add idea</Btn>}>
                     <Empty>No ideas waiting. Jot one down here and give it a date when it is ready.</Empty>
                 </Panel>
@@ -224,7 +233,7 @@ function Board({ posts, campaignById, access, onOpen, onNew }) {
         const needsPlatform = status !== 'idea' && !post.platforms.length;
         if (needsDate || needsPlatform) {
             toast(needsDate ? 'Give it a date and time first.' : 'Pick its platforms first.', 'error');
-            onOpen({ ...post, status });
+            onOpen({ ...post, status, _edit: true });
             return;
         }
         try {
@@ -281,6 +290,109 @@ function Board({ posts, campaignById, access, onOpen, onNew }) {
     );
 }
 
+const RANGES = [{ id: '3', label: '3 months' }, { id: '6', label: '6 months' }, { id: '12', label: '12 months' }];
+
+/**
+ * What went out: posts published, or scheduled for a time now past, in the
+ * last few months, newest first, a section a month, with how many went to
+ * each platform. A past scheduled post not marked published is said so.
+ */
+function History({ posts, platforms, onOpen }) {
+    const t = useT();
+    const [range, setRange] = useState('3');
+    const [now] = useState(() => new Date());
+    const since = new Date(now.getFullYear(), now.getMonth() - (Number(range) - 1), 1);
+    const when = (p) => p.scheduled_at || p.published_at;
+    const went = posts.filter((p) => {
+        const at = when(p);
+        if (!at) return false;
+        const d = new Date(at);
+        if (d < since || d > now) return false;
+        return p.status === 'published' || p.status === 'scheduled';
+    }).sort((a, b) => String(when(b)).localeCompare(String(when(a))));
+
+    const months = [];
+    went.forEach((p) => {
+        const d = new Date(when(p));
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+        let m = months[months.length - 1];
+        if (!m || m.key !== key) { m = { key, posts: [] }; months.push(m); }
+        m.posts.push(p);
+    });
+    const perPlatform = (list) => {
+        const c = {};
+        list.forEach((p) => p.platforms.forEach((x) => { if (!platforms.length || platforms.includes(x)) c[x] = (c[x] || 0) + 1; }));
+        return PLATFORMS.map((x) => [x.id, c[x.id] || 0]).filter(([, n]) => n);
+    };
+    const totals = perPlatform(went);
+    const tag = (id, n, size = 20) => (
+        <span key={id} title={`${platformOf(id).label}: ${n}`} style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px 3px 3px', borderRadius: 99,
+            background: t.card, border: '1px solid ' + t.line, fontSize: 12, color: t.dim, whiteSpace: 'nowrap',
+        }}>
+            <PlatformBadge id={id} size={size} />{platformOf(id).label}<b style={{ color: t.text, fontWeight: 700 }}>{n}</b>
+        </span>
+    );
+
+    return (
+        <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+            <Panel>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: 14 }}>
+                    <div style={{ minWidth: 150 }}>
+                        <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: t.text, lineHeight: 1.1 }}>{went.length}</div>
+                        <div style={{ fontSize: 12, color: t.faint }}>post{went.length === 1 ? '' : 's'} went out in the last {RANGES.find((r) => r.id === range).label}</div>
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, flex: 1, minWidth: 0 }}>{totals.map(([id, n]) => tag(id, n))}</div>
+                    <Seg label="Period" size="sm" value={range} onChange={setRange} options={RANGES} />
+                </div>
+            </Panel>
+            {months.length === 0 ? (
+                <Panel><Empty>Nothing went out in the last {RANGES.find((r) => r.id === range).label}{platforms.length ? ' on these platforms' : ''}. Posts marked Published, or Scheduled for a time now past, show here.</Empty></Panel>
+            ) : months.map((m) => (
+                <Panel key={m.key} title={monthLabel(m.key)} note={`${m.posts.length} post${m.posts.length === 1 ? '' : 's'}`}
+                    actions={<div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end' }}>{perPlatform(m.posts).map(([id, n]) => tag(id, n, 16))}</div>}>
+                    {m.posts.map((p, i) => {
+                        const d = new Date(when(p));
+                        const live = webLink(p.post_url);
+                        return (
+                            <div key={p.id} role="button" tabIndex={0} onClick={() => onOpen(p)}
+                                onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(p); } }}
+                                style={{
+                                    display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', minWidth: 0, cursor: 'pointer',
+                                    borderTop: i ? '1px solid ' + t.line : 'none', flexWrap: 'wrap',
+                                }}>
+                                <div style={{ width: 52, flexShrink: 0, textAlign: 'center', borderRadius: 10, padding: '4px 0', background: t.panelAlt, border: '1px solid ' + t.line }}>
+                                    <div style={{ fontSize: 17, fontWeight: 700, color: t.text, lineHeight: 1.1 }}>{d.getDate()}</div>
+                                    <div style={{ fontSize: 10.5, color: t.faint, textTransform: 'uppercase', letterSpacing: '.04em' }}>{d.toLocaleDateString('en-IN', { weekday: 'short' })}</div>
+                                </div>
+                                <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+                                    <div style={{ fontSize: 13, fontWeight: 600, color: t.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title}</div>
+                                    <div style={{ fontSize: 11.5, color: t.faint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                        {timeOf(when(p))}{p.status === 'scheduled' ? ' · not marked published' : ''}{p.caption ? ` · ${p.caption}` : ''}
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                    {p.platforms.map((x) => <span key={x} title={platformOf(x).label}><PlatformBadge id={x} size={22} /></span>)}
+                                </div>
+                                {live ? (
+                                    <a href={live} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={linkStyle(t)}>
+                                        <Link2 size={12} aria-hidden="true" /> View post<span className="sr-only"> (opens in a new tab)</span>
+                                    </a>
+                                ) : <span style={{ width: 86 }} />}
+                            </div>
+                        );
+                    })}
+                </Panel>
+            ))}
+        </div>
+    );
+}
+
+const linkStyle = (t) => ({
+    display: 'inline-flex', alignItems: 'center', gap: 5, height: 26, padding: '0 9px', borderRadius: 7,
+    background: t.soft, color: t.softText, fontSize: 12, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap',
+});
+
 function PostTable({ posts, campaignById, access, onOpen, dated, lead, actions }) {
     const toast = useToast();
     const setStatus = async (p, status) => {
@@ -325,6 +437,8 @@ export function PostSheet({ post, campaigns, access, onClose }) {
     const toast = useToast();
     const isEdit = !!post.id;
     const ro = !access.edit;
+    // A saved post opens as its summary; Edit (or a new post) shows the form.
+    const [editMode, setEditMode] = useState(!post.id || !!post._edit);
     const [form, setForm] = useState({
         title: post.title || '', caption: post.caption || '', platforms: post.platforms || [],
         when: toLocalInput(post.scheduled_at), status: post.status || 'idea', owner_id: post.owner_id || '',
@@ -357,6 +471,13 @@ export function PostSheet({ post, campaigns, access, onClose }) {
     const remove = async () => {
         try { await orgStore.removeItem('social_posts', post.id); toast('Post deleted', 'success'); onClose(); } catch (e) { setError(socialError(e)); }
     };
+
+    if (isEdit && !editMode) {
+        return (
+            <PostSummary post={post} campaigns={campaigns} access={access} onClose={onClose}
+                onEdit={() => setEditMode(true)} onRemove={remove} error={error} />
+        );
+    }
 
     return (
         <Modal open onClose={onClose} title={isEdit ? (ro ? post.title : 'Edit post') : 'New post'} width={560}
@@ -413,6 +534,98 @@ export function PostSheet({ post, campaigns, access, onClose }) {
                 <Field label="Notes"><Textarea rows={2} value={form.notes} onChange={set('notes')} placeholder="Feedback from the review, the client's comments…" /></Field>
             </fieldset>
             {post.published_at && <><Gap /><Muted>Published {fmtDate(post.published_at)}</Muted></>}
+            <FormError>{error}</FormError>
+        </Modal>
+    );
+}
+
+/** A saved post as it stands: everything filled in, the links live; Edit at the bottom opens the form. */
+function PostSummary({ post, campaigns, access, onClose, onEdit, onRemove, error }) {
+    const t = useT();
+    const st = postStatusOf(post.status);
+    const owner = access.empById.get(post.owner_id)?.name;
+    const campaign = campaigns.find((c) => c.id === post.campaign_id)?.name;
+    const late = post.scheduled_at && post.status !== 'published' && new Date(post.scheduled_at) < new Date();
+    const live = webLink(post.post_url);
+    const label = { fontSize: 11.5, fontWeight: 600, color: t.faint, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.04em' };
+    const section = (title, body) => (
+        <div style={{ padding: '14px 0', borderTop: '1px solid ' + t.lineSoft }}>
+            <div style={label}>{title}</div>
+            {body}
+        </div>
+    );
+    const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
+
+    return (
+        <Modal open onClose={onClose} title={post.title} width={560}
+            footer={<>
+                {access.remove && <ConfirmBtn label="Delete" title="Delete post" message={`Delete “${post.title}”? This cannot be undone.`} onConfirm={onRemove} />}
+                <div style={{ flex: 1 }} />
+                <Btn onClick={onClose}>Close</Btn>
+                {access.edit && <Btn primary onClick={onEdit}><Pencil size={13} aria-hidden="true" /> Edit</Btn>}
+            </>}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', paddingBottom: 14 }}>
+                <Status tone={st.tone}>{st.label}</Status>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: late ? t.down : t.dim }}>
+                    <CalendarClock size={14} aria-hidden="true" />
+                    {post.scheduled_at ? `${fmtDate(post.scheduled_at)} at ${timeOf(post.scheduled_at)}${late ? ' · overdue' : ''}` : 'No date yet'}
+                </span>
+                {post.published_at && <Muted>Published {fmtDate(post.published_at)}</Muted>}
+            </div>
+
+            {section('Platforms', post.platforms.length ? (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {post.platforms.map((id) => (
+                        <span key={id} style={{
+                            display: 'inline-flex', alignItems: 'center', gap: 7, padding: '3px 12px 3px 3px', borderRadius: 99,
+                            border: '1px solid ' + t.line, fontSize: 12.5, color: t.text,
+                        }}><PlatformBadge id={id} size={24} />{platformOf(id).label}</span>
+                    ))}
+                </div>
+            ) : <Muted>None picked yet</Muted>)}
+
+            {section('Caption', post.caption ? (
+                <div style={{ fontSize: 13, lineHeight: 1.55, color: t.text, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', background: t.panelAlt, border: '1px solid ' + t.line, borderRadius: 10, padding: 12 }}>
+                    {post.caption}
+                </div>
+            ) : <Muted>No caption yet</Muted>)}
+
+            {section('Creatives', (post.asset_links || []).length ? (
+                <div style={{ display: 'grid', gap: 6 }}>
+                    {post.asset_links.map((raw, i) => {
+                        const url = webLink(raw);
+                        const row = { display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + t.line, fontSize: 12.5, minWidth: 0 };
+                        return url ? (
+                            <a key={i} href={url} target="_blank" rel="noopener noreferrer" style={{ ...row, color: t.text, textDecoration: 'none' }} title={url}>
+                                <Paperclip size={14} aria-hidden="true" style={{ color: t.accent, flexShrink: 0 }} />
+                                <span style={{ fontWeight: 600, flexShrink: 0 }}>{host(url)}</span>
+                                <span style={{ color: t.faint, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{url}</span>
+                                <ExternalLink size={13} aria-hidden="true" style={{ color: t.faint, flexShrink: 0 }} />
+                                <span className="sr-only">(opens in a new tab)</span>
+                            </a>
+                        ) : <div key={i} style={{ ...row, color: t.dim }}><Paperclip size={14} aria-hidden="true" />{raw}</div>;
+                    })}
+                </div>
+            ) : <Muted>No creatives linked</Muted>)}
+
+            {live && section('Post', (
+                <a href={live} target="_blank" rel="noopener noreferrer" style={linkStyle(t)}>
+                    <Link2 size={12} aria-hidden="true" /> View the post<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+            ))}
+
+            {section('Details', (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+                    {[['Owner', owner || 'Nobody yet'], ['Campaign', campaign || 'None'], ['Content pillar', post.pillar || '-']].map(([k, v]) => (
+                        <div key={k} style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: 11.5, color: t.faint }}>{k}</div>
+                            <div style={{ fontSize: 13, color: t.text, overflowWrap: 'anywhere' }}>{v}</div>
+                        </div>
+                    ))}
+                </div>
+            ))}
+
+            {post.notes && section('Notes', <div style={{ fontSize: 13, color: t.dim, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.notes}</div>)}
             <FormError>{error}</FormError>
         </Modal>
     );

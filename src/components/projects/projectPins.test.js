@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { togglePin, movePin, withPinsFirst, MAX_PINS } from './projectPins';
+import { togglePin, movePin, placePin, withPinsFirst, MAX_PINS } from './projectPins';
 
 describe('project pins', () => {
     it('pins at the bottom and unpins', () => {
@@ -27,5 +27,14 @@ describe('project pins', () => {
         expect(withPinsFirst(list, ['c', 'a']).map((p) => p.id)).toEqual(['c', 'a', 'b', 'd']);
         // a pin for a project not in the (filtered) list is ignored
         expect(withPinsFirst(list, ['z', 'd']).map((p) => p.id)).toEqual(['d', 'a', 'b', 'c']);
+    });
+});
+
+describe('placePin', () => {
+    it('moves a pin to where it is dropped', () => {
+        expect(placePin(['a', 'b', 'c', 'd'], 'a', 'c')).toEqual(['b', 'c', 'a', 'd']);
+        expect(placePin(['a', 'b', 'c', 'd'], 'd', 'b')).toEqual(['a', 'd', 'b', 'c']);
+        expect(placePin(['a', 'b'], 'a', 'a')).toEqual(['a', 'b']);
+        expect(placePin(['a', 'b'], 'a', 'x')).toEqual(['a', 'b']);
     });
 });
