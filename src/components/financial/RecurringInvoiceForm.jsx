@@ -13,6 +13,7 @@ import A4Stage from '../shared/A4Stage';
 import { confirmDialog } from '../../services/confirm';
 import { useFormProject, projectStartLines, projectBillingForm } from '../projects/projectScope';
 import { currencySymbol, baseCurrency, currencyLocale } from '../../shared/currency.js';
+import { countOf } from '../../utils/plural';
 
 /* ─── Constants ─── */
 const GST_RATES = [0, 5, 12, 18, 28];
@@ -683,7 +684,7 @@ function RecurringInvoiceForm({ editItem }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <RotateCcw size={14} style={{ color: 'var(--text-secondary)' }} />
                   <span>Total cycles: <strong style={{ color: 'var(--text-primary)' }}>
-                    {totalCycles !== null ? `${totalCycles} invoices` : 'Unlimited'}
+                    {totalCycles !== null ? `${countOf(totalCycles, 'invoice', 'invoices')}` : 'Unlimited'}
                   </strong></span>
                 </div>
               </div>

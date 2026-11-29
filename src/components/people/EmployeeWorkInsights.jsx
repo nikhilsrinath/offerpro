@@ -17,6 +17,7 @@ import { LEAVE_STATUSES } from '../../services/leaveService';
 import { Kpi, SectionLabel } from '../portal/me/portalKit';
 import { HoursPerDayChart, MonthsWorkedChart, CheckInChart } from '../portal/me/WorkCharts';
 import { shiftMonth, monthLabel, minutesToClock, hoursLabel, fmtLongDay } from '../portal/me/portalUtils';
+import { countOf } from '../../utils/plural';
 
 /* ── today ─────────────────────────────────────────────────────────────────── */
 
@@ -66,7 +67,7 @@ export function AttendanceSection({ work, narrow }) {
             value={ins.rate == null ? '-' : `${Number(ins.rate * 100).toFixed(2)}%`}
             note={`${ins.daysWorked} of ${ins.expected} working days`}
           />
-          <Kpi label="Hours Logged" value={hoursLabel(ins.minutes)} note={`${Object.keys(rows).length} days on record`} />
+          <Kpi label="Hours Logged" value={hoursLabel(ins.minutes)} note={`${countOf(Object.keys(rows).length, 'day', 'days')} on record`} />
           <Kpi label="Avg Day" value={ins.avgMinutes ? formatDuration(Math.round(ins.avgMinutes)) : '-'} note="Check-in to check-out" />
           <Kpi label="Avg Check-In" value={minutesToClock(ins.avgCheckIn)} note={checkIns.length ? `${checkIns.length} check-ins` : 'None this month'} />
         </div>

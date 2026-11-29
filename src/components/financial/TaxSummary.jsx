@@ -6,6 +6,7 @@ import { useSection, money, fmtDate } from './financeHooks';
 import { useProjectScope } from '../projects/projectScope';
 import { useStickyHead } from '../ui/useStickyHead';
 import { Seg } from '../ui/edge';
+import { countOf } from '../../utils/plural';
 
 const PAGE_SIZE = 50;
 const rateLabel = (rate) => (Number(rate) ? `${Number(rate).toFixed(2)}%` : 'Nil / exempt');
@@ -168,7 +169,7 @@ export default function TaxSummary({ projectId = null }) {
         <Stat icon={<ArrowUpRight size={15} />} label={`Output GST · ${summary.output.count} sales`} value={money(summary.output.gst, 2)}
           sub={summary.output.igst > 0 ? `IGST ${money(summary.output.igst)} · CGST ${money(summary.output.cgst)} · SGST ${money(summary.output.sgst)}`
             : `CGST ${money(summary.output.cgst)} · SGST ${money(summary.output.sgst)}`} />
-        <Stat icon={<ArrowDownLeft size={15} />} label={`Input GST · ${summary.input.count} bills & expenses`} value={money(summary.input.gst, 2)}
+        <Stat icon={<ArrowDownLeft size={15} />} label={`Input GST · ${countOf(summary.input.count, 'bill', 'bills')} & expenses`} value={money(summary.input.gst, 2)}
           sub={`Bills ${money(summary.input.purchases)} · Expenses ${money(summary.input.expenses)}`} accent="var(--success)" />
         <Stat icon={<Scale size={15} />} label={net >= 0 ? 'Net liability (estimated)' : 'Net credit carried forward'}
           value={money(Math.abs(net), 2)} accent={net > 0 ? 'var(--error)' : 'var(--success)'} />

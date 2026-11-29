@@ -8,6 +8,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 import { localDay, addDays, dayDate, daysBetween } from './calendarModel';
+import { countOf } from '../../utils/plural.js';
 
 export const DEFAULT_LIST = 'My Tasks';
 export const STARRED = '__starred';
@@ -111,7 +112,7 @@ export function dueText(task, today = localDay()) {
     if (diff === 0) return { text: 'Today' + time, tone: done ? 'dim' : 'accent' };
     if (diff === 1) return { text: 'Tomorrow' + time, tone: 'dim' };
     if (diff === -1) return { text: 'Yesterday' + time, tone: done ? 'dim' : 'down' };
-    if (diff < 0) return { text: `${Math.abs(diff)} days ago` + time, tone: done ? 'dim' : 'down' };
+    if (diff < 0) return { text: `${countOf(Math.abs(diff), 'day', 'days')} ago` + time, tone: done ? 'dim' : 'down' };
     const dt = dayDate(d);
     const sameYear = d.slice(0, 4) === today.slice(0, 4);
     if (diff < 7) return { text: dt.toLocaleDateString('en-GB', { weekday: 'long' }) + time, tone: 'dim' };

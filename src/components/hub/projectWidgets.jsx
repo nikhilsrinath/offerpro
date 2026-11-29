@@ -6,6 +6,7 @@ import { portfolio, employeeAllocation, canSeeFinancials } from '../../services/
 import { usePreview, PREVIEW_PROJECTS } from './previewData';
 import { projectSectionPath } from '../projects/projectPaths';
 import { projectRef } from '../projects/projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* Project widgets for the hub, its default board. Each one fetches what it
    needs through the permission-checked RPCs and shows a locked state when the
@@ -144,7 +145,7 @@ export function TeamUtilisation({ nav, size }) {
     const stat = (
         <>
             <Value size={size} neg={over.length > 0} unit=" over">{over.length}</Value>
-            <div className="w-cap">{under.length} under half · {rows.length} people</div>
+            <div className="w-cap">{under.length} under half · {countOf(rows.length, 'person', 'people')}</div>
         </>
     );
     if (size === 'sm') return stat;

@@ -21,6 +21,7 @@ import { Table, Tr, Td, Status, Empty, Panel, Btn, Row } from '../ui/edge';
 import { useT, fmtDate } from '../ui/edgeUtils';
 import { Kpi } from '../portal/me/portalKit';
 import { useRecordMoney } from '../financial/recordMoney';
+import { countOf } from '../../utils/plural';
 
 const NOTICE_STATUS = { acknowledged: ['up', 'Acknowledged'], sent: ['warn', 'Sent'], draft: ['mute', 'Draft'] };
 
@@ -191,7 +192,7 @@ export default function EmployeePayments({ emp, narrow, onNotice }) {
                                     <div style={{ fontSize: 13, color: t.text }}>{n.form?.title || n.title || 'Termination notice'}</div>
                                     <div style={{ fontSize: 11.5, color: t.faint, marginTop: 2 }}>
                                         {[n.doc_number, n.issue_date && `issued ${fmtDate(n.issue_date)}`,
-                                            n.notice_days != null && `${n.notice_days} days' notice`,
+                                            n.notice_days != null && `${countOf(n.notice_days, 'day', 'days')}' notice`,
                                             n.last_day && `last day ${fmtDate(n.last_day)}`].filter(Boolean).join(' · ')}
                                     </div>
                                 </div>

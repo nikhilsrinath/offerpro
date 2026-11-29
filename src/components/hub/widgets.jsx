@@ -7,6 +7,7 @@ import { categoryLabel } from '../../services/financeCategories';
 import { inr, inrShort, headline } from './format';
 import { PERIOD_IDS, periodOf, windowOf, daysIn, sumDays, bucketsOf, change } from './periods';
 import { titleCaseNode } from '../../utils/titleCase';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    The hub's widget catalog.
@@ -238,7 +239,7 @@ function PerHead({ d, size, period, setPeriod, pick, invert, noun }) {
             <Delta value={change(f[pick], f.prev[pick])} invert={invert} vs={size === 'sm' ? `per head · ${period}` : p.vs} />
         </>
     );
-    if (size === 'sm') return <>{stat}<div className="w-bottom"><div className="w-cap">{heads} people · net of GST</div></div></>;
+    if (size === 'sm') return <>{stat}<div className="w-bottom"><div className="w-cap">{countOf(heads, 'person', 'people')} · net of GST</div></div></>;
     const kv = (
         <div className="w-kv">
             <div>{noun}<b>{inrShort(f[pick])}</b></div>
@@ -777,7 +778,7 @@ function PeopleByLocation({ d, nav, size }) {
     const stat = (
         <>
             <Value size={size} unit={places.length === 1 ? ' location' : ' locations'}>{places.length}</Value>
-            <div className="w-cap">{unset > 0 ? `${unset} not set` : `${tm.headcount} people`}</div>
+            <div className="w-cap">{unset > 0 ? `${unset} not set` : `${countOf(tm.headcount, 'person', 'people')}`}</div>
         </>
     );
     if (size === 'sm') {

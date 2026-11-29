@@ -28,6 +28,7 @@ import RecordLogs from './RecordLogs';
 import { FOCUS_PARAM, focusKey } from '../shell/focusTarget';
 import { SECTION, billBalance, billPaymentEntry, blank } from './cashEntry';
 import { useSettledVendorBills } from './vendorAdvance';
+import { countOf } from '../../utils/plural';
 
 const PRESETS = [
   { id: 'all',     label: 'All time' },
@@ -641,7 +642,7 @@ function Pager({ t, page, pageCount, total, onPage }) {
     <nav aria-label="General ledger pages"
       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
       <span style={{ fontSize: 12.5, color: t.faint }} aria-live="polite">
-        Showing {first}–{last} of {total} entries
+        Showing {first}–{last} of {countOf(total, 'entry', 'entries')}
       </span>
       <Row gap={4}>
         <Btn size="sm" onClick={() => onPage(page - 1)} disabled={page === 1}>

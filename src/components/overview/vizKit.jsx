@@ -2,6 +2,7 @@ import React, { useCallback, useId, useLayoutEffect, useRef, useState } from 're
 import { MONO, useT } from '../ui/edgeUtils';
 import { fmtAxis } from './overviewModel';
 import { TipCtx, useTip, useViz, useWidth, niceMax, smoothPath, mix } from './vizHooks';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    The Overview's chart kit. Hand-drawn SVG in real pixels, on the Edge tokens.
@@ -593,7 +594,7 @@ export function CalendarHeat({ days, onSelect }) {
                             <rect key={d.date} x={labelW + wk * pitch} y={16 + wd * (cell + gap)} width={cellW} height={cell} rx={Math.min(4, cell / 3)}
                                 fill={heat[level(d.count)]}
                                 stroke={d.count === 0 ? t.line : 'none'}
-                                aria-label={`${title}: ${d.count} documents`}
+                                aria-label={`${title}: ${countOf(d.count, 'document', 'documents')}`}
                                 style={{ cursor: d.count && onSelect ? 'pointer' : 'default', outline: 'none' }}
                                 onPointerMove={(e) => tip.show(e, <TipBody title={title} rows={[{ label: 'Documents', value: String(d.count), color: heat[Math.max(1, level(d.count))] }]} hint={d.count && onSelect ? undefined : false} />)}
                                 onPointerLeave={() => tip.hide()}

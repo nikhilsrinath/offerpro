@@ -10,6 +10,7 @@ import { docNumber } from '../../services/documentStore';
 import {
     STAGES, defaultProbability, normaliseContact, availableContacts, contactKey,
 } from './dealModel';
+import { countOf } from '../../utils/plural';
 
 /* Every CRM form is a side panel (kit Modal + Field): label left, control
    right, Cancel/Save pinned to the foot. */
@@ -446,7 +447,7 @@ export function OwnerForm({ deals, employees, onClose }) {
         setSaving(true);
         try {
             for (const d of deals) await orgStore.updateItem('crm_deals', d.id, { owner_id: owner || null });
-            toast(deals.length === 1 ? 'Owner changed' : `Owner changed on ${deals.length} deals`, 'success');
+            toast(deals.length === 1 ? 'Owner changed' : `Owner changed on ${countOf(deals.length, 'deal', 'deals')}`, 'success');
             onClose();
         } catch (e) {
             toast(e.message, 'error');
@@ -456,7 +457,7 @@ export function OwnerForm({ deals, employees, onClose }) {
     };
     return (
         <Modal open compact onClose={onClose} width={680} title="Change Record Owner"
-            note={deals.length === 1 ? deals[0].name : `${deals.length} deals`}
+            note={deals.length === 1 ? deals[0].name : `${countOf(deals.length, 'deal', 'deals')}`}
             footer={<Foot onClose={onClose} onSave={save} saving={saving} label="Change Owner" />}>
             <Field label="New Owner">
                 <Select value={owner} onChange={(e) => setOwner(e.target.value)} autoFocus>

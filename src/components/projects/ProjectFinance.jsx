@@ -29,6 +29,7 @@ import { useToast } from '../shared/Toast';
 import { useProjectScope } from './projectScope';
 import { currencySymbol } from '../../shared/currency.js';
 import { isReceiptShare, linkedEntryOf } from '../../shared/invoiceReceipt.js';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Two of a project's finance pages: Financial Status and Profit & Loss,
@@ -961,7 +962,7 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
                 <nav aria-label="Ledger pages"
                     style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
                     <span style={{ fontSize: 12.5, color: t.faint }} aria-live="polite">
-                        Showing {(at - 1) * perPage + 1}–{Math.min(at * perPage, ordered.length)} of {ordered.length} entries
+                        Showing {(at - 1) * perPage + 1}–{Math.min(at * perPage, ordered.length)} of {countOf(ordered.length, 'entry', 'entries')}
                     </span>
                     <Row gap={4}>
                         <Btn size="sm" onClick={() => setPage(at - 1)} disabled={at === 1}>

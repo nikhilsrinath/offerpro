@@ -13,6 +13,7 @@ import {
 import { canSeeFinancials, portfolio } from '../../services/projectService';
 import HealthChip from './HealthChip';
 import { projectRef } from './projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Kanban Chart: every project as a card in the column of its status,
@@ -257,7 +258,7 @@ function Card({ p, today, fin, client, mgr, nameOf, stats, health, onOpen }) {
                 </Row>
             )}
             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11.5, color: t.faint }}>
-                <span>{stats?.total ? `${stats.total - stats.open}/${stats.total} tasks done` : 'No tasks'}</span>
+                <span>{stats?.total ? `${stats.total - stats.open}/${countOf(stats.total, 'task', 'tasks')} done` : 'No tasks'}</span>
                 {fin && Number(p.contract_value) > 0 && <span>{money(p.contract_value)}</span>}
             </span>
             {mgr && (

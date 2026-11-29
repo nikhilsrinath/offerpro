@@ -10,6 +10,7 @@ import KnowledgeGraph from './KnowledgeGraph';
 import {
     searchEntities, getEntity, DOMAINS, domainOf,
 } from '../../services/brainService';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    EdgeBrain.
@@ -336,7 +337,7 @@ export default function EdgeBrain() {
                         />
                         {graph && (
                             <Chip t={t} muted>
-                                {graphNodes.length} entities · {graphEdges.length} links
+                                {graphNodes.length} entities · {countOf(graphEdges.length, 'link', 'links')}
                             </Chip>
                         )}
                         {broken && (

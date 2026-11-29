@@ -20,6 +20,7 @@ import {
     Folder, File as FileIcon, FileText, FileImage, FileSpreadsheet, FileArchive, FileType2, Presentation,
 } from 'lucide-react';
 import { prefSet } from '../../../services/userPrefs';
+import { countOf } from '../../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Documents Management › Project Documents. Every file the project holds.
@@ -306,7 +307,7 @@ function FilesView({ project }) {
                                         </button>
                                     </Td>
                                     <Td muted nowrap>Folder</Td>
-                                    <Td align="right" muted>{files.filter((x) => x.folder_id === f.id).length} files</Td>
+                                    <Td align="right" muted>{countOf(files.filter((x) => x.folder_id === f.id).length, 'file', 'files')}</Td>
                                     <Td muted>{nameOf(f.created_by)}</Td>
                                     <Td muted nowrap>{fmtDate(f.created_at)}</Td>
                                     <Td muted nowrap>{fmtDate(f.updated_at)}</Td>

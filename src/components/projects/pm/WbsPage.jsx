@@ -19,6 +19,7 @@ import {
 import { RowMenu, PersonOptions, Progress, LevelTag, NodeSheet, ImportantStar } from './pmUi';
 import ProjectForm from '../ProjectForm';
 import { ChevronRight, ChevronDown, Plus, Star, Sparkles, Check, X } from 'lucide-react';
+import { countOf } from '../../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Tasks: the Work Breakdown Structure.
@@ -379,7 +380,7 @@ function Breakdowns({ data, busy, onApply }) {
                                     <div style={{ fontSize: 11, color: inTree ? t.up : t.faint, marginTop: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
                                         {inTree ? <><Check size={12} aria-hidden="true" />In the breakdown</>
                                             : plan.reused ? `Adds the ${plan.adds} missing`
-                                                : `${c.top} deliverables · ${c.below} tasks`}
+                                                : `${c.top} deliverables · ${countOf(c.below, 'task', 'tasks')}`}
                                     </div>
                                 </button>
                             );

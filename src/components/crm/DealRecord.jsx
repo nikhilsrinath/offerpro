@@ -20,6 +20,7 @@ import {
     STATES, PIPELINE_NAME, stageLabel, stateOf, probabilityOf, relatedCounts, stageChange, stateChange, cloneDeal,
 } from './dealModel';
 import { ContactForm, ActivityForm, LinkQuoteForm, OwnerForm, ReasonForm } from './DealForms';
+import { countOf } from '../../utils/plural';
 
 const money = (v, cur) => (v == null || v === '' ? '-' : formatCurrency(v, { currency: cur || baseCurrency() }));
 const fmtWhen = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
@@ -132,7 +133,7 @@ export default function DealRecord({
         { label: 'Probability Of Winning', value: `${probabilityOf(deal).toFixed(2)}%` },
         { label: 'Owner', value: owner ? owner.full_name || owner.name : 'Unassigned' },
         { label: deal.state === 'open' ? 'Age' : 'Closed', value: deal.state === 'open'
-            ? `${daysSince(deal.created_at)} days` : fmtDate(deal.closed_on || deal.state_changed_at) },
+            ? `${countOf(daysSince(deal.created_at), 'day', 'days')}` : fmtDate(deal.closed_on || deal.state_changed_at) },
     ];
 
     return (

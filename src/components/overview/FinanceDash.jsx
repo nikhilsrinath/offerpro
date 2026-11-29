@@ -6,6 +6,7 @@ import { fmtShort, fmtInr, customerKey } from './overviewModel';
 import { Columns, RankBars, SplitBar, Gauge, Legend, Delta, TipBody } from './vizKit';
 import { Dashboard, Card, Tile, Figure, FigureRow, SubLabel, More, MiniSeg, TileRow, CardGrid, PageGrid } from './dashKit';
 import { plainBtn } from './vizHooks';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Dashboard · Finance: money in, money out, and who owes whom.
@@ -98,10 +99,10 @@ function FinanceBody({ model, open, navigate, t, cat, ramp, status, cols, grid, 
         <TileRow bento cols={tileCols(6)}>
             <Tile icon={IndianRupee} label="Revenue" value={fmtShort(k.revenue.value)} exact={fmtInr(k.revenue.value)}
                 delta={deltaOf(k.revenue.delta)}
-                foot={k.revenue.direct > 0 ? `${fmtShort(k.revenue.direct)} without an invoice` : `${k.invoiced.count} invoices`}
+                foot={k.revenue.direct > 0 ? `${fmtShort(k.revenue.direct)} without an invoice` : `${countOf(k.invoiced.count, 'invoice', 'invoices')}`}
                 spark={k.revenue.spark} color={cat[0]} onClick={() => open({ kind: 'metric', id: 'invoiced' })} />
             <Tile icon={Wallet} label="Collected" value={fmtShort(k.collected.value)} exact={fmtInr(k.collected.value)}
-                delta={deltaOf(k.collected.delta)} foot={model.avgDaysToPay === null ? 'no settled invoices yet' : `paid in ${model.avgDaysToPay.toFixed(0)} days on average`}
+                delta={deltaOf(k.collected.delta)} foot={model.avgDaysToPay === null ? 'no settled invoices yet' : `paid in ${countOf(model.avgDaysToPay.toFixed(0), 'day', 'days')} on average`}
                 spark={k.collected.spark} color={cat[2]} onClick={() => open({ kind: 'metric', id: 'collected' })} />
             <Tile icon={TrendingUp} label="Net profit" value={fmtShort(k.net.value)} exact={fmtInr(k.net.value)} tone={k.net.value < 0 ? 'down' : null}
                 delta={deltaOf(k.net.delta)} foot={k.net.margin === null ? 'no income in period' : `${k.net.margin.toFixed(2)}% margin`}
@@ -124,11 +125,11 @@ function FinanceBody({ model, open, navigate, t, cat, ramp, status, cols, grid, 
         <TileRow id="ratios" cols={tileCols(3)}>
             <Tile icon={Users} label="Avg revenue / head" value={perHead === null ? '-' : fmtShort(model.pl.income / heads)}
                 exact={perHead === null ? 'no headcount' : fmtInr(model.pl.income / heads)}
-                foot={perHead === null ? 'no employees on the team' : `${fmtShort(model.pl.income)} income · ${heads} people`}
+                foot={perHead === null ? 'no employees on the team' : `${fmtShort(model.pl.income)} income · ${countOf(heads, 'person', 'people')}`}
                 onClick={() => navigate('/dashboard/team')} />
             <Tile icon={Receipt} label="Avg expenses / head" value={perHead === null ? '-' : fmtShort(model.pl.expenses / heads)}
                 exact={perHead === null ? 'no headcount' : fmtInr(model.pl.expenses / heads)}
-                foot={perHead === null ? 'no employees on the team' : `${fmtShort(model.pl.expenses)} expenses · ${heads} people`}
+                foot={perHead === null ? 'no employees on the team' : `${fmtShort(model.pl.expenses)} expenses · ${countOf(heads, 'person', 'people')}`}
                 onClick={() => navigate('/dashboard/team')} />
             <Tile icon={Percent} label="Gross profit operating ratio" value={opRatio === null ? '-' : `${opRatio.toFixed(2)}%`}
                 exact={opRatio === null ? 'no income in period' : `expenses are ${opRatio.toFixed(2)}% of income`} tone={opRatio !== null && opRatio > 100 ? 'down' : null}

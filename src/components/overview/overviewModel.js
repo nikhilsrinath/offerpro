@@ -25,6 +25,7 @@ import { categoryLabel, countsAsExpense, countsAsIncome } from '../../services/f
 import { compactNumber, currencyLocale, currencySymbol } from '../../shared/currency.js';
 import { appliedReceipts, unappliedShare } from '../../shared/invoiceReceipt.js';
 import { vendorCostApplied, vendorCostShare } from '../../shared/financeReports.js';
+import { countOf } from '../../utils/plural.js';
 
 const n = (v) => Number(v) || 0;
 export const dayOf = (d) => (d ? String(d).slice(0, 10) : '');
@@ -533,7 +534,7 @@ export function buildOverview(src, periodId, today) {
 function buildInsights({ kpis, customers, categories, aging, pl, invoiced, overdue, quotes, decided, stages, taskStates, period }) {
   const out = [];
   if (kpis.invoiced.delta !== null && Math.abs(kpis.invoiced.delta) >= 5) {
-    out.push({ tone: kpis.invoiced.delta >= 0 ? 'up' : 'down', text: `Invoicing is ${kpis.invoiced.delta >= 0 ? 'up' : 'down'} ${Math.abs(kpis.invoiced.delta).toFixed(2)}% on the previous ${period.len} days.`, drill: { kind: 'metric', id: 'invoiced' } });
+    out.push({ tone: kpis.invoiced.delta >= 0 ? 'up' : 'down', text: `Invoicing is ${kpis.invoiced.delta >= 0 ? 'up' : 'down'} ${Math.abs(kpis.invoiced.delta).toFixed(2)}% on the previous ${countOf(period.len, 'day', 'days')}.`, drill: { kind: 'metric', id: 'invoiced' } });
   }
   if (customers.length >= 2 && invoiced > 0) {
     const share = (customers[0].invoiced / invoiced) * 100;

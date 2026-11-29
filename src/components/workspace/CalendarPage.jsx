@@ -14,6 +14,7 @@ import EventPanel from './EventPanel';
 import { IconBtn, WorkspaceStyle } from './workspaceUi';
 import { SOURCE_ICON, itemColor } from './workspaceTheme';
 import { prefSet } from '../../services/userPrefs';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Calendar. Month, Week, Day and Agenda over one set of items: the person's
@@ -126,7 +127,7 @@ function MonthView({ cursor, today, byDay, onOpen, onNew, onMore, onMove }) {
                         const isToday = d === today;
                         const dt = dayDate(d);
                         return (
-                            <div key={d} role="gridcell" aria-label={dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? `, ${list.length} items` : '')}
+                            <div key={d} role="gridcell" aria-label={dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? `, ${countOf(list.length, 'item', 'items')}` : '')}
                                 onClick={() => onNew({ day: d, allDay: false })}
                                 onDragOver={(e) => { if (e.dataTransfer.types.includes('text/x-ws-event')) { e.preventDefault(); setOver(d); } }}
                                 onDragLeave={() => setOver((o) => (o === d ? null : o))}

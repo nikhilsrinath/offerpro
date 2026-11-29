@@ -5,6 +5,7 @@ import { libraryService, categoryLabel } from '../../services/libraryService';
 import { DOC_GROUPS, fmtDay } from './overviewModel';
 import { Columns, CalendarHeat, RankBars, SplitBar, EmptyNote } from './vizKit';
 import { Dashboard, Card, Tile, Figure, FigureRow, SubLabel, More, TileRow, CardGrid, PageGrid } from './dashKit';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Dashboard · Documents: everything the company has issued or keeps.
@@ -68,7 +69,7 @@ function DocumentsBody({ model, open, navigate, t, cat, status, cols, grid, tile
 
     return (<PageGrid>
         <TileRow bento cols={tileCols(6)}>
-            <Tile icon={FileText} label="Issued" value={String(model.docTotal)} exact={`${model.docTotal} documents`}
+            <Tile icon={FileText} label="Issued" value={String(model.docTotal)} exact={`${countOf(model.docTotal, 'document', 'documents')}`}
                 foot="HR letters + financial documents" spark={model.series.map((s) => s.docs)} sparkBars color={cat[0]}
                 onClick={() => open({ kind: 'bucket', index: model.series.length - 1 })} />
             <Tile icon={Briefcase} label="Offer letters" value={String(group('offer'))} exact={`${group('offer')} in period`}
@@ -78,8 +79,8 @@ function DocumentsBody({ model, open, navigate, t, cat, status, cols, grid, tile
             <Tile icon={ShieldCheck} label="Agreements" value={String(group('agreement'))} exact={`${group('agreement')} in period`}
                 foot="NDAs, MoUs and notices" onClick={() => open({ kind: 'docs', id: 'agreement' })} />
             <Tile icon={Receipt} label="Financial" value={String(finCount)} exact={`${finCount} in period`}
-                foot={`${group('invoice')} invoices · ${group('quotation')} quotes`} onClick={() => open({ kind: 'docs', id: 'invoice' })} />
-            <Tile icon={FolderOpen} label="Library" value={lib ? String(lib.total) : '-'} exact={lib ? `${lib.total} files` : 'not available'}
+                foot={`${countOf(group('invoice'), 'invoice', 'invoices')} · ${countOf(group('quotation'), 'quote', 'quotes')}`} onClick={() => open({ kind: 'docs', id: 'invoice' })} />
+            <Tile icon={FolderOpen} label="Library" value={lib ? String(lib.total) : '-'} exact={lib ? `${countOf(lib.total, 'file', 'files')}` : 'not available'}
                 foot={library === undefined ? 'loading…' : lib ? `${fmtBytes(lib.bytes)} stored` : 'not available to your role'}
                 onClick={() => navigate('/documents/document-library')} />
         </TileRow>

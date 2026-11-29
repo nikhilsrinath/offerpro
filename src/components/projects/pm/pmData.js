@@ -9,6 +9,7 @@ import {
     buildTree, rollups, projectRollup, schedule, descendants, nextPosition, todayDay, planTemplate,
 } from '../../../services/wbs';
 import { confirmDialog } from '../../../services/confirm';
+import { countOf } from '../../../utils/plural.js';
 
 /* ══════════════════════════════════════════════════════════════════════════
    What the Project Management pages share: one project's tasks as a work
@@ -184,7 +185,7 @@ export async function confirmDeleteNode(data, node) {
         message: under
             ? `This also deletes the ${under} task${under === 1 ? '' : 's'} under it, and their links. This cannot be undone.`
             : 'Its links go with it. This cannot be undone.',
-        confirmLabel: under ? `Delete ${under + 1} tasks` : 'Delete',
+        confirmLabel: under ? `Delete ${countOf(under + 1, 'task', 'tasks')}` : 'Delete',
         tone: 'danger',
     });
     if (!ok) return false;

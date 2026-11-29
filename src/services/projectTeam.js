@@ -6,6 +6,7 @@
 
 import { memberActive } from './projectAnalytics';
 import { ATTENDANCE_STATUSES } from './attendanceService';
+import { countOf } from '../utils/plural.js';
 
 // ─── Team ────────────────────────────────────────────────────────────────────
 
@@ -80,7 +81,7 @@ export function raciProblems(letters) {
   const r = letters.filter((x) => x === 'R').length;
   const out = [];
   if (a === 0) out.push('No one is Accountable');
-  if (a > 1) out.push(`${a} people are Accountable, keep one`);
+  if (a > 1) out.push(`${countOf(a, 'person', 'people')} are Accountable, keep one`);
   if (r === 0) out.push('No one is Responsible');
   return out;
 }

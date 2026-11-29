@@ -17,6 +17,7 @@ import { Logo } from '../projects/parties/partyUi';
 import { GENERAL, vendorChoice, vendorProjectIds, inScope, choiceLabel } from '../../services/belongsTo';
 import { initialQuery } from '../../services/urlQuery';
 import { projectRef } from '../projects/projectSlug';
+import { countOf } from '../../utils/plural';
 
 // A heading inside the vendor panel. Only top and bottom margins, so the
 // panel's own side padding (drawer.css) lines it up with the rest.
@@ -271,7 +272,7 @@ export default function Vendors() {
               {viewing.email && <span><Mail size={12} /> {viewing.email}</span>}
               {viewing.phone && <span><Phone size={12} /> {viewing.phone}</span>}
               {viewing.gstin && <span>GSTIN {viewing.gstin}</span>}
-              <span>{viewing.payment_terms_days ? `Net ${viewing.payment_terms_days} days` : 'Due on receipt'}</span>
+              <span>{viewing.payment_terms_days ? `Net ${countOf(viewing.payment_terms_days, 'day', 'days')}` : 'Due on receipt'}</span>
             </div>
             <div className="prod-stats" style={{ marginTop: '1rem' }}>
               <Stat icon={<FileText size={15} />} label="Billed" value={money(ledger[viewing.id]?.billed)} />

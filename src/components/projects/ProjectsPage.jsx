@@ -19,6 +19,7 @@ import HealthChip from './HealthChip';
 import { useProjectPins, togglePin, movePin, placePin, withPinsFirst, MAX_PINS } from './projectPins';
 import { Pin, PinOff, GripVertical } from 'lucide-react';
 import { projectRef } from './projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Projects.
@@ -375,7 +376,7 @@ function PinControls({ id, name, pinned, full, canMove, dragging, onToggle, onMo
     return (
         <span style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
             {/* Pinned projects also sit in the side rail: at most MAX_PINS. */}
-            {btn(pinned ? `Unpin ${name}` : full ? `Up to ${MAX_PINS} projects can be pinned. Unpin one first.` : `Pin ${name} to the top and the side bar`, onToggle,
+            {btn(pinned ? `Unpin ${name}` : full ? `Up to ${countOf(MAX_PINS, 'project', 'projects')} can be pinned. Unpin one first.` : `Pin ${name} to the top and the side bar`, onToggle,
                 pinned ? <PinOff size={13} aria-hidden="true" /> : <Pin size={13} aria-hidden="true" />, !pinned && full, pinned)}
             {pinned && canMove ? (
                 <button type="button" data-pin-id={id} className="edge-btn"

@@ -7,6 +7,7 @@ import { annualRecurring, acquisitionSpend, SALES_KEYS } from '../../services/sa
 import { fmtShort, fmtInr, iso } from './overviewModel';
 import { RankBars, SplitBar, Funnel, EmptyNote, TipBody, Delta } from './vizKit';
 import { Dashboard, Card, Tile, Figure, FigureRow, More, TileRow, CardGrid, PageGrid, ListRow, MiniSeg } from './dashKit';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Dashboard · Sales & marketing: where the next rupee comes from, and what
@@ -88,11 +89,11 @@ function SalesBody({ model, open, navigate, t, cat, ramp, status, cols, tileCols
             <Tile icon={Repeat} label="Annual recurring revenue" value={fmtShort(recur.value)} exact={fmtInr(recur.value)}
                 foot={recur.count ? `${recur.count} active recurring invoice${recur.count === 1 ? '' : 's'} · ${recur.clients} client${recur.clients === 1 ? '' : 's'} · today` : 'no active recurring invoices'}
                 color={cat[1]} onClick={() => navigate('/clients/billing/recurring')} />
-            <Tile icon={Users} label="Billed clients" value={String(activeClients)} exact={`${activeClients} clients`}
+            <Tile icon={Users} label="Billed clients" value={String(activeClients)} exact={`${countOf(activeClients, 'client', 'clients')}`}
                 foot={model.customers[0] ? `top: ${model.customers[0].name}` : 'no invoices in period'}
                 onClick={() => open({ kind: 'metric', id: 'invoiced' })} />
             <Tile icon={IndianRupee} label="Avg invoice" value={avgInvoice === null ? '-' : fmtShort(avgInvoice)} exact={avgInvoice === null ? 'no invoices' : fmtInr(avgInvoice)}
-                delta={<Delta value={k.invoiced.delta} />} foot={`${k.invoiced.count} invoices · ${fmtShort(k.invoiced.value)}`}
+                delta={<Delta value={k.invoiced.delta} />} foot={`${countOf(k.invoiced.count, 'invoice', 'invoices')} · ${fmtShort(k.invoiced.value)}`}
                 spark={k.invoiced.spark} color={cat[0]} onClick={() => open({ kind: 'metric', id: 'invoiced' })} />
             <Tile icon={Globe} label="Top market" value={countries[0] ? countries[0].key : '-'}
                 exact={countries[0] ? `${countries[0].name} · ${fmtInr(countries[0].value)}` : 'no country data'}

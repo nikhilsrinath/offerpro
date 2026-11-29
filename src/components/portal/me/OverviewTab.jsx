@@ -12,6 +12,7 @@ import {
   monthInsights, attendanceStreak, dailySeries, recentMonths, monthLabel, minutesToClock,
   hoursLabel, profileCompleteness, fmtLongDay,
 } from './portalUtils';
+import { countOf } from '../../../utils/plural';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -64,8 +65,8 @@ export default function OverviewTab({
           </div>
 
           <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
-            <QuickAction icon={Plane} label="Request leave" note={`${leaveLeft} days available`} onClick={() => go('leave')} />
-            <QuickAction icon={CalendarDays} label="My attendance" note={`${ins.daysWorked} days this month`} onClick={() => go('attendance')} />
+            <QuickAction icon={Plane} label="Request leave" note={`${countOf(leaveLeft, 'day', 'days')} available`} onClick={() => go('leave')} />
+            <QuickAction icon={CalendarDays} label="My attendance" note={`${countOf(ins.daysWorked, 'day', 'days')} this month`} onClick={() => go('attendance')} />
             <QuickAction icon={Megaphone} label="Announcements" note={unread ? `${unread} unread` : 'All caught up'} onClick={() => go('announcements')} dot={unread > 0} />
           </div>
 

@@ -36,6 +36,7 @@ import { confirmDialog } from '../services/confirm';
 import { useSection } from './financial/financeHooks';
 import { monthlySalary, hasSalary, salaryPaidIn, monthKeyOf, monthName } from '../shared/payroll';
 import { formatCurrency } from '../shared/currency.js';
+import { countOf } from '../utils/plural';
 
 const FREQ_SHORT = { Monthly: '/ mo', Yearly: '/ yr', Weekly: '/ wk', 'One-time': 'one-time' };
 const salaryLabel = (emp) => (hasSalary(emp)
@@ -476,7 +477,7 @@ export function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, onEn
             )}
             <Kpi label="Attendance" share={work.thisMonth.rate}
                 value={work.thisMonth.rate == null ? '-' : `${Number(work.thisMonth.rate * 100).toFixed(2)}%`}
-                note={`${work.thisMonth.daysWorked} of ${work.thisMonth.expected} days this month`} />
+                note={`${work.thisMonth.daysWorked} of ${countOf(work.thisMonth.expected, 'day', 'days')} this month`} />
             <Kpi label="Hours This Month" value={hoursLabel(work.thisMonth.minutes)} note={`${work.streak}-day streak`} />
             <Kpi label="Leave Left" value={work.balances.length ? `${work.leaveLeft}d` : '-'}
                 note={work.pending.length ? `${work.pending.length} request${work.pending.length === 1 ? '' : 's'} pending` : 'Nothing pending'} />

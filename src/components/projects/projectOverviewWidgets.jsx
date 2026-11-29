@@ -16,6 +16,7 @@ import { useWidgetLayout } from '../hub/useWidgetLayout';
 import { describeActivity } from './activityText';
 import { projectSectionPath } from './projectPaths';
 import { projectRef } from './projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    A project's Overview: the page a project opens on. It is built from the
@@ -43,7 +44,7 @@ const TILES = [
         id: 'progress', title: 'Progress', icon: CircleDashed, desc: 'How much of the plan is done',
         tile: ({ board }) => {
             const pct = board.progress == null ? null : board.progress * 100;
-            return { value: pct == null ? '-' : `${Number(pct).toFixed(2)}%`, foot: pct == null ? 'no plan yet' : `${board.milestones.length} milestones · ${board.tasks.all.length} tasks` };
+            return { value: pct == null ? '-' : `${Number(pct).toFixed(2)}%`, foot: pct == null ? 'no plan yet' : `${board.milestones.length} milestones · ${countOf(board.tasks.all.length, 'task', 'tasks')}` };
         },
     },
     {

@@ -13,6 +13,7 @@ import {
 } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
 import { initialQuery } from '../../services/urlQuery';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Task board.
@@ -377,7 +378,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
                         const target = !!held && held.status !== col.id;
                         const hot = target && dropCol === col.id;
                         return (
-                            <section key={col.id} aria-label={`${col.label}, ${items.length} tasks`} className="kb-col"
+                            <section key={col.id} aria-label={`${col.label}, ${countOf(items.length, 'task', 'tasks')}`} className="kb-col"
                                 onDragOver={(e) => { if (!target) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (dropCol !== col.id) setDropCol(col.id); }}
                                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropCol((o) => (o === col.id ? null : o)); }}
                                 onDrop={(e) => {

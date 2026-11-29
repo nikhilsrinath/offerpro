@@ -5,6 +5,7 @@ import { leaveService } from '../../services/leaveService';
 import { fmtDay, employedOn } from './overviewModel';
 import { Columns, RankBars, SplitBar, EmptyNote, Delta } from './vizKit';
 import { Dashboard, Card, Tile, SubLabel, More, TileRow, CardGrid, PageGrid, ListRow } from './dashKit';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Dashboard · Team: who is here, who is coming and going, who is out today,
@@ -72,7 +73,7 @@ function TeamBody({ model, open, navigate, t, cat, status, cols, grid, tileCols,
 
     return (<PageGrid>
         <TileRow bento cols={tileCols(6)}>
-            <Tile icon={Users} label="Headcount" value={String(k.headcount.value)} exact={`${k.headcount.value} people`}
+            <Tile icon={Users} label="Headcount" value={String(k.headcount.value)} exact={`${countOf(k.headcount.value, 'person', 'people')}`}
                 delta={<Delta abs value={k.headcount.deltaAbs} />}
                 foot={k.headcount.upcoming ? `${k.headcount.upcoming} starting soon` : 'on the books today'}
                 spark={k.headcount.spark} onClick={() => open({ kind: 'metric', id: 'headcount' })} />
@@ -87,7 +88,7 @@ function TeamBody({ model, open, navigate, t, cat, status, cols, grid, tileCols,
                 foot={att === undefined ? 'loading…' : attendance ? `${attendance.unmarked} not marked yet` : 'not available to your role'}
                 onClick={() => navigate('/company/attendance')} />
             <Tile icon={Plane} label="On leave today" value={leaves ? String(leaves.outToday.length) : '-'}
-                exact={leaves ? `${leaves.outToday.length} people` : 'not available'}
+                exact={leaves ? `${countOf(leaves.outToday.length, 'person', 'people')}` : 'not available'}
                 foot={leave === undefined ? 'loading…' : leaves ? `${leaves.upcoming.length} upcoming` : 'not available to your role'}
                 onClick={() => navigate('/company/attendance/leave')} />
             <Tile icon={Inbox} label="Leave to decide" value={leaves ? String(leaves.pending.length) : '-'}
