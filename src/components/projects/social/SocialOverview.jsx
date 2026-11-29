@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { CalendarDays, CircleCheck, Megaphone, Rocket, Sparkles } from 'lucide-react';
 import { Panel, Row, Btn, Empty, Muted, Status, StatBand, Bar } from '../../ui/edge';
 import { useT } from '../../ui/edgeUtils';
 import { money, fmtDate } from '../../financial/financeHooks';
@@ -11,6 +12,7 @@ import { PlatformDots } from './socialUi';
 import SocialAccounts from './SocialAccounts';
 import PostCard from './PostCard';
 import { PostSheet } from './ContentCalendar';
+import { countOf } from '../../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Social › Overview: the project's social work at a glance. What goes out
@@ -51,21 +53,30 @@ export default function SocialOverview({ project, onOpen }) {
     const empty = !posts.length && !campaigns.length && !launches.length && !metrics.length;
 
     const stats = [
-        { label: 'Posts in the next 7 days', value: thisWeek, note: `${upcoming.length} in the next 14` },
-        { label: 'Waiting for approval', value: waiting.length, note: project.client_id ? `${waiting.filter((p) => p.status === 'client_review').length} with the client` : 'With the team' },
-        { label: 'Live campaigns', value: live.length, note: fin && live.length ? `${money(live.reduce((s, c) => s + (Number(c.spent) || 0), 0))} spent` : `${campaigns.length} in all` },
+        { label: 'Posts in the next 7 days', value: thisWeek, note: `${upcoming.length} in the next 14 days` },
         {
-            label: 'Followers', value: count(followers),
-            note: followers == null ? 'Add figures under Analytics' : change(followers, before) ? `${change(followers, before)} on the month before` : 'Across all platforms',
+            label: 'Waiting for approval', value: waiting.length,
+            note: !waiting.length ? 'All caught up'
+                : project.client_id ? `${waiting.filter((p) => p.status === 'client_review').length} with the client` : 'With the team',
+        },
+        {
+            label: 'Live campaigns', value: live.length,
+            note: fin && live.length ? `${money(live.reduce((s, c) => s + (Number(c.spent) || 0), 0))} spent`
+                : campaigns.length ? `${countOf(campaigns.length, 'campaign', 'campaigns')} in all` : 'No campaigns yet',
+        },
+        {
+            label: 'Followers', value: followers == null ? null : count(followers), empty: 'Not tracked yet',
+            note: followers == null ? <LinkBtn onClick={() => onOpen('social-analytics')}>Add monthly figures →</LinkBtn>
+                : change(followers, before) ? `${change(followers, before)} on the month before` : 'Across all platforms',
         },
     ];
 
     if (empty) {
         return (
             <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-            <SocialAccounts project={project} />
+            <SocialAccounts project={project} onOpen={onOpen} />
             <Panel>
-                <Empty action={<Row gap={8} wrap style={{ justifyContent: 'center' }}>
+                <Empty icon={Sparkles} title="Start this project's social plan" action={<Row gap={8} wrap style={{ justifyContent: 'center' }}>
                     <Btn primary onClick={() => onOpen('social-calendar')}>Plan the first post</Btn>
                     <Btn onClick={() => onOpen('social-campaigns')}>Plan a campaign</Btn>
                 </Row>}>
@@ -78,11 +89,16 @@ export default function SocialOverview({ project, onOpen }) {
 
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-            <SocialAccounts project={project} />
+            <SocialAccounts project={project} onOpen={onOpen} />
             <StatBand items={stats} />
             <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>
                 <Panel title="Coming up" note="Next 14 days" actions={<Btn size="sm" onClick={() => onOpen('social-calendar')}>Calendar</Btn>}>
-                    {upcoming.length === 0 ? <Empty>Nothing scheduled in the next two weeks.</Empty> : (
+                    {upcoming.length === 0 ? (
+                        <Empty icon={CalendarDays} title="Nothing scheduled"
+                            action={access.edit && <Btn size="sm" primary onClick={() => onOpen('social-calendar')}>Plan a post</Btn>}>
+                            Nothing goes out in the next two weeks.
+                        </Empty>
+                    ) : (
                         <div style={{ display: 'grid', gap: 10, padding: 12 }}>
                             {upcoming.slice(0, 6).map((p) => (
                                 <PostCard key={p.id} post={p} showStatus owner={access.empById.get(p.owner_id)?.name}
@@ -95,7 +111,9 @@ export default function SocialOverview({ project, onOpen }) {
                     )}
                 </Panel>
                 <Panel title="Waiting for approval" actions={<Btn size="sm" onClick={() => onOpen('social-calendar')}>Review</Btn>}>
-                    {waiting.length === 0 ? <Empty>Nothing is waiting for a yes.</Empty> : (
+                    {waiting.length === 0 ? (
+                        <Empty icon={CircleCheck} done title="All caught up">Posts sent for review will wait here for a yes.</Empty>
+                    ) : (
                         <List items={waiting.slice(0, 8)} onPick={setOpen} render={(p) => (
                             <>
                                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title}</span>
@@ -107,7 +125,12 @@ export default function SocialOverview({ project, onOpen }) {
                     )}
                 </Panel>
                 <Panel title="Live campaigns" actions={<Btn size="sm" onClick={() => onOpen('social-campaigns')}>Campaigns</Btn>}>
-                    {live.length === 0 ? <Empty>No campaign is live.</Empty> : (
+                    {live.length === 0 ? (
+                        <Empty icon={Megaphone} title="No campaign is live"
+                            action={access.edit && <Btn size="sm" primary onClick={() => onOpen('social-campaigns')}>Plan a campaign</Btn>}>
+                            Plan one to track its budget, reach and leads here.
+                        </Empty>
+                    ) : (
                         <List items={live} render={(c) => (
                             <>
                                 <span style={{ flex: 1, minWidth: 0 }}>
@@ -125,7 +148,12 @@ export default function SocialOverview({ project, onOpen }) {
                     )}
                 </Panel>
                 <Panel title="Launches ahead" actions={<Btn size="sm" onClick={() => onOpen('social-launches')}>Launches</Btn>}>
-                    {!next ? <Empty>No launch is being planned.</Empty> : (
+                    {!next ? (
+                        <Empty icon={Rocket} title="No launch planned"
+                            action={access.edit && <Btn size="sm" onClick={() => onOpen('social-launches')}>Plan a launch</Btn>}>
+                            A product or service launch, with its checklist, shows here.
+                        </Empty>
+                    ) : (
                         <List items={ahead.slice(0, 5)} render={(l) => {
                             const r = readiness(l);
                             const late = l.launch_date && l.launch_date < today;
@@ -150,6 +178,16 @@ export default function SocialOverview({ project, onOpen }) {
             {month && <Muted>Followers are from the {monthLabel(month)} figures.</Muted>}
             {open && <PostSheet project={project} post={open} campaigns={campaigns} access={access} onClose={() => setOpen(null)} />}
         </div>
+    );
+}
+
+/** A link in a tile's note: goes somewhere, in the link colour. */
+function LinkBtn({ onClick, children }) {
+    const t = useT();
+    return (
+        <button type="button" onClick={onClick} style={{
+            all: 'unset', cursor: 'pointer', fontSize: 11.5, fontWeight: 600, color: t.accent,
+        }}>{children}</button>
     );
 }
 

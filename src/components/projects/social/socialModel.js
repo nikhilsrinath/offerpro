@@ -50,10 +50,10 @@ export const CAMPAIGN_KINDS = [
 ];
 export const campaignKindOf = (id) => CAMPAIGN_KINDS.find((k) => k.id === id) || CAMPAIGN_KINDS[0];
 export const CAMPAIGN_STATUSES = [
-    { id: 'planned', label: 'Planned', tone: 'mute' },
-    { id: 'live', label: 'Live', tone: 'up' },
+    { id: 'planned', label: 'Planned', tone: 'neutral' },
+    { id: 'live', label: 'Live', tone: 'accent' },
     { id: 'paused', label: 'Paused', tone: 'warn' },
-    { id: 'completed', label: 'Completed', tone: 'neutral' },
+    { id: 'completed', label: 'Completed', tone: 'up' },
     { id: 'cancelled', label: 'Cancelled', tone: 'mute' },
 ];
 export const campaignStatusOf = (id) => CAMPAIGN_STATUSES.find((s) => s.id === id) || CAMPAIGN_STATUSES[0];
@@ -63,10 +63,10 @@ export const LAUNCH_KINDS = [
     { id: 'service', label: 'Service' },
 ];
 export const LAUNCH_STATUSES = [
-    { id: 'planning', label: 'Planning', tone: 'mute' },
+    { id: 'planning', label: 'Planning', tone: 'neutral' },
     { id: 'ready', label: 'Ready', tone: 'accent' },
     { id: 'launched', label: 'Launched', tone: 'up' },
-    { id: 'reviewed', label: 'Reviewed', tone: 'neutral' },
+    { id: 'reviewed', label: 'Reviewed', tone: 'up' },
     { id: 'cancelled', label: 'Cancelled', tone: 'mute' },
 ];
 export const launchStatusOf = (id) => LAUNCH_STATUSES.find((s) => s.id === id) || LAUNCH_STATUSES[0];
@@ -236,4 +236,25 @@ export function accountLink(account) {
     const h = String(account?.handle || '').trim().replace(/^@/, '').replace(/^\/+|\/+$/g, '');
     if (!h || (account.platform !== 'whatsapp' && /\s/.test(h))) return null;
     return PROFILE[account?.platform]?.(h) || null;
+}
+
+/* ─── Caption length ────────────────────────────────────────────────────── */
+
+// The most characters a post's text may run to on each platform.
+export const CAPTION_LIMITS = {
+    x: 280, threads: 500, pinterest: 500, google_business: 1500, instagram: 2200,
+    linkedin: 3000, youtube: 5000, facebook: 63206,
+};
+
+/**
+ * How a caption sits against the platforms it goes to: the tightest limit
+ * among them and whether it is over. { length, limit, platform, over }, or
+ * { length } when none of them has a limit.
+ */
+export function captionFit(caption, platforms = []) {
+    const length = [...String(caption || '')].length;
+    const tight = platforms.filter((p) => CAPTION_LIMITS[p])
+        .reduce((a, p) => (!a || CAPTION_LIMITS[p] < CAPTION_LIMITS[a] ? p : a), null);
+    if (!tight) return { length };
+    return { length, limit: CAPTION_LIMITS[tight], platform: tight, over: length > CAPTION_LIMITS[tight] };
 }

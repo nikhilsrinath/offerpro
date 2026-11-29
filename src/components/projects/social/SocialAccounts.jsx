@@ -20,7 +20,7 @@ import { FormError, PlatformBadge } from './socialUi';
 // The order the panel lists platforms in: as the platform list.
 const RANK = Object.fromEntries(PLATFORMS.map((p, i) => [p.id, i]));
 
-export default function SocialAccounts({ project }) {
+export default function SocialAccounts({ project, onOpen }) {
     const t = useT();
     const accounts = useProjectRows('social_accounts', project.id);
     const metrics = useProjectRows('social_metrics', project.id);
@@ -53,7 +53,8 @@ export default function SocialAccounts({ project }) {
             <div style={{ display: 'grid', gap: 12, padding: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))' }}>
                 {rows.map((a) => (
                     <AccountCard key={a.id} account={a} figures={figuresOf(a)} month={month}
-                        onEdit={access.edit ? () => setEditing(a) : null} />
+                        onEdit={access.edit ? () => setEditing(a) : null}
+                        onFigures={onOpen && access.edit ? () => onOpen('social-analytics') : null} />
                 ))}
                 {access.edit && rows.length === 0 && (
                     <button type="button" onClick={add} style={{
@@ -77,7 +78,7 @@ export default function SocialAccounts({ project }) {
 }
 
 /** One account: its platform's mark, the handle, followers and the month's change, and a way to the profile. */
-function AccountCard({ account, figures, month, onEdit }) {
+function AccountCard({ account, figures, month, onEdit, onFigures }) {
     const t = useT();
     const p = platformOf(account.platform);
     const link = accountLink(account);
@@ -116,8 +117,12 @@ function AccountCard({ account, figures, month, onEdit }) {
                             )}
                         </div>
                     </div>
+                ) : onFigures ? (
+                    <button type="button" onClick={onFigures} style={{ all: 'unset', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: t.accent }}>
+                        + Add followers
+                    </button>
                 ) : (
-                    <div style={{ fontSize: 11.5, color: t.faint, lineHeight: 1.5 }}>No followers noted yet.<br />Add them under Analytics.</div>
+                    <div style={{ fontSize: 11.5, color: t.faint }}>Followers not tracked yet</div>
                 )}
                 {link && (
                     <a href={link} target="_blank" rel="noopener noreferrer" title={link} style={{

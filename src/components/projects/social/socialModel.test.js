@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     monthGrid, dayKey, prevMonth, readiness, engagementRate, change, latestFigures, sumOf, latestSnapshot,
-    toLocalInput, fromLocalInput, socialError, accountLink, webLink, postStatusesFor,
+    toLocalInput, fromLocalInput, socialError, accountLink, webLink, postStatusesFor, captionFit,
 } from './socialModel';
 
 describe('monthGrid', () => {
@@ -113,5 +113,14 @@ describe('postStatusesFor', () => {
         expect(ids(postStatusesFor({ client_id: null }))).not.toContain('client_review');
         expect(ids(postStatusesFor({ client_id: 'c1' }))).toContain('client_review');
         expect(ids(postStatusesFor({ client_id: null }, ['client_review']))).toContain('client_review');
+    });
+});
+
+describe('captionFit', () => {
+    it('holds a caption to the tightest platform it goes to', () => {
+        expect(captionFit('hello', ['instagram', 'x'])).toEqual({ length: 5, limit: 280, platform: 'x', over: false });
+        expect(captionFit('a'.repeat(281), ['x']).over).toBe(true);
+        expect(captionFit('hello', ['whatsapp'])).toEqual({ length: 5 });
+        expect(captionFit('', [])).toEqual({ length: 0 });
     });
 });

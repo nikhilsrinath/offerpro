@@ -1,18 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Pencil, History as HistoryIcon, CalendarDays, Paperclip, Link2, CalendarClock, ExternalLink } from 'lucide-react';
 import {
-    Panel, Row, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Field, Input, Textarea, Grid, Status, ConfirmBtn, Toolbar, TableTitle,
+    Panel, Row, Btn, Seg, Select, Table, Td, Empty, Muted, Modal, Input, Textarea, Status, ConfirmBtn, Toolbar, TableTitle,
 } from '../../ui/edge';
 import { useT } from '../../ui/edgeUtils';
+import { titleCase } from '../../../utils/titleCase';
 import { fmtDate } from '../../financial/financeHooks';
 import { useToast } from '../../shared/Toast';
 import { orgStore } from '../../../services/orgStore';
 import {
     PLATFORMS, POST_STATUSES, postStatusesFor, postStatusOf, platformOf, monthGrid, dayKey, dayOf, timeOf, toLocalInput, fromLocalInput, socialError,
-    webLink, monthLabel,
+    webLink, monthLabel, captionFit,
 } from './socialModel';
 import { useProjectRows, useSocialAccess } from './socialHooks';
-import { PlatformChips, PlatformTag, PlatformBadge, Gap, FormError, GroupField } from './socialUi';
+import { PlatformChips, PlatformTag, PlatformBadge, Gap, FormError } from './socialUi';
 import PostCard from './PostCard';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -282,7 +283,7 @@ function Board({ posts, only, statuses, campaignById, access, onOpen, onNew }) {
                             }}>
                             <header style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 4px', minHeight: 28 }}>
                                 <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: tone(c) }} />
-                                <span style={{ fontSize: 12.5, fontWeight: 650, color: t.text }}>{c.label}</span>
+                                <span style={{ fontSize: 12.5, fontWeight: 650, color: t.text }}>{titleCase(c.label)}</span>
                                 <span style={{ fontSize: 11.5, fontWeight: 600, color: t.faint, background: t.card, border: '1px solid ' + t.line, borderRadius: 99, padding: '0 7px' }}>{c.list.length}</span>
                                 <span style={{ flex: 1 }} />
                                 {access.edit && c.id !== 'published' && (
@@ -463,8 +464,10 @@ export function PostSheet({ project, post, campaigns, access, onClose }) {
         title: post.title || '', caption: post.caption || '', platforms: post.platforms || [],
         when: toLocalInput(post.scheduled_at), status: post.status || 'idea', owner_id: post.owner_id || '',
         campaign_id: post.campaign_id || '', pillar: post.pillar || '',
-        asset_links: (post.asset_links || []).join('\n'), post_url: post.post_url || '', notes: post.notes || '',
+        assets: (post.asset_links || []).length ? [...post.asset_links] : [''], post_url: post.post_url || '', notes: post.notes || '',
     });
+    const setAsset = (i) => (e) => setForm((f) => ({ ...f, assets: f.assets.map((a, j) => (j === i ? e.target.value : a)) }));
+    const fit = captionFit(form.caption, form.platforms);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e?.target ? e.target.value : e }));
@@ -473,11 +476,12 @@ export function PostSheet({ project, post, campaigns, access, onClose }) {
         if (!form.title.trim()) { setError('Give the post a title.'); return; }
         if (['scheduled', 'published'].includes(form.status) && !form.when) { setError('A scheduled or published post needs a date.'); return; }
         if (form.status !== 'idea' && !form.platforms.length) { setError('Pick at least one platform.'); return; }
+        if (fit.over) { setError(`The caption is too long for ${platformOf(fit.platform).label} (${fit.limit.toLocaleString('en-IN')} characters at most).`); return; }
         const data = {
             ...post, title: form.title.trim(), caption: form.caption, platforms: form.platforms,
             scheduled_at: fromLocalInput(form.when), status: form.status, owner_id: form.owner_id || null,
             campaign_id: form.campaign_id || null, pillar: form.pillar,
-            asset_links: form.asset_links.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 20),
+            asset_links: form.assets.map((s) => s.trim()).filter(Boolean).slice(0, 20),
             post_url: form.post_url, notes: form.notes,
         };
         setSaving(true); setError('');
@@ -508,54 +512,125 @@ export function PostSheet({ project, post, campaigns, access, onClose }) {
                 {!ro && <Btn primary disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Btn>}
             </>}>
             <fieldset disabled={ro} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-                <Field required label="Title"><Input value={form.title} onChange={set('title')} autoFocus={!isEdit} placeholder="What the post is about" /></Field>
-                <Gap />
-                <GroupField label="Platforms">
-                    <PlatformChips value={form.platforms} onChange={set('platforms')} options={PLATFORMS.map((p) => p.id)} />
-                </GroupField>
-                <Gap />
-                <Field label="Caption"><Textarea rows={5} value={form.caption} onChange={set('caption')} placeholder="The words that go out with it, hashtags included" /></Field>
-                <Gap />
-                <Grid min={190} gap={12}>
-                    <Field label="Date and time" hint="Leave empty to keep it as an idea"><Input type="datetime-local" value={form.when} onChange={set('when')} /></Field>
-                    <Field label="Status">
-                        <Select value={form.status} onChange={set('status')}>
-                            {postStatusesFor(project, [post.status]).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                        </Select>
-                    </Field>
-                    <Field label="Owner">
-                        <Select value={form.owner_id} onChange={set('owner_id')}>
-                            <option value="">Nobody yet</option>
-                            {access.people.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-                        </Select>
-                    </Field>
-                    <Field label="Campaign">
-                        <Select value={form.campaign_id} onChange={set('campaign_id')}>
-                            <option value="">None</option>
-                            {campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                        </Select>
-                    </Field>
-                </Grid>
-                <Gap />
-                <Field label="Content pillar" hint="A theme you post about regularly: Tips, Behind the scenes, Offers…">
-                    <Input value={form.pillar} onChange={set('pillar')} maxLength={80} />
-                </Field>
-                <Gap />
-                <Field label="Creatives" hint="Links to the images or videos (Canva, Drive, Documents), one per line">
-                    <Textarea rows={2} value={form.asset_links} onChange={set('asset_links')} />
-                </Field>
-                <Gap />
-                {['scheduled', 'published'].includes(form.status) && (
-                    <>
-                        <Field label="Link to the post" hint={form.status === 'scheduled' ? 'If your scheduler gives one' : undefined}><Input type="url" value={form.post_url} onChange={set('post_url')} placeholder="https://" /></Field>
-                        <Gap />
-                    </>
+                {isEdit && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 4 }}>
+                        <Status tone={postStatusOf(post.status).tone}>{postStatusOf(post.status).label}</Status>
+                        {post.scheduled_at && <Muted>{fmtDate(post.scheduled_at)} · {timeOf(post.scheduled_at)}</Muted>}
+                    </div>
                 )}
-                <Field label="Notes"><Textarea rows={2} value={form.notes} onChange={set('notes')} placeholder="Feedback from the review, the client's comments…" /></Field>
+                <FormSection title="The post">
+                    <TopField label="Title" required>
+                        <Input value={form.title} onChange={set('title')} autoFocus={!isEdit} placeholder="What the post is about" />
+                    </TopField>
+                    <TopField label="Caption">
+                        <Textarea rows={5} value={form.caption} onChange={set('caption')} placeholder="The words that go out with it, hashtags included" />
+                        <CaptionCount fit={fit} />
+                    </TopField>
+                </FormSection>
+                <FormSection title="Where and when">
+                    <PlatformChips label="Platforms" value={form.platforms} onChange={set('platforms')} options={PLATFORMS.map((p) => p.id)} />
+                    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))' }}>
+                        <TopField label="Date and time" hint="Empty keeps it as an idea">
+                            <Input type="datetime-local" value={form.when} onChange={set('when')} />
+                        </TopField>
+                        <TopField label="Status">
+                            <Select value={form.status} onChange={set('status')}>
+                                {postStatusesFor(project, [post.status]).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                            </Select>
+                        </TopField>
+                    </div>
+                </FormSection>
+                <FormSection title="Ownership">
+                    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))' }}>
+                        <TopField label="Owner">
+                            <Select value={form.owner_id} onChange={set('owner_id')}>
+                                <option value="">Nobody yet</option>
+                                {access.people.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                            </Select>
+                        </TopField>
+                        <TopField label="Campaign">
+                            <Select value={form.campaign_id} onChange={set('campaign_id')}>
+                                <option value="">None</option>
+                                {campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                            </Select>
+                        </TopField>
+                        <TopField label="Content pillar">
+                            <Input value={form.pillar} onChange={set('pillar')} maxLength={80} placeholder="Tips, Offers…" />
+                        </TopField>
+                    </div>
+                </FormSection>
+                <FormSection title="Links">
+                    <div role="group" aria-label="Creatives" style={{ display: 'grid', gap: 8 }}>
+                        {form.assets.map((a, i) => (
+                            <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                                <Paperclip size={14} aria-hidden="true" style={{ flexShrink: 0, opacity: 0.6 }} />
+                                <Input value={a} onChange={setAsset(i)} aria-label={`Creative ${i + 1}`}
+                                    placeholder="Link to the image or video (Canva, Drive…)" style={{ flex: 1 }} />
+                                {form.assets.length > 1 && (
+                                    <Btn size="sm" aria-label={`Remove creative ${i + 1}`} title="Remove"
+                                        onClick={() => setForm((f) => ({ ...f, assets: f.assets.filter((_, j) => j !== i) }))}>×</Btn>
+                                )}
+                            </div>
+                        ))}
+                        {form.assets.length < 20 && (
+                            <div>
+                                <Btn size="sm" onClick={() => setForm((f) => ({ ...f, assets: [...f.assets, ''] }))}>
+                                    <Plus size={13} aria-hidden="true" /> Add a creative link
+                                </Btn>
+                            </div>
+                        )}
+                    </div>
+                    {['scheduled', 'published'].includes(form.status) && (
+                        <TopField label="Link to the post" hint={form.status === 'scheduled' ? 'If your scheduler gives one' : undefined}>
+                            <Input type="url" value={form.post_url} onChange={set('post_url')} placeholder="Paste it once the post is live" />
+                        </TopField>
+                    )}
+                </FormSection>
+                <FormSection title="Notes" last>
+                    <Textarea rows={2} aria-label="Notes" value={form.notes} onChange={set('notes')} placeholder="Feedback from the review, the client's comments…" />
+                </FormSection>
             </fieldset>
             {post.published_at && <><Gap /><Muted>Published {fmtDate(post.published_at)}</Muted></>}
             <FormError>{error}</FormError>
         </Modal>
+    );
+}
+
+/** One group of the post form, under a small heading. */
+function FormSection({ title, children, last = false }) {
+    const t = useT();
+    return (
+        <section style={{ padding: '16px 0', borderBottom: last ? 'none' : '1px solid ' + t.lineSoft, display: 'grid', gap: 12 }}>
+            <h3 style={{ margin: 0, fontSize: 11.5, fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: t.faint }}>{title}</h3>
+            {children}
+        </section>
+    );
+}
+
+/** A field with its label on top (the drawer's own rows put it on the left). */
+function TopField({ label, hint, required, children }) {
+    const t = useT();
+    return (
+        <label style={{ display: 'grid', gap: 6, minWidth: 0 }}>
+            <span style={{ fontSize: 12.5, fontWeight: 500, color: t.text }}>
+                {titleCase(label)}{required && <span aria-hidden="true" style={{ color: t.down }}> *</span>}
+            </span>
+            {children}
+            {hint && <span style={{ fontSize: 11.5, color: t.faint }}>{hint}</span>}
+        </label>
+    );
+}
+
+/** How long the caption is, against the tightest platform it goes to. */
+function CaptionCount({ fit }) {
+    const t = useT();
+    const n = (v) => v.toLocaleString('en-IN');
+    return (
+        <span aria-live="polite" style={{ fontSize: 11.5, color: fit.over ? t.down : t.faint, textAlign: 'right' }}>
+            {fit.limit
+                ? `${n(fit.length)} / ${n(fit.limit)} characters · ${fit.over ? 'too long for' : 'fits'} ${platformOf(fit.platform).label}`
+                : `${n(fit.length)} characters`}
+        </span>
     );
 }
 

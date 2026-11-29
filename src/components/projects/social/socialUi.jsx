@@ -63,7 +63,7 @@ export function PlatformChips({ value = [], onChange, options = PLATFORMS.map((p
     const t = useT();
     const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
     const chip = (on) => ({
-        display: 'inline-flex', alignItems: 'center', gap: 6, height: 28, padding: '0 10px', borderRadius: 99,
+        display: 'inline-flex', alignItems: 'center', gap: 6, height: 28, padding: '0 10px 0 4px', borderRadius: 99,
         fontFamily: MONO, fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
         border: '1px solid ' + (on ? 'transparent' : t.line),
         background: on ? t.soft : t.card, color: on ? t.softText : t.dim,
@@ -71,7 +71,7 @@ export function PlatformChips({ value = [], onChange, options = PLATFORMS.map((p
     return (
         <div role="group" aria-label={label} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {allLabel && (
-                <button type="button" aria-pressed={value.length === 0} onClick={() => onChange([])} style={chip(value.length === 0)}>
+                <button type="button" aria-pressed={value.length === 0} onClick={() => onChange([])} style={{ ...chip(value.length === 0), paddingLeft: 10 }}>
                     {allLabel}
                 </button>
             )}
@@ -80,7 +80,7 @@ export function PlatformChips({ value = [], onChange, options = PLATFORMS.map((p
                 const on = value.includes(id);
                 return (
                     <button key={id} type="button" aria-pressed={on} onClick={() => toggle(id)} style={chip(on)}>
-                        <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: p.color }} />
+                        <PlatformBadge id={id} size={20} />
                         {p.label}
                     </button>
                 );
