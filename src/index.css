@@ -13406,6 +13406,22 @@ label {
   margin-top: 0.1rem;
 }
 
+/* Tablet: finance tiles three to a row at most, so a crore-sized figure
+   ("₹1,25,68,792.00") fits whole instead of being cut off. */
+@media (max-width: 1024px) {
+  .prod-stats { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .prod-stat-value { font-size: 0.98rem; white-space: nowrap; }
+}
+
+/* Tablet: a billing list keeps dates and document numbers on one line (the
+   table scrolls sideways in its box instead), and its filters wrap so the
+   search keeps a usable width. */
+@media (max-width: 1024px) {
+  .fin-list table th, .fin-list table td { white-space: nowrap; }
+  .fin-list-controls { flex-wrap: wrap; }
+  .fin-list-search-wrap { flex: 1 1 220px; min-width: 200px; }
+}
+
 /* The ledgers' tiles: the figures sit on one line even when one tile says
    more under its label (the TDS a client withheld, "Showing debit only"). */
 .prod-stats--top .prod-stat { align-items: flex-start; }

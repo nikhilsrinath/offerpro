@@ -508,7 +508,9 @@ export function Figure({ label, value, tone, big }) {
     const t = useT();
     return (
         <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-            <span style={{ fontSize: big ? 18 : 14, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text }}>{value}</span>
+            {value == null || value === '' || value === '-'
+                ? <span style={{ fontSize: big ? 14 : 12.5, fontWeight: 600, whiteSpace: 'nowrap', color: t.dim, lineHeight: big ? '22px' : '17px' }}>No data yet</span>
+                : <span style={{ fontSize: big ? 18 : 14, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text }}>{value}</span>}
             <span style={{ fontSize: 11.5, color: t.faint, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sentence(label)}</span>
         </span>
     );

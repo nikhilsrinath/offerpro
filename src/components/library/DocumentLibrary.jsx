@@ -304,7 +304,7 @@ export default function DocumentLibrary() {
                             { key: 'd', label: 'Added' }, { key: 'x', label: '', align: 'right' },
                         ]}
                         empty={shown.length === 0 && (
-                            <Empty icon={SearchX} action={canCreate && !query && (
+                            <Empty icon={query || category !== 'all' ? SearchX : FileText} action={canCreate && !query && (
                                 <Btn primary onClick={() => inputRef.current?.click()}>Upload the first file</Btn>
                             )}>
                                 {query || category !== 'all'

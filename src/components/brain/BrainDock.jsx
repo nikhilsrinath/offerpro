@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
-    LayoutGrid, List, PanelRightClose, Sparkles, Activity, Crosshair, X, SearchX } from 'lucide-react';
+    LayoutGrid, List, PanelRightClose, Sparkles, Activity, Crosshair, X, SearchX, Bell } from 'lucide-react';
 import { useT, MONO } from '../ui/edgeUtils';
 import { Empty, Search, Muted } from '../ui/edge';
 import { kindLabel } from '../../services/brainService';
@@ -295,7 +295,7 @@ function EntityBrowser({
             </div>
 
             {listed.length === 0 ? (
-                <Empty icon={SearchX}>
+                <Empty icon={query ? SearchX : Bell}>
                     {query
                         ? `Nothing in the brain matches “${query}”.`
                         : 'No entities in this domain yet.'}

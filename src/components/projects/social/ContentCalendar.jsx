@@ -266,7 +266,8 @@ function Board({ posts, only, statuses, campaignById, access, onOpen, onNew }) {
     const tone = (s) => (s.tone === 'up' ? t.up : s.tone === 'accent' ? t.accent : s.tone === 'warn' ? (t.isDark ? '#e0a020' : '#c27c00') : t.ghost);
 
     return (
-        <div className="edge-scroll" style={{ overflowX: 'auto', paddingBottom: 4 }}>
+        // minWidth 0: in the page's grid the box may shrink, so the columns scroll inside it, not the page.
+        <div className="edge-scroll" style={{ position: 'relative', overflowX: 'auto', paddingBottom: 4, minWidth: 0, maxWidth: '100%' }}>
             <div style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(260px, 1fr)', gap: 12, alignItems: 'start' }}>
                 {columns.map((c) => {
                     const cut = c.id === 'published' && !allPublished ? 12 : Infinity;
@@ -511,7 +512,8 @@ export function PostSheet({ project, post, campaigns, access, onClose }) {
                 <Btn onClick={onClose}>{ro ? 'Close' : 'Cancel'}</Btn>
                 {!ro && <Btn primary disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Btn>}
             </>}>
-            <fieldset disabled={ro} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+            {/* Its own sides: the drawer pads its rows, and these groups are not rows. */}
+            <fieldset disabled={ro} style={{ border: 0, padding: '4px var(--dr-pad, 20px) 0', margin: 0, minWidth: 0 }}>
                 {isEdit && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 4 }}>
                         <Status tone={postStatusOf(post.status).tone}>{postStatusOf(post.status).label}</Status>

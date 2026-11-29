@@ -162,7 +162,11 @@ export default function ModuleShell({
     const [menu, setMenu] = useState(null);
     const [logsOpen, setLogsOpen] = useState(false);
     useFocusTarget(navigate);
-    const rail = railSlot || railPinned || hoverRail;
+    // On a tablet (1024px and under) the rail stays a strip of icons even when
+    // pinned open: its labels would take a quarter of the screen. Desktop
+    // keeps the person's choice.
+    const tablet = winW <= 1024;
+    const rail = railSlot || (railPinned && !tablet) || hoverRail;
     const [slotEl, setSlotEl] = useState(null);
     // Rail items with a sub-list (Projects → each project), open or shut.
     const [expanded, setExpanded] = useState({});
@@ -540,7 +544,7 @@ export default function ModuleShell({
 
                     <div style={{ flex: 1 }} />
 
-                    {(tabs || pageHeads) && <GlobalSearch t={t} width={400} align="right" />}
+                    {(tabs || pageHeads) && <GlobalSearch t={t} width={tablet ? 260 : 400} align="right" />}
 
                     {actions}
 

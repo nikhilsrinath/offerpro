@@ -40,6 +40,9 @@ export default function PostCard({ post, owner, campaign, onOpen, showStatus = f
             onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen?.(); } }}
             draggable={draggable} onDragStart={onDragStart} onDragEnd={onDragEnd}
             style={{
+                // relative: the links' hidden "(opens in a new tab)" stays inside the card,
+                // not out past a scrolling board's edge, widening the page.
+                position: 'relative',
                 display: 'grid', gap: 8, minWidth: 0, padding: 12, borderRadius: 10, cursor: draggable ? 'grab' : 'pointer',
                 background: t.card, border: '1px solid ' + t.line, boxShadow: '0 1px 2px rgba(20,41,62,.05)',
                 opacity: dragging ? 0.45 : 1, outlineOffset: 2,
