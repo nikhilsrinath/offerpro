@@ -7,7 +7,7 @@ const TermsPage = () => (
       <div className="sp-hero-glow" />
       <div className="eos-container">
         <div className="sp-hero-badge"><FileText size={12} /> Legal</div>
-        <h1 className="sp-hero-title"><em>Terms</em> of Service.</h1>
+        <h1 className="sp-hero-title">Terms Of Service</h1>
         <p className="sp-hero-subtitle">
           The terms and conditions governing your use of Opstead.
         </p>

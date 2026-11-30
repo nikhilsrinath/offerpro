@@ -73,7 +73,7 @@ export function AppWindow({ active, path, children, railCollapsed = false }) {
         <div className="opm-window" aria-hidden="true">
             <div className="opm-bar">
                 <span className="opm-dots"><i /><i /><i /></span>
-                <span className="opm-url">opstead.app/{path}</span>
+                <span className="opm-url">opstead.in/{path}</span>
                 <span className="opm-bar-right"><Search size={13} /><Bell size={13} /><Avatar who="AR" size={20} /></span>
             </div>
             <div className={`opm-body ${railCollapsed ? 'is-collapsed' : ''}`}>

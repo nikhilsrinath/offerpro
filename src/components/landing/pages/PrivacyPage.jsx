@@ -7,7 +7,7 @@ const PrivacyPage = () => (
       <div className="sp-hero-glow" />
       <div className="eos-container">
         <div className="sp-hero-badge"><Shield size={12} /> Legal</div>
-        <h1 className="sp-hero-title"><em>Privacy</em> Policy.</h1>
+        <h1 className="sp-hero-title">Privacy Policy</h1>
         <p className="sp-hero-subtitle">
           How we collect, use, and protect your personal information.
         </p>
@@ -46,7 +46,7 @@ const PrivacyPage = () => (
 
         <h2>3. Data Storage & Security</h2>
         <p>
-          Your data is stored securely in Google Firebase with encryption at rest and in transit. We implement industry-standard security measures including role-based access controls, automatic backups, and audit logging. Documents and personal data are stored in isolated, access-controlled environments.
+          Your data is stored securely with Supabase, a managed Postgres database, with encryption at rest and in transit. We implement industry-standard security measures including role-based access controls, row-level security and audit logging. Documents and personal data are stored in isolated, access-controlled environments.
         </p>
 
         <h2>4. Data Sharing</h2>
@@ -56,7 +56,7 @@ const PrivacyPage = () => (
         <ul>
           <li>With your explicit consent</li>
           <li>When you share documents with recipients through our portal</li>
-          <li>With service providers who assist in operating our platform (e.g., Firebase, email delivery)</li>
+          <li>With service providers who assist in operating our platform (e.g., Supabase for data storage, Vercel for hosting, email delivery)</li>
           <li>When required by law or to protect our legal rights</li>
         </ul>
 

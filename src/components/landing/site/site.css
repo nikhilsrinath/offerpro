@@ -1,0 +1,144 @@
+/* ══════════════════════════════════════════════════════════════
+   Public site pages linked from the footer: the product pages
+   (.op-subhero, .op-points, ...) and the resource and company pages
+   (Documentation, Support, Privacy, Terms, Security), whose older
+   sp-* / eos-* markup is drawn here in the home page's look.
+   Everything sits inside .op-landing and uses its tokens (landing.css).
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Product page hero ── */
+.op-subhero { padding-bottom: 0; }
+.op-subhero .op-sky { inset: 0 0 30% 0; }
+.op-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; margin-bottom: 18px;
+  border-radius: 999px; background: rgba(255,255,255,.8); border: 1px solid rgba(20,41,62,.1);
+  color: var(--op-ink); font-family: var(--op-display); font-weight: 600; font-size: 13px;
+}
+.op-sub-screen { max-width: 980px; margin: 48px auto 0; animation: op-rise .9s .15s cubic-bezier(.2,.7,.2,1) both; }
+
+/* ── What it does ── */
+.op-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.op-point { padding: 22px; border-radius: 18px; background: var(--op-mist); border: 1px solid var(--op-line); }
+.op-point-icon {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 14px;
+  background: var(--op-sky); color: var(--op-ink);
+}
+.op-point h3 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; }
+.op-point p { margin: 6px 0 0; color: var(--op-muted); font-size: 13.5px; }
+
+/* ── A closer look ── */
+.op-showcase { background: #fff; min-height: 320px; }
+.op-ticks { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.op-ticks li { position: relative; padding-left: 22px; font-size: 13.5px; color: var(--op-text); }
+.op-ticks li::before {
+  content: ''; position: absolute; left: 0; top: 4px; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--op-teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 9px no-repeat;
+}
+
+/* ── Connected to the rest ── */
+.op-connects { padding-top: 24px; }
+.op-module-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.op-module-link {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--op-line); font-family: var(--op-display); font-weight: 600; font-size: 14px; color: var(--op-ink);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.op-module-link:hover { border-color: var(--op-ink); background: var(--op-mist); }
+
+/* ── Product screen tables ── */
+.opm-tr.op-t5 { grid-template-columns: 1.1fr 1.5fr 1.2fr 0.9fr 0.8fr; }
+.op-person { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+/* ══════════════ Resource and company pages ══════════════ */
+.op-landing .eos-container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+.op-landing .eos-section { padding: 0 0 72px; }
+
+/* Hero: the home page's sky, a smaller headline */
+.op-landing .sp-hero { position: relative; isolation: isolate; padding: 132px 0 64px; text-align: center; }
+.op-landing .sp-hero-glow {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #fff 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, #CFE5F3 0%, var(--op-sky) 45%, #EEF6FB 80%, #fff 100%);
+}
+.op-landing .sp-hero-badge {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; margin-bottom: 18px;
+  border-radius: 999px; background: rgba(255,255,255,.8); border: 1px solid rgba(20,41,62,.1);
+  color: var(--op-ink); font-family: var(--op-display); font-weight: 600; font-size: 13px;
+}
+.op-landing .sp-hero-title { font-size: clamp(30px, 4vw, 44px); line-height: 1.08; font-weight: 700; letter-spacing: -0.035em; }
+.op-landing .sp-hero-title em { font-style: normal; }
+.op-landing .sp-hero-subtitle { max-width: 560px; margin: 16px auto 0; font-size: 16px; color: var(--op-text); }
+
+/* Section heads */
+.op-landing .sp-section-label, .op-landing .eos-section-header { text-align: center; max-width: 620px; margin: 0 auto 32px !important; }
+.op-landing .sp-contact-grid + .eos-section-header { margin-top: 72px !important; }
+.op-landing .sp-section-label h2, .op-landing .eos-section-title { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; font-weight: 700; }
+.op-landing .sp-section-label p { margin: 10px auto 0; color: var(--op-muted); font-size: 15px; }
+
+/* Cards */
+.op-landing .sp-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.op-landing .sp-features-grid, .op-landing .sp-contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.op-landing .sp-guide-grid { margin-bottom: 0 !important; }
+.op-landing .sp-guide-card, .op-landing .sp-feature-card, .op-landing .sp-contact-card {
+  padding: 22px; border-radius: 18px; background: var(--op-mist); border: 1px solid var(--op-line);
+}
+.op-landing .sp-guide-icon, .op-landing .sp-fc-icon, .op-landing .sp-contact-icon {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 14px;
+  background: var(--op-sky); color: var(--op-ink);
+}
+.op-landing .sp-guide-icon svg, .op-landing .sp-fc-icon svg, .op-landing .sp-contact-icon svg { width: 17px; height: 17px; }
+.op-landing .sp-guide-title, .op-landing .sp-fc-title, .op-landing .sp-contact-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+.op-landing .sp-guide-desc, .op-landing .sp-fc-desc, .op-landing .sp-contact-desc { margin: 6px 0 0; color: var(--op-muted); font-size: 13.5px; }
+
+/* Support FAQ: the home page's question list */
+.op-landing .sp-faq-list { max-width: 760px; margin: 0 auto; }
+.op-landing .sp-faq-item { padding: 18px 0; border-bottom: 1px solid var(--op-line); }
+.op-landing .sp-faq-item:first-child { border-top: 1px solid var(--op-line); }
+.op-landing .sp-faq-q { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.op-landing .sp-faq-a { margin: 6px 0 0; color: var(--op-muted); font-size: 14px; }
+
+/* Privacy and Terms */
+.op-landing .sp-prose { max-width: 760px; margin: 0 auto; padding: 8px 0 80px; color: var(--op-text); font-size: 15px; }
+.op-landing .sp-prose-updated { color: var(--op-muted); font-size: 13.5px; margin: 0 0 8px; }
+.op-landing .sp-prose h2 { font-size: 22px; font-weight: 700; margin: 36px 0 10px; }
+.op-landing .sp-prose h3 { font-size: 17px; font-weight: 600; margin: 22px 0 8px; }
+.op-landing .sp-prose p { margin: 0 0 12px; }
+.op-landing .sp-prose ul { margin: 0 0 12px; padding-left: 20px; }
+.op-landing .sp-prose li { margin: 4px 0; }
+.op-landing .sp-prose a { color: var(--op-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Closing box: the home page's navy call to action */
+.op-landing .sp-cta { padding: 0 0 88px; }
+.op-landing .sp-cta-box {
+  max-width: 1000px; margin: 0 auto; padding: 44px 48px; border-radius: 22px; background: var(--op-ink);
+  color: #C9D6E2; text-align: center;
+}
+.op-landing .sp-cta-title { color: #fff; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; font-weight: 700; }
+.op-landing .sp-cta-subtitle { margin: 10px auto 22px; font-size: 14.5px; max-width: 520px; }
+.op-landing .sp-cta-box > div { flex-wrap: wrap; }
+.op-landing .eos-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 20px;
+  border-radius: 999px; border: 1px solid transparent; font-weight: 600; font-size: 14px; white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.op-landing .eos-btn-primary { background: var(--op-red-btn); color: #fff; }
+.op-landing .eos-btn-primary:hover { background: var(--op-red-btn-hover); }
+.op-landing .eos-btn-secondary { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+.op-landing .eos-btn-secondary:hover { border-color: #fff; background: rgba(255,255,255,.08); }
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .op-points, .op-landing .sp-features-grid, .op-landing .sp-contact-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .op-points, .op-landing .sp-features-grid, .op-landing .sp-contact-grid { grid-template-columns: 1fr; }
+  .op-landing .sp-contact-grid + .eos-section-header { margin-top: 48px !important; }
+  .op-sub-screen { margin-top: 36px; }
+  .op-landing .eos-container { padding: 0 16px; }
+  .op-landing .sp-hero { padding: 116px 0 48px; }
+  .op-landing .sp-hero-title br { display: none; }
+  .op-landing .sp-cta-box { padding: 36px 24px; }
+  .op-landing .sp-cta-box .eos-btn { width: 100%; }
+  .op-landing .eos-section { padding-bottom: 56px; }
+}

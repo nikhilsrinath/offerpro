@@ -1,20 +1,19 @@
 import React from 'react';
-import { HeadphonesIcon, Mail, MessageCircle, Clock, ArrowRight } from 'lucide-react';
+import { HeadphonesIcon, Mail, LifeBuoy, BookOpen, ArrowRight } from 'lucide-react';
 
 const contacts = [
-  { icon: Mail, title: 'Email Support', desc: 'Reach our team at info@agentrive.com. We respond within 24 hours on business days.' },
-  { icon: MessageCircle, title: 'Live Chat', desc: 'Chat with us in real time during business hours (Mon–Fri, 9AM–6PM IST).' },
-  { icon: Clock, title: 'Priority Support', desc: 'Enterprise customers get 24/7 priority support with a dedicated account manager.' },
+  { icon: Mail, title: 'Email Us', desc: 'Write to info@agentrive.com. We reply within one business day.' },
+  { icon: LifeBuoy, title: 'Help Inside The App', desc: 'Open Help & Support from the sidebar for a guide to the page you are on.' },
+  { icon: BookOpen, title: 'Documentation', desc: 'Step-by-step guides for setting up your company, billing, documents and the client portal.' },
 ];
 
 const faqs = [
-  { q: 'How do I reset my password?', a: 'Click "Forgot Password" on the login screen and follow the email instructions to reset your credentials.' },
-  { q: 'Can I change my company details after signing up?', a: 'Yes. Go to Company Profile from the sidebar to update your logo, address, GSTIN, bank details, and digital signature at any time.' },
-  { q: 'How do I generate invoices with GST?', a: 'Navigate to Finance → New Invoice. Add line items with HSN/SAC codes and the system automatically calculates CGST, SGST, or IGST based on your location settings.' },
-  { q: 'Can I send documents via WhatsApp?', a: 'Yes. After generating any document, click the WhatsApp share button to send it directly to the recipient with a portal link.' },
-  { q: 'Is my data secure?', a: 'All data is stored in Firebase with end-to-end encryption, role-based access controls, and automatic backups. See our Security page for details.' },
-  { q: 'Can I export my documents?', a: 'Yes. All documents can be exported as high-quality PDFs. You can also download bulk records from the Records section.' },
-  { q: 'Do you offer API access?', a: 'API access is available for Enterprise customers. Contact info@agentrive.com for integration details and documentation.' },
+  { q: 'How do I sign in?', a: 'Sign in with Google, or with the email and password you signed up with.' },
+  { q: 'Can I change my company details after signing up?', a: 'Yes. Open Company Profile to update your logo, address, GSTIN, bank details and signature at any time.' },
+  { q: 'How do I raise a GST invoice?', a: 'Go to Clients, then Billing, then Invoices, and choose New Invoice. Add line items with HSN or SAC codes and Opstead works out CGST, SGST or IGST from the two GSTINs.' },
+  { q: 'Can I send documents by WhatsApp?', a: 'Yes. Share a document by email or WhatsApp; the recipient gets a portal link to view and download it, with no account needed.' },
+  { q: 'Is my data secure?', a: "Your data is stored in Supabase's managed Postgres with row-level security per organisation, and is encrypted at rest and in transit. See the Security page for details." },
+  { q: 'Can I export my documents?', a: 'Yes. Every document downloads as a PDF, Records lists everything you have issued, and most lists export to CSV.' },
 ];
 
 const SupportPage = () => (
@@ -23,7 +22,7 @@ const SupportPage = () => (
       <div className="sp-hero-glow" />
       <div className="eos-container">
         <div className="sp-hero-badge"><HeadphonesIcon size={12} /> Support</div>
-        <h1 className="sp-hero-title">We're <em>here</em><br />to help.</h1>
+        <h1 className="sp-hero-title">We're Here To Help</h1>
         <p className="sp-hero-subtitle">
           Get answers to your questions, report issues, or reach out to our support team directly.
         </p>

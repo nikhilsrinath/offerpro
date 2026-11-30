@@ -12,7 +12,7 @@ const DocumentationPage = () => (
       <div className="sp-hero-glow" />
       <div className="eos-container">
         <div className="sp-hero-badge"><BookOpen size={12} /> Documentation</div>
-        <h1 className="sp-hero-title">Learn Opstead<br /><em>inside</em> and out.</h1>
+        <h1 className="sp-hero-title">Learn Opstead Inside And Out</h1>
         <p className="sp-hero-subtitle">
           Comprehensive guides and tutorials to help you get the most out of every feature in Opstead. From setting up your first account to generating thousands of documents at scale.
         </p>
@@ -322,8 +322,8 @@ const DocumentationPage = () => (
             },
             {
               icon: Shield,
-              title: 'Cloud Sync & Backup',
-              desc: 'All your data (company profile, documents, client records) is synced to Firebase cloud in real time. Access your workspace from any device with your account. Your data is automatically backed up, so you never lose a document. The sync happens instantly, so changes on one device appear on all others within seconds.'
+              title: 'Cloud Sync',
+              desc: 'All your data (company profile, documents, client records) is stored in the cloud, not on your device. Sign in from any device and your whole workspace is there, and your settings follow you from one device to the next.'
             },
           ].map((g, i) => (
             <div key={i} className="sp-guide-card eos-parallax">
