@@ -92,7 +92,7 @@ const PrivacyPage = () => (
 
         <h2>10. Contact Us</h2>
         <p>
-          If you have questions about this Privacy Policy or your data, contact us at <a href="mailto:privacy@edgeos.app" style={{ color: '#fff', textDecoration: 'underline' }}>privacy@edgeos.app</a>.
+          If you have questions about this Privacy Policy or your data, contact us at <a href="mailto:privacy@edgeos.app" style={{ color: 'inherit', textDecoration: 'underline' }}>privacy@edgeos.app</a>.
         </p>
       </div>
     </div>

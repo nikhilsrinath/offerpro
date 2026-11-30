@@ -92,7 +92,7 @@ export default function NeuralsSection() {
         <section className="op-ai" id="ai" ref={sectionRef}>
             <div className="op-wrap">
                 <div className="op-section-head op-ai-head">
-                    <h2>Meet Neurals, The Brain<br />Behind Opstead AI</h2>
+                    <h2>Meet Neurals, The Brain <br />Behind Opstead AI</h2>
                     <p>Neurals turns your company's records into one connected map. Opstead AI thinks with it, so every answer starts from what actually happened.</p>
                 </div>
 

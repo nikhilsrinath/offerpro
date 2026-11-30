@@ -386,6 +386,14 @@
   .edge-drawer, .prod-modal, .edge-shell main .prod-modal { width: 100vw !important; max-width: 100vw !important; border-left: 0; }
 }
 
+/* Phone and tablet. A field slot with nothing in it (the Apollo fill box
+   when Apollo is not connected) no longer leaves an empty band in the form,
+   and the rows inside a boxed group (a vendor's Bank Details) keep apart. */
+@media (max-width: 1024px) {
+  .prod-modal :is(.prod-field, .easy-field):empty { display: none; }
+  .prod-modal fieldset.prod-field > .prod-form-grid { gap: 14px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .edge-drawer, .prod-modal, .edge-drawer-backdrop, .prod-modal-backdrop { animation: none; }
 }

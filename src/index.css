@@ -10934,6 +10934,11 @@ label {
   margin: 0;
 }
 
+/* On a phone the "Document Unavailable" message keeps off the screen's edges. */
+@media (max-width: 759px) {
+  .rp-loading-inner { padding: 0 20px; }
+}
+
 /* ── Header ── */
 .rp-header {
   background: #fff;

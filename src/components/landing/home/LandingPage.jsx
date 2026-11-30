@@ -316,7 +316,7 @@ export default function LandingPage({ onEnter }) {
             <section className="op-hero">
                 <div className="op-sky" aria-hidden="true"><i className="c1" /><i className="c2" /><i className="c3" /><i className="c4" /></div>
                 <div className="op-wrap op-hero-copy">
-                    <h1>An Agentic Operating System<br />For Businesses</h1>
+                    <h1>An Agentic Operating System <br />For Businesses</h1>
                     <p>Projects, clients, ledgers, payroll and documents in one workspace, with AI that answers from your own books.</p>
                     <div className="op-hero-ctas">
                         <button type="button" className="op-btn op-btn-red op-btn-lg" onClick={getStarted}>Start Free</button>
@@ -338,7 +338,7 @@ export default function LandingPage({ onEnter }) {
             <section className="op-section" id="features">
                 <div className="op-wrap">
                     <div className="op-section-head">
-                        <h2>Everything Your Company Runs On,<br />Already Connected</h2>
+                        <h2>Everything Your Company Runs On, <br />Already Connected</h2>
                         <p>Record a payment once. It lands in the project, the client ledger, your P&amp;L and your GST report.</p>
                     </div>
                     <div className="op-bento">
@@ -378,7 +378,7 @@ export default function LandingPage({ onEnter }) {
             <section className="op-cta">
                 <div className="op-wrap op-cta-inner">
                     <div>
-                        <h2>Bring Your Whole Company<br />Into One Place</h2>
+                        <h2>Bring Your Whole Company <br />Into One Place</h2>
                         <p>Create a workspace, invite your team, and send your first invoice today.</p>
                     </div>
                     <div className="op-cta-actions">

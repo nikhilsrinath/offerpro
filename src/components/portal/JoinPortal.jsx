@@ -164,7 +164,7 @@ export default function JoinPortal() {
       <h1>
         {intro?.employeeName
           ? `${intro.employeeName.split(/\s+/)[0]}, your portal is ready`
-          : 'Join your team&rsquo;s portal'}
+          : 'Join your team’s portal'}
       </h1>
       <p className="join-sub">
         Check in and out, see your attendance, apply for leave and read announcements.

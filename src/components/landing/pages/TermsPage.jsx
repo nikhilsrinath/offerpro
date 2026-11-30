@@ -61,7 +61,7 @@ const TermsPage = () => (
 
         <h2>8. Data & Privacy</h2>
         <p>
-          Your use of Opstead is also governed by our <a href="/privacy" style={{ color: '#fff', textDecoration: 'underline' }}>Privacy Policy</a>. By using the Service, you consent to the collection and use of information as described in the Privacy Policy.
+          Your use of Opstead is also governed by our <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a>. By using the Service, you consent to the collection and use of information as described in the Privacy Policy.
         </p>
 
         <h2>9. Service Availability</h2>
@@ -91,7 +91,7 @@ const TermsPage = () => (
 
         <h2>14. Contact</h2>
         <p>
-          For questions about these Terms, contact us at <a href="mailto:legal@edgeos.app" style={{ color: '#fff', textDecoration: 'underline' }}>legal@edgeos.app</a>.
+          For questions about these Terms, contact us at <a href="mailto:legal@edgeos.app" style={{ color: 'inherit', textDecoration: 'underline' }}>legal@edgeos.app</a>.
         </p>
       </div>
     </div>
