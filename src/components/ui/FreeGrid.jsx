@@ -93,13 +93,25 @@ export default function FreeGrid({
 
     let base;
     const sized = new Set();
+    // On a phone or tablet (or a grid one widget wide) heights borrowed from a
+    // desktop arrangement mean nothing: widgets sit at other widths, so a short
+    // tile is left tall and empty and a long card is cut off. There the
+    // arrangement's order is kept and each widget measured, as an untouched
+    // dashboard is. Desktop keeps borrowing, as before.
+    const handheld = typeof window !== 'undefined' && window.innerWidth <= 1024;
+    const ownHeights = savedHere || (cols > 4 && !handheld);
     if (src) {
         const known = src.filter((r) => byId.has(r.id)).map(fit);
-        known.forEach((r) => sized.add(r.id));
+        if (ownHeights) known.forEach((r) => sized.add(r.id));
         // Sizes borrowed from another width keep their order but are re-packed.
-        const placed = savedHere ? compact(known) : pack(readingOrder(known), cols);
+        const placed = savedHere ? compact(known)
+            : pack(readingOrder(known).map((r) => (ownHeights ? r : fit({
+                // More than half the width cannot share a line: it takes the whole of it, not a strip left empty beside it.
+                ...r, w: r.w * 2 > cols ? cols : r.w, h: natOf(r.id) ?? r.h,
+            }))), cols);
+        const inLayout = new Set(known.map((r) => r.id));
         items.forEach((it) => {
-            if (sized.has(it.id)) return;
+            if (inLayout.has(it.id)) return;
             const d = defMap.get(it.id) || { w: it.def?.w || 4, h: it.def?.h || 6 };
             placed.push(firstFit(placed, fit({ id: it.id, x: 0, y: 0, w: d.w, h: d.h }), cols));
         });

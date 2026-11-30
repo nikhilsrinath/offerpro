@@ -941,7 +941,7 @@ function RecurringInvoiceList({ projectId = null }) {
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: '1.5rem',
+        flexWrap: 'wrap', gap: 12, marginBottom: '1.5rem',
       }}>
         <div>
           <h2 style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', color: 'var(--text-primary)', margin: 0 }}>
@@ -957,7 +957,7 @@ function RecurringInvoiceList({ projectId = null }) {
             background: 'var(--btn-accent-bg)', color: 'var(--btn-accent-text)',
             border: 'none', borderRadius: '10px', padding: '0.625rem 1.25rem',
             fontSize: '0.875rem', fontWeight: 700, fontFamily: 'var(--font-main)',
-            cursor: 'pointer', transition: 'all 0.2s',
+            cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap',
             boxShadow: 'var(--btn-accent-shadow)',
           }}>
           <Plus size={16} /> New Recurring Invoice

@@ -1501,5 +1501,13 @@
      line, as on a wider screen, not three tall rows. */
   .edge-shell main .easy-toggle-bar { flex-direction: row; margin-bottom: 12px; }
   .edge-shell main .easy-toggle-btn { padding: 0.6rem 0.35rem; font-size: 0.8125rem; min-width: 0; }
+
+  /* An empty billing list's "No quotations found": the table is wider than
+     the screen, so centred in it the line sat half off the edge. */
+  .edge-shell main .fin-list-empty { text-align: left; padding: 2rem 1rem !important; }
+
+  /* A dashboard card's row of figures (received · paid out · net): two to a
+     line, so an amount in lakhs is not cut off in a third of the card. */
+  .edge-shell main .ov-figrow { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important; }
 }
 
