@@ -266,6 +266,9 @@
 }
 .prod-modal :is(.prod-field, .easy-field) > :not(:first-child) + :not(:first-child) { margin-top: 8px; }
 .prod-modal :is(.prod-field, .easy-field)[aria-hidden="true"]:empty { display: none; }
+/* Add Client's Apollo fill slot renders nothing while Apollo is not
+   connected; hide it so it leaves no empty band at any width. */
+.prod-modal .apollo-slot:empty { display: none; }
 /* A row with no label of its own (a direction switch) spans the panel. */
 .prod-modal :is(.prod-field, .easy-field):not(:has(> :is(label, span, .easy-lbl):first-child)) > * { grid-column: 1 / -1; }
 /* A field inside a field's control (a small group laid out by its form)

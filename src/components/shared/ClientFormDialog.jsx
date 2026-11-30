@@ -176,7 +176,7 @@ export default function ClientFormDialog({ client = null, project = null, defaul
                     {field('Company name', 'clientName', text('clientName', { maxLength: 200, autoFocus: true }))}
                     {field('Contact person', 'person_name', text('person_name'))}
                     {hasCompany && (
-                        <div className="easy-field full">
+                        <div className="easy-field full apollo-slot">
                             <ApolloFill orgId={activeOrg?.id} kind="client" form={form}
                                 onFill={(fields, company) => setForm((f) => {
                                     // Website and industry are 0074 fields; without them only the rest is filled.
