@@ -91,7 +91,7 @@ const TermsPage = () => (
 
         <h2>14. Contact</h2>
         <p>
-          For questions about these Terms, contact us at <a href="mailto:legal@edgeos.app" style={{ color: 'inherit', textDecoration: 'underline' }}>legal@edgeos.app</a>.
+          For questions about these Terms, contact us at <a href="mailto:info@agentrive.com" style={{ color: 'inherit', textDecoration: 'underline' }}>info@agentrive.com</a>.
         </p>
       </div>
     </div>

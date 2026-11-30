@@ -31,7 +31,7 @@ const InvoicingPage = () => (
               <div className="sp-app-dot" />
               <div className="sp-app-dot" />
               <div className="sp-app-dot" />
-              <div className="sp-app-url">edgeos.app/invoices/new</div>
+              <div className="sp-app-url">opstead.in/invoices/new</div>
             </div>
             <div className="sp-app-body">
               {/* Sidebar */}
@@ -161,7 +161,7 @@ const InvoicingPage = () => (
                           <div className="sp-a4-header">
                             <div>
                               <div className="sp-a4-company">Opstead Corp</div>
-                              <div className="sp-a4-detail">123 Business Avenue, Bangalore 560001<br/>GSTIN: 29AABCT1234F1ZP<br/>contact@edgeos.app</div>
+                              <div className="sp-a4-detail">123 Business Avenue, Bangalore 560001<br/>GSTIN: 29AABCT1234F1ZP<br/>info@agentrive.com</div>
                             </div>
                             <div style={{ width: 36, height: 36, background: '#f0f0f0', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                               <Zap size={16} color="#333" />

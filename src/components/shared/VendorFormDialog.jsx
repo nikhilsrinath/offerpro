@@ -158,7 +158,7 @@ export default function VendorFormDialog({ vendor = null, project = null, initia
                         <input id="vendor-company" maxLength={200} {...bind('company_name')} autoFocus required />
                     </div>
                     {hasCompany && (
-                        <div className="prod-field full">
+                        <div className="prod-field full apollo-slot">
                             <ApolloFill orgId={activeOrg?.id} kind="vendor" form={form}
                                 onFill={(fields, company) => setForm((f) => ({ ...f, ...(profile ? fields : { ...fields, website: f.website }), company_profile: company }))} />
                         </div>

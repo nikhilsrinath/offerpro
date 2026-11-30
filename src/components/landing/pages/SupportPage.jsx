@@ -2,7 +2,7 @@ import React from 'react';
 import { HeadphonesIcon, Mail, MessageCircle, Clock, ArrowRight } from 'lucide-react';
 
 const contacts = [
-  { icon: Mail, title: 'Email Support', desc: 'Reach our team at support@edgeos.app. We respond within 24 hours on business days.' },
+  { icon: Mail, title: 'Email Support', desc: 'Reach our team at info@agentrive.com. We respond within 24 hours on business days.' },
   { icon: MessageCircle, title: 'Live Chat', desc: 'Chat with us in real time during business hours (Mon–Fri, 9AM–6PM IST).' },
   { icon: Clock, title: 'Priority Support', desc: 'Enterprise customers get 24/7 priority support with a dedicated account manager.' },
 ];
@@ -14,7 +14,7 @@ const faqs = [
   { q: 'Can I send documents via WhatsApp?', a: 'Yes. After generating any document, click the WhatsApp share button to send it directly to the recipient with a portal link.' },
   { q: 'Is my data secure?', a: 'All data is stored in Firebase with end-to-end encryption, role-based access controls, and automatic backups. See our Security page for details.' },
   { q: 'Can I export my documents?', a: 'Yes. All documents can be exported as high-quality PDFs. You can also download bulk records from the Records section.' },
-  { q: 'Do you offer API access?', a: 'API access is available for Enterprise customers. Contact edgeossuite@gmail.com for integration details and documentation.' },
+  { q: 'Do you offer API access?', a: 'API access is available for Enterprise customers. Contact info@agentrive.com for integration details and documentation.' },
 ];
 
 const SupportPage = () => (
@@ -62,7 +62,7 @@ const SupportPage = () => (
         <div className="sp-cta-box eos-parallax">
           <h2 className="sp-cta-title">Still need help?</h2>
           <p className="sp-cta-subtitle">Our team is available to assist you with any question or issue.</p>
-          <a href="mailto:support@edgeos.app" className="eos-btn eos-btn-primary" style={{ textDecoration: 'none' }}>
+          <a href="mailto:info@agentrive.com" className="eos-btn eos-btn-primary" style={{ textDecoration: 'none' }}>
             Email Support <ArrowRight size={16} />
           </a>
         </div>

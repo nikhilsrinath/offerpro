@@ -42,7 +42,7 @@ const SecurityPage = () => (
         <div className="sp-cta-box eos-parallax">
           <h2 className="sp-cta-title">Have security questions?</h2>
           <p className="sp-cta-subtitle">Our team is happy to discuss our security practices in detail.</p>
-          <a href="mailto:security@edgeos.app" className="eos-btn eos-btn-primary" style={{ textDecoration: 'none' }}>
+          <a href="mailto:info@agentrive.com" className="eos-btn eos-btn-primary" style={{ textDecoration: 'none' }}>
             Contact Security Team <ArrowRight size={16} />
           </a>
         </div>

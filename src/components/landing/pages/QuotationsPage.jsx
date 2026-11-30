@@ -27,7 +27,7 @@ const QuotationsPage = () => (
           <div className="sp-app-frame">
             <div className="sp-app-topbar">
               <div className="sp-app-dot" /><div className="sp-app-dot" /><div className="sp-app-dot" />
-              <div className="sp-app-url">edgeos.app/quotations/new</div>
+              <div className="sp-app-url">opstead.in/quotations/new</div>
             </div>
             <div className="sp-app-body">
               <div className="sp-app-sidebar">

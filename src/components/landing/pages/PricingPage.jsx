@@ -3,7 +3,7 @@ import { Check, CircleCheck, Sparkles, Minus, Plus, ArrowRight, LayoutGrid, Mess
 import { Link } from 'react-router-dom';
 import './pricing.css';
 
-const SALES_EMAIL = 'edgeossuite@gmail.com';
+const SALES_EMAIL = 'info@agentrive.com';
 
 // Gmail compose in a new tab; hold Alt/Option to use the OS mail client instead.
 const mailBody = (plan) =>
