@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Receipt, FileText, ArrowRight, Wallet, Users, Sparkles, Plus, Globe,
-    PieChart, FolderKanban, Handshake, ArrowUp,
+    PieChart, FolderKanban, Handshake, ArrowUp, ShieldCheck, Lock,
 } from 'lucide-react';
 import {
     Scaled, AppWindow, Chip, Avatar,
@@ -64,11 +64,11 @@ function ProductTour() {
 }
 
 const FEATURES = [
-    { title: 'Clients And Billing', body: 'GST invoices, quotations and receipts. A receipt settles the oldest invoices first, so balances are never worked out by hand.', Mini: InvoicesMini, span: 2 },
-    { title: 'Vendors And Bills', body: 'Upload a bill, record a payment, and see what each vendor is owed across every project.', Mini: BillMini },
-    { title: 'People And Payroll', body: 'Employee registry, attendance and one-click salary pay that posts straight to the ledger.', Mini: PayrollMini },
-    { title: 'Today', body: 'One page each morning with the cash, tasks, deadlines and deals that need you.', Mini: TodayMini, span: 2 },
-    { title: 'Documents', body: 'Offer letters, NDAs, MoUs, quotations and certificates on your letterhead, ready to sign.', Mini: DocumentsMini, span: 2 },
+    { title: 'Clients And Billing', body: 'GST invoices, quotations and receipts. A receipt settles the oldest invoices first, so balances are never worked out by hand.', Mini: InvoicesMini, span: 2, href: '/product/clients-and-billing' },
+    { title: 'Vendors And Bills', body: 'Upload a bill, record a payment, and see what each vendor is owed across every project.', Mini: BillMini, href: '/product/vendors-and-bills' },
+    { title: 'People And Payroll', body: 'Employee registry, attendance and one-click salary pay that posts straight to the ledger.', Mini: PayrollMini, href: '/product/people-and-payroll' },
+    { title: 'Today', body: 'One page each morning with the cash, tasks, deadlines and deals that need you.', Mini: TodayMini, span: 2, href: '/product/ai' },
+    { title: 'Documents', body: 'Offer letters, NDAs, MoUs, quotations and certificates on your letterhead, ready to sign.', Mini: DocumentsMini, span: 2, href: '/product/documents' },
     { title: 'Workspace', body: 'A private calendar, task list and notes for every person on the team.', Mini: CalendarMini },
 ];
 
@@ -117,6 +117,25 @@ const STEPS = [
     { title: 'Run The Day From Today', body: 'Open Opstead each morning to the cash, tasks and deadlines that need you, then act on them in place.', Screen: TodayStep },
 ];
 
+/* ─────────────── Hero trust line, facts, customer quotes ─────────────── */
+
+const TRUST = [
+    { icon: ShieldCheck, label: 'GST And TDS Ready' },
+    { icon: Lock, label: 'Role-Based Access' },
+    { icon: Sparkles, label: 'AI That Shows Its Sources' },
+];
+
+const FACTS = [
+    ['9', 'Connected Modules', 'Projects to payroll, one login'],
+    ['5', 'AI Agents', 'Watching deadlines, cash and deals'],
+    ['1', 'Workspace', 'For the whole company'],
+    ['0', 'Spreadsheets To Reconcile', 'Each entry posts everywhere it belongs'],
+];
+
+// Real customer quotes only: the section stays hidden while this is empty.
+// Each entry: { quote, name, role, company }.
+const QUOTES = [];
+
 /* ─────────────── Back to top ─────────────── */
 
 function ToTop() {
@@ -159,6 +178,22 @@ export default function LandingPage({ onEnter }) {
         return () => root.setAttribute('data-theme', prev || 'light');
     }, []);
 
+    // Sections rise in as they come into view. Without JS, or with reduced
+    // motion, nothing is hidden: the hidden state needs .op-reveal-on on the root.
+    useEffect(() => {
+        if (reducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
+        const root = document.querySelector('.op-landing');
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+        document.querySelectorAll('.op-reveal').forEach((el) => {
+            if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in');
+            else io.observe(el);
+        });
+        root?.classList.add('op-reveal-on');
+        return () => io.disconnect();
+    }, []);
+
     // Arriving from another page's menu (/#features): go to that section, else the top.
     useEffect(() => {
         const el = hash ? document.getElementById(hash.slice(1)) : null;
@@ -173,22 +208,31 @@ export default function LandingPage({ onEnter }) {
             <section className="op-hero">
                 <div className="op-sky" aria-hidden="true"><i className="c1" /><i className="c2" /><i className="c3" /><i className="c4" /></div>
                 <div className="op-wrap op-hero-copy">
-                    <h1>An Agentic Operating System <br />For Businesses</h1>
+                    <h1>An <span className="op-accent">Agentic</span> Operating System <br />For Businesses</h1>
                     <p>Projects, clients, ledgers, payroll and documents in one workspace, with AI that answers from your own books.</p>
                     <div className="op-hero-ctas">
                         <button type="button" className="op-btn op-btn-red op-btn-lg" onClick={getStarted}>Start Free</button>
                         <a href="#product" className="op-btn op-btn-outline op-btn-lg">Tour The Product</a>
                     </div>
+                    <ul className="op-trust">
+                        {TRUST.map(({ icon: Icon, label }) => <li key={label}><Icon size={14} /> {label}</li>)}
+                    </ul>
                 </div>
                 <div className="op-wrap op-wrap-wide"><ProductTour /></div>
             </section>
 
             <section className="op-band">
-                <div className="op-wrap op-band-inner">
-                    <p>Built for teams that bill by the project.</p>
-                    <ul>
-                        {['Design Studios', 'Architects', 'Consultancies', 'Agencies', 'Engineering Firms'].map((t) => <li key={t}>{t}</li>)}
-                    </ul>
+                <div className="op-wrap">
+                    <div className="op-facts op-reveal">
+                        {FACTS.map(([n, label, sub]) => (
+                            <div key={label} className="op-fact">
+                                <b>{n}</b>
+                                <span>{label}</span>
+                                <small>{sub}</small>
+                            </div>
+                        ))}
+                    </div>
+                    <p className="op-band-for">Built for teams that bill by the project: design studios, architects, consultancies, agencies and engineering firms.</p>
                 </div>
             </section>
 
@@ -199,9 +243,12 @@ export default function LandingPage({ onEnter }) {
                         <p>Record a payment once. It lands in the project, the client ledger, your P&amp;L and your GST report.</p>
                     </div>
                     <div className="op-bento">
-                        {FEATURES.map(({ title, body, Mini, span }) => (
-                            <article key={title} className={`op-feature ${span === 2 ? 'span-2' : ''}`}>
-                                <div className="op-feature-copy"><h3>{title}</h3><p>{body}</p></div>
+                        {FEATURES.map(({ title, body, Mini, span, href }) => (
+                            <article key={title} className={`op-feature op-reveal ${span === 2 ? 'span-2' : ''}`}>
+                                <div className="op-feature-copy">
+                                    <h3>{title}</h3><p>{body}</p>
+                                    {href && <Link to={href} className="op-more">See how it works <ArrowRight size={14} /></Link>}
+                                </div>
                                 <div className="op-feature-ui" aria-hidden="true"><Mini /></div>
                             </article>
                         ))}
@@ -214,6 +261,22 @@ export default function LandingPage({ onEnter }) {
             <WhyStory />
 
             <StepsStory steps={STEPS} />
+
+            {QUOTES.length > 0 && (
+                <section className="op-section op-section-tint" id="customers">
+                    <div className="op-wrap">
+                        <div className="op-section-head"><h2>Teams Running On Opstead</h2></div>
+                        <div className="op-quotes">
+                            {QUOTES.map(({ quote, name, role, company }) => (
+                                <figure key={name} className="op-quote op-reveal">
+                                    <blockquote>{quote}</blockquote>
+                                    <figcaption><b>{name}</b><span>{role}, {company}</span></figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
 
             <section className="op-section" id="faq">
                 <div className="op-wrap op-faq-grid">
