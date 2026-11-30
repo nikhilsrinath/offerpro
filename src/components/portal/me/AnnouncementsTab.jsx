@@ -1,7 +1,7 @@
 // AnnouncementsTab: the board, newest first with pinned notices on top.
 // Opening a notice (or "mark all read") is what clears the unread dot.
 import { useState } from 'react';
-import { Pin } from 'lucide-react';
+import { Pin, SearchX, MessageSquare } from 'lucide-react';
 import { Btn, Seg, Empty } from '../../ui/edge';
 import { useT } from '../../ui/edgeUtils';
 import { fmtLongDay } from './portalUtils';
@@ -13,7 +13,7 @@ export default function AnnouncementsTab({ notices, readIds, onOpen }) {
   const shown = filter === 'unread' ? unread : filter === 'pinned' ? notices.filter((a) => a.is_pinned) : notices;
 
   return (
-    <div style={{ display: 'grid', gap: 14, maxWidth: 860 }}>
+    <div style={{ display: 'grid', gap: 12, maxWidth: 860 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <Seg size="sm" value={filter} onChange={setFilter} options={[
           { id: 'all', label: 'All', count: notices.length },
@@ -50,7 +50,7 @@ export default function AnnouncementsTab({ notices, readIds, onOpen }) {
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, color: t.dim, whiteSpace: 'pre-wrap' }}>{a.body}</p>
           </article>
         );
-      }) : <Empty>{filter === 'all' ? 'Nothing announced yet.' : `No ${filter} announcements.`}</Empty>}
+      }) : <Empty icon={filter === 'all' ? MessageSquare : SearchX}>{filter === 'all' ? 'Nothing announced yet.' : `No ${filter} announcements.`}</Empty>}
     </div>
   );
 }

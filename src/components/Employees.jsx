@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { storageService } from '../services/storageService';
@@ -25,12 +26,18 @@ import {
 import EmployeeProjects from './people/EmployeeProjects';
 import { useEmployeeProjects } from './people/useEmployeeProjects';
 import { PhotoPortrait, Kpi } from './portal/me/portalKit';
-import { tenureLabel, daysUntilBirthday, useWindowWidth, hoursLabel } from './portal/me/portalUtils';
+import { daysUntilBirthday, useWindowWidth, hoursLabel } from './portal/me/portalUtils';
 import { initialQuery } from '../services/urlQuery';
 import PaySalaryPanel from './people/PaySalaryPanel';
+import EmployeePayments from './people/EmployeePayments';
+import EmploymentHistory from './people/EmploymentHistory';
+import { stintsFor, servedLabel } from '../shared/employment';
+import NoticeForm from './people/NoticeForm';
+import { confirmDialog } from '../services/confirm';
 import { useSection } from './financial/financeHooks';
 import { monthlySalary, hasSalary, salaryPaidIn, monthKeyOf, monthName } from '../shared/payroll';
 import { formatCurrency } from '../shared/currency.js';
+import { countOf } from '../utils/plural';
 
 const FREQ_SHORT = { Monthly: '/ mo', Yearly: '/ yr', Weekly: '/ wk', 'One-time': 'one-time' };
 const salaryLabel = (emp) => (hasSalary(emp)
@@ -207,7 +214,12 @@ function PortalAccess({ emp, orgId, onChanged }) {
 
 /* ── person sheet ─────────────────────────────────────────────────────────── */
 
-function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUserEmail, departments }) {
+/**
+ * One person's sheet. With `former` it is an ex-employee's (ExEmployees.jsx):
+ * the same profile and history, read only, with when and why they left, and
+ * Delete and Revert (`onRevert`) in place of the actions on someone current.
+ */
+export function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, onEnd, onNotice, onRevert, former = false, canSeePay, initialTab = 'overview', currentUserEmail, departments = [] }) {
     const t = useT();
     const name = getDisplayName(emp);
     const [view, setView] = useState('detail');   // detail | role_change | termination
@@ -215,9 +227,12 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
     const [busy, setBusy] = useState(false);
     const [copied, setCopied] = useState(false);
     const [accessKey, setAccessKey] = useState(0);   // remounts MemberAccess after a login changes
-    const [tab, setTab] = useState('overview');      // overview | attendance | leave | access
+    const [tab, setTab] = useState(initialTab);      // overview | attendance | leave | access | payment
     const work = useEmployeeWork(emp, orgId);
     const projects = useEmployeeProjects(emp.id);
+    // Every time they worked here (0123): tenure counts these, gaps left out.
+    const allStints = useSection('employment_stints');
+    const stints = useMemo(() => stintsFor(allStints, emp), [allStints, emp]);
 
     const winW = useWindowWidth();
     const isSelf = currentUserEmail && (emp.email || '').toLowerCase() === currentUserEmail.toLowerCase();
@@ -249,18 +264,15 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
             created_at: new Date().toISOString(),
         };
 
-        const doc = type === 'role_change'
-            ? {
-                ...common, type: 'role_change', title: `Role Change – ${name}`,
-                new_role: rc.newRole, new_department: rc.newDepartment || emp.department || '',
-                effective_date: rc.effectiveDate,
-                new_salary: rc.newSalary ? Number(rc.newSalary) : null,
-                salary_frequency: rc.salaryFrequency, message: rc.message,
-            }
-            : {
-                ...common, type: 'termination', title: `Termination Notice – ${name}`,
-                last_day: term.lastDay, message: term.message,
-            };
+        // Only a role change is issued from here; a notice of termination is
+        // written from the template in the Payment tab (NoticeForm).
+        const doc = {
+            ...common, type, title: `Role Change – ${name}`,
+            new_role: rc.newRole, new_department: rc.newDepartment || emp.department || '',
+            effective_date: rc.effectiveDate,
+            new_salary: rc.newSalary ? Number(rc.newSalary) : null,
+            salary_frequency: rc.salaryFrequency, message: rc.message,
+        };
 
         const saved = await documentStore.save(doc);
         const { url } = await createPortalLink({ orgId, documentId: saved.id, recipientEmail: emp.email });
@@ -332,34 +344,49 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
         );
     }
 
+    // Ends the employment now: they move to Ex-Employees, with the last
+    // working day as the exit date. A notice is written from the Payment tab.
+    const endNow = async () => {
+        if (!(await confirmDialog({
+            title: 'End employment',
+            message: `End ${name || 'this person'}'s employment, with ${fmtDate(term.lastDay)} as the last working day? They move to Ex-Employees now.`,
+            confirmLabel: 'End',
+        }))) return;
+        setBusy(true);
+        try {
+            await onEnd({ lastDay: term.lastDay, reason: term.message });
+        } finally {
+            setBusy(false);
+        }
+    };
+
     if (view === 'termination') {
         return (
             <Modal open onClose={onClose} title={'End employment: ' + name}
-                note="They move to Ex-Employees once they acknowledge"
-                footer={!link && (
+                note="They move to Ex-Employees as soon as you press End"
+                footer={(
                     <>
                         <Btn onClick={back}>Back</Btn>
-                        <Btn primary onClick={() => issue('termination')} disabled={busy || !term.lastDay}>
-                            {busy ? 'Preparing…' : 'Create notice'}
+                        <Btn primary onClick={endNow} disabled={busy || !term.lastDay}>
+                            {busy ? 'Ending…' : 'End'}
                         </Btn>
                     </>
                 )}>
-                {link ? sentBox('The notice') : (
-                    <>
-                        <Field required label="Last working day">
-                            <Input type="date" value={term.lastDay} onChange={(e) => setTerm({ ...term, lastDay: e.target.value })} />
-                        </Field>
-                        <div style={{ height: 13 }} />
-                        <Field label="Message" hint="Read by them, and kept on the record">
-                            <Textarea value={term.message} onChange={(e) => setTerm({ ...term, message: e.target.value })} />
-                        </Field>
-                    </>
-                )}
+                <Field required label="Last working day">
+                    <Input type="date" value={term.lastDay} onChange={(e) => setTerm({ ...term, lastDay: e.target.value })} />
+                </Field>
+                <div style={{ height: 13 }} />
+                <Field label="Reason" hint="Kept on their record in Ex-Employees">
+                    <Textarea value={term.message} onChange={(e) => setTerm({ ...term, message: e.target.value })} />
+                </Field>
             </Modal>
         );
     }
 
-    const tenure = tenureLabel(emp.startDate);
+    // Tenure is the time actually served: each stint to the day it ended (a
+    // former employee's last one to the day they left), the gaps between left out.
+    const leftOn = former ? (emp.exited_at || emp.terminated_at || null) : null;
+    const tenure = servedLabel(stints);
     const bdayIn = daysUntilBirthday(emp.date_of_birth);
     const stacked = winW < 900;
     const narrow = winW < 1180;
@@ -377,7 +404,9 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
         ['Salary', salaryLabel(emp)],
         ['Reports To', emp.supervisorName],
         ['Joined', emp.startDate && fmtDate(emp.startDate)],
-        ['Ends', emp.endDate ? fmtDate(emp.endDate) : null],
+        ['Ends', !former && emp.endDate ? fmtDate(emp.endDate) : null],
+        ['Left', leftOn && fmtDate(leftOn)],
+        ['Reason', former && (emp.termination_reason || emp.exit_reason)],
         ['Email', emp.email && <a href={`mailto:${emp.email}`} style={link2}>{emp.email}</a>],
         ['Phone', emp.phone && <a href={`tel:${emp.phone}`} style={link2}>{emp.phone}</a>],
         ['Birthday', emp.date_of_birth && (
@@ -402,7 +431,7 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
     /* ── left: who they are. Fixed on desktop: it never scrolls. ── */
     const profile = (
         <aside style={{
-            display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0,
+            display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0,
             padding: 20, boxSizing: 'border-box',
             ...(stacked ? { borderBottom: '1px solid ' + t.line } : { borderRight: '1px solid ' + t.line, overflow: 'hidden', background: t.panelAlt }),
         }}>
@@ -413,11 +442,12 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
                 <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 17, fontWeight: 500, letterSpacing: '-0.02em', color: t.text, wordBreak: 'break-word' }}>{name}</div>
                     <div style={{ fontSize: 12.5, color: t.dim, marginTop: 3 }}>{emp.role || 'No role set'}</div>
-                    {tenure && <div style={{ fontSize: 12, color: t.faint, marginTop: 3 }}>{tenure} here</div>}
+                    {tenure && <div style={{ fontSize: 12, color: t.faint, marginTop: 3 }}>{tenure} {former ? 'with the company' : 'here'}{stints.length > 1 ? ` across ${stints.length} stints` : ''}</div>}
                 </div>
             </div>
 
             <Row gap={6} wrap>
+                {former && <Status tone="down">Former Employee</Status>}
                 <Status tone={emp.user_id ? 'up' : 'mute'}>{emp.user_id ? 'Portal Active' : 'No Portal Login'}</Status>
                 {projects.current.length > 0 && <Status tone="accent">{projects.current.length} Project{projects.current.length === 1 ? '' : 's'}</Status>}
             </Row>
@@ -448,7 +478,7 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
             )}
             <Kpi label="Attendance" share={work.thisMonth.rate}
                 value={work.thisMonth.rate == null ? '-' : `${Number(work.thisMonth.rate * 100).toFixed(2)}%`}
-                note={`${work.thisMonth.daysWorked} of ${work.thisMonth.expected} days this month`} />
+                note={`${work.thisMonth.daysWorked} of ${countOf(work.thisMonth.expected, 'day', 'days')} this month`} />
             <Kpi label="Hours This Month" value={hoursLabel(work.thisMonth.minutes)} note={`${work.streak}-day streak`} />
             <Kpi label="Leave Left" value={work.balances.length ? `${work.leaveLeft}d` : '-'}
                 note={work.pending.length ? `${work.pending.length} request${work.pending.length === 1 ? '' : 's'} pending` : 'Nothing pending'} />
@@ -460,15 +490,17 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
             <PortalAccess emp={emp} orgId={orgId} onChanged={() => setAccessKey((k) => k + 1)} />
             <MemberAccess key={accessKey} email={emp.email} name={name} />
         </div>
-    ) : work.loading ? <Loading>Loading work history…</Loading>
+    ) : tab === 'payment' ? <EmployeePayments emp={emp} narrow={narrow} onNotice={onNotice} />
+        : work.loading ? <Loading>Loading work history…</Loading>
         : tab === 'attendance' ? <AttendanceSection work={work} narrow={narrow} />
             : tab === 'leave' ? <LeaveSection work={work} narrow={narrow} />
                 : (
-                    <div style={{ display: 'grid', gap: 14, minWidth: 0 }}>
+                    <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
                         <TodayStrip work={work} />
                         {kpis}
                         <EmployeeProjects data={projects} />
                         <LeaveSummary work={work} narrow={narrow} />
+                        <EmploymentHistory emp={emp} former={former} />
                         {emp.bio && (
                             <Panel title="About" pad={14}>
                                 <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.65, color: t.dim, whiteSpace: 'pre-wrap' }}>{emp.bio}</p>
@@ -483,15 +515,26 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
                 { id: 'overview', label: 'Overview' },
                 { id: 'attendance', label: 'Attendance' },
                 { id: 'leave', label: 'Leave' },
-                { id: 'access', label: 'Access' },
+                // A former employee's sign-in is dealt with in Settings → Members.
+                ...(former ? [] : [{ id: 'access', label: 'Access' }]),
+                // Pay is owner/admin-only, so the payments made to them are too.
+                ...(canSeePay ? [{ id: 'payment', label: 'Payment' }] : []),
             ]} />
         </div>
     );
 
     return (
-        <Modal open onClose={onClose} width={1200}
+        <Modal open onClose={onClose} width={1440}
             title={name || 'Employee'} note={[emp.role, emp.department].filter(Boolean).join(' · ') || undefined}
-            footer={
+            footer={former ? (
+                <>
+                    <ConfirmBtn size="md" label="Delete record" confirmLabel="Delete" title="Delete ex-employee"
+                        message={`Delete ${name || 'this person'} from the archive? This removes the record permanently and cannot be undone.`} onConfirm={() => onDelete(emp.id)} />
+                    <div style={{ flex: 1 }} />
+                    <Btn onClick={onClose}>Close</Btn>
+                    {onRevert && <Btn primary onClick={onRevert}>Revert</Btn>}
+                </>
+            ) : (
                 <>
                     {!isSelf && <ConfirmBtn size="md" label="Delete record" confirmLabel="Delete" title="Delete employee"
                         message={`Are you sure you want to delete ${name || 'this employee'} from the registry? This cannot be undone.`} onConfirm={() => onDelete(emp.id)} />}
@@ -501,7 +544,7 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
                     {onPay && <Btn variant="teal" onClick={onPay}>Pay salary</Btn>}
                     <Btn primary onClick={onEdit}>Edit details</Btn>
                 </>
-            }>
+            )}>
             {stacked ? (
                 <div style={{ margin: 0 }}>
                     {profile}
@@ -513,7 +556,7 @@ function Detail({ emp, orgId, org, onClose, onDelete, onEdit, onPay, currentUser
                 // the right column scrolls.
                 <div style={{
                     margin: 0, height: '100%', display: 'grid',
-                    gridTemplateColumns: '360px minmax(0, 1fr)', overflow: 'hidden',
+                    gridTemplateColumns: '320px minmax(0, 1fr)', overflow: 'hidden',
                 }}>
                     {profile}
                     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
@@ -550,6 +593,11 @@ export default function Employees() {
     const [addingSelf, setAddingSelf] = useState(false);
     const [editing, setEditing] = useState(null);
     const [paying, setPaying] = useState(null);
+    // The notice being written ({ emp, notice }), and the sheet tab to come back to.
+    const [noticeFor, setNoticeFor] = useState(null);
+    const [sheetTab, setSheetTab] = useState('overview');
+    // Where the table puts its Columns button: in the toolbar, beside Departments.
+    const [colSlot, setColSlot] = useState(null);
 
     // Salary is admin-only: everyone else gets no pay back, and sees no column.
     const expenses = useSection('expenses');
@@ -670,6 +718,20 @@ export default function Employees() {
         }
     };
 
+    // End: straight to Ex-Employees, the last working day as the exit date.
+    const endEmployment = async (emp, { lastDay, reason }) => {
+        try {
+            await orgStore.removeItem('employees', emp.id, {
+                exitedAt: lastDay, reason: (reason || '').trim() || 'Employment ended',
+            });
+            orgStore.refreshSection('ex_employees');
+            setSelected(null);
+            loadEmployees();
+        } catch (err) {
+            alert('Could not end the employment: ' + err.message);
+        }
+    };
+
     const deptRows = useMemo(() => departmentRows(employees, departments), [employees, departments]);
 
     const list = useMemo(() => {
@@ -700,7 +762,9 @@ export default function Employees() {
         all: employees.length,
         fulltime: employees.filter((e) => e.offerType === 'fulltime').length,
         intern: employees.filter((e) => e.offerType === 'internship' || e.offerType === 'intern').length,
-    }), [employees]);
+        joined: employees.filter((e) => String(e.startDate || '').slice(0, 7) === String(thisMonth).slice(0, 7)).length,
+        noDept: employees.filter((e) => !e.department).length,
+    }), [employees, thisMonth]);
 
     // Monthly payroll and what is still to pay this month (One-time pay is left out).
     const payroll = useMemo(() => {
@@ -719,12 +783,37 @@ export default function Employees() {
         );
     }
 
+    if (noticeFor) {
+        return (
+            <Page>
+                <NoticeForm emp={noticeFor.emp} notice={noticeFor.notice}
+                    onBack={() => { setSheetTab('payment'); setSelected(noticeFor.emp); setNoticeFor(null); }} />
+            </Page>
+        );
+    }
+
     if (loading) return <Page><Loading>Loading the registry…</Loading></Page>;
 
     return (
         <Page>
+            {/* The headline numbers first, then the filters right over the list they narrow. */}
+            {employees.length > 0 && (
+                <StatBand items={[
+                    { label: 'On the team', value: counts.all, note: counts.joined ? `${counts.joined} joined in ${monthName(thisMonth)}` : `No one new in ${monthName(thisMonth)}` },
+                    { label: 'Full-time', value: counts.fulltime, note: counts.all ? Number((counts.fulltime / counts.all) * 100).toFixed(2) + '% of the team' : undefined },
+                    { label: 'Interns', value: counts.intern, note: counts.intern ? Number((counts.intern / counts.all) * 100).toFixed(2) + '% of the team' : 'None right now' },
+                    { label: 'Departments', value: deptRows.length, note: counts.noDept ? `${counts.noDept} not in one yet` : 'Everyone is in one' },
+                    ...(payroll.canSee ? [{
+                        label: 'Monthly payroll', value: formatCurrency(payroll.total),
+                        note: payroll.due ? `${payroll.due} to pay for ${monthName(thisMonth)} · ${formatCurrency(payroll.dueAmount)}` : `Everyone paid for ${monthName(thisMonth)}`,
+                    }] : []),
+                ]} />
+            )}
+
             <Toolbar right={
                 <Row gap={8}>
+                    {/* The table's Columns button lands here, beside Departments and Add employee. */}
+                    {view === 'table' && list.length > 0 && <span ref={setColSlot} style={{ display: 'inline-flex', alignItems: 'center' }} />}
                     <Btn onClick={() => setShowDepts((v) => !v)}>{showDepts ? 'Hide departments' : 'Departments'}</Btn>
                     <Btn primary onClick={() => navigate('/company/employees/new')}>Add employee</Btn>
                 </Row>
@@ -748,24 +837,11 @@ export default function Employees() {
                 ]} />
             </Toolbar>
 
-            {employees.length > 0 && (
-                <StatBand items={[
-                    { label: 'On the team', value: counts.all },
-                    { label: 'Full-time', value: counts.fulltime, note: counts.all ? Number((counts.fulltime / counts.all) * 100).toFixed(2) + '% of the team' : undefined },
-                    { label: 'Interns', value: counts.intern },
-                    { label: 'Departments', value: deptRows.length },
-                    ...(payroll.canSee ? [{
-                        label: 'Monthly payroll', value: formatCurrency(payroll.total),
-                        note: payroll.due ? `${payroll.due} to pay for ${monthName(thisMonth)} · ${formatCurrency(payroll.dueAmount)}` : `Everyone paid for ${monthName(thisMonth)}`,
-                    }] : []),
-                ]} />
-            )}
-
             {ownerEmail && !ownerHasName && (
                 <div style={{
                     display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
                     border: '1px solid ' + t.lineStrong, borderRadius: 10,
-                    padding: '11px 13px', marginBottom: 14,
+                    padding: '11px 13px', marginBottom: 12,
                 }}>
                     <span style={{ fontSize: 12.5, color: t.dim, flex: 1, minWidth: 200 }}>
                         You are not in the registry yet. Adding yourself puts you on the org chart and in the team list.
@@ -774,7 +850,7 @@ export default function Employees() {
                 </div>
             )}
 
-            <div style={{ display: 'grid', gap: 14, gridTemplateColumns: showDepts ? 'minmax(0,1fr) 268px' : '1fr', alignItems: 'start' }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: showDepts ? 'minmax(0,1fr) 268px' : '1fr', alignItems: 'start' }}>
                 <div style={{ minWidth: 0 }}>
                     {dept && (
                         <Row gap={8} style={{ marginBottom: 10 }}>
@@ -785,24 +861,24 @@ export default function Employees() {
 
                     {list.length === 0 ? (
                         <Panel>
-                            <Empty action={employees.length === 0 ? <Btn primary onClick={() => navigate('/company/employees/new')}>Add the first employee</Btn> : undefined}>
+                            <Empty icon={Users} action={employees.length === 0 ? <Btn primary onClick={() => navigate('/company/employees/new')}>Add the first employee</Btn> : undefined}>
                                 {employees.length === 0
                                     ? 'Nobody is on the team yet. Employees added here appear on the org chart, in attendance and in leave.'
                                     : 'No one matches those filters.'}
                             </Empty>
                         </Panel>
                     ) : view === 'table' ? (
-                        <Table id="employees" cols={[
+                        <Table id="employees" pickerIn={colSlot} cols={[
                             { key: 'n', label: 'Name', always: true },
                             { key: 'id', label: 'Employee ID' },
-                            { key: 'em', label: 'Email', def: false },
+                            { key: 'em', label: 'Email' },
                             { key: 'ph', label: 'Phone', def: false },
                             { key: 'r', label: 'Role' },
                             { key: 'd', label: 'Department' },
                             { key: 'sv', label: 'Supervisor', def: false },
                             { key: 'lo', label: 'Location', def: false },
                             { key: 't', label: 'Type' },
-                            { key: 's', label: 'Started' },
+                            { key: 's', label: 'Joined' },
                             { key: 'e', label: 'Ends', def: false },
                             { key: 'pd', label: 'Paid', def: false },
                             ...(payroll.canSee ? [
@@ -821,10 +897,8 @@ export default function Employees() {
                                             <Td>
                                                 <Row gap={9}>
                                                     <Avatar name={name} size={26} photo={<EmployeePhotoFill photoPath={emp.photo_path} />} />
-                                                    <span style={{ minWidth: 0 }}>
-                                                        <span style={{ display: 'block' }}>{name || '-'}</span>
-                                                        <span style={{ display: 'block', fontSize: 11, color: t.faint, marginTop: 1 }}>{emp.email}</span>
-                                                    </span>
+                                                    {/* The name alone: the email has its own column. */}
+                                                    <span style={{ minWidth: 0 }}>{name || '-'}</span>
                                                 </Row>
                                             </Td>
                                         )}
@@ -921,10 +995,14 @@ export default function Employees() {
                 <Detail
                     emp={selected} orgId={activeOrg?.id} org={activeOrg}
                     departments={deptRows} currentUserEmail={user?.email}
-                    onClose={() => setSelected(null)}
+                    onClose={() => { setSelected(null); setSheetTab('overview'); }}
+                    initialTab={sheetTab}
+                    onEnd={(x) => endEmployment(selected, x)}
+                    onNotice={(notice) => { setNoticeFor({ emp: selected, notice }); setSelected(null); }}
                     onDelete={remove}
                     onEdit={() => { setEditing(selected); setSelected(null); }}
                     onPay={canPay(selected) ? () => { setPaying(selected); setSelected(null); } : undefined}
+                    canSeePay={payroll.canSee || ['owner', 'admin'].includes(orgStore.getRole())}
                 />
             )}
 

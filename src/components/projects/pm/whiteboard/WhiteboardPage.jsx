@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Undo2, Redo2, Download, Maximize2, Minimize2, Keyboard, CloudCheck, CloudOff, LoaderCircle, Lock } from 'lucide-react';
+import { Undo2, Redo2, Download, Maximize2, Minimize2, Keyboard, CloudCheck, CloudOff, LoaderCircle, Lock, Database } from 'lucide-react';
 import { Panel, Empty, Loading, Btn } from '../../../ui/edge';
 import { useT } from '../../../ui/edgeUtils';
 import { useToast } from '../../../shared/Toast';
@@ -512,7 +512,7 @@ export default function WhiteboardPage({ project }) {
 
     // ── Rendering ────────────────────────────────────────────────────────────
     if (status === 'loading') return <Panel><Loading>Loading the whiteboard…</Loading></Panel>;
-    if (status === 'missing') return <Panel><Empty>The whiteboard is not set up on this workspace yet. It needs database migration 0111.</Empty></Panel>;
+    if (status === 'missing') return <Panel><Empty icon={Database}>The whiteboard is not set up on this workspace yet. It needs database migration 0111.</Empty></Panel>;
     if (status === 'error') return <Panel><Empty action={<Btn onClick={() => { setStatus('loading'); load(); }}>Try Again</Btn>}>{loadError}</Empty></Panel>;
 
     const nameOf = (userId) => team.employees.find((x) => x.user_id && x.user_id === userId)?.name || '';
@@ -621,7 +621,7 @@ export default function WhiteboardPage({ project }) {
                 onFit={() => fit()} mapOn={mapOn} onMap={() => setMapOn((x) => !x)} />
 
             {items.length === 0 && !draft && (
-                <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
+                <div className="wb-hint" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
                     <div style={{ textAlign: 'center', maxWidth: 360, color: '#5B6675' }}>
                         <div style={{ fontSize: 15, fontWeight: 600, color: '#14293E', marginBottom: 6 }}>
                             {readOnly ? 'Nothing on this board yet' : 'Start the board'}

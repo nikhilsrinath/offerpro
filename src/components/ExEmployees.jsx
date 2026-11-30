@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useOrg } from '../context/OrgContext';
 import { orgStore } from '../services/orgStore';
@@ -5,11 +6,16 @@ import { listMembers } from '../services/permissionService';
 import { DEPT_PALETTE } from './TeamHierarchy';
 import {
     Page, Toolbar, Panel, Row, Btn, Search, Table, Tr, Td, Avatar, Status,
-    StatBand, Breakdown, Empty, Loading, Modal, Muted,
+    StatBand, Breakdown, Empty, Loading, Muted, Modal, Field, Input,
 } from './ui/edge';
 import { useT, fmtDate } from './ui/edgeUtils';
 import { confirmDialog } from '../services/confirm';
 import { useToast } from './shared/Toast';
+import { useAuth } from '../context/AuthContext';
+import { Detail } from './Employees';
+import { hasSalary } from '../shared/payroll';
+import { useSection } from './financial/financeHooks';
+import { stintsFor, servedSpan, dayAfter } from '../shared/employment';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Ex-employees.
@@ -19,12 +25,6 @@ import { useToast } from './shared/Toast';
    want. The one live question, can they still sign in, is a status word on
    the row rather than a shield icon whose colour you have to interpret.
    ══════════════════════════════════════════════════════════════════════════ */
-
-const TYPE_LABEL = {
-    fulltime: 'Full-time', parttime: 'Part-time',
-    internship: 'Intern', intern: 'Intern',
-    contract: 'Contract', collaboration: 'Collaborator',
-};
 
 function getDisplayName(emp) {
     if (emp.studentName) return emp.studentName;
@@ -36,12 +36,15 @@ function getDisplayName(emp) {
 
 const leftOn = (e) => e.terminated_at || e.archived_at || e.exited_at || null;
 
-/** Tenure as a person would say it, not as a date range. */
-function tenure(emp) {
+/** Tenure as a person would say it, not as a date range. Someone who worked
+ *  here more than once (employment_stints, 0123) counts each stint, not the gap. */
+function tenure(emp, stints = []) {
+    const own = stintsFor(stints, emp);
     const from = emp.startDate || emp.start_date || emp.created_at;
     const to = leftOn(emp);
-    if (!from || !to) return '-';
-    const months = Math.max(0, Math.round((new Date(to) - new Date(from)) / (1000 * 60 * 60 * 24 * 30.44)));
+    if (own.length < 2 && (!from || !to)) return '-';
+    const months = own.length > 1 ? servedSpan(own).months
+        : Math.max(0, Math.round((new Date(to) - new Date(from)) / (1000 * 60 * 60 * 24 * 30.44)));
     if (months < 1) return 'Under a month';
     if (months < 12) return months + (months === 1 ? ' month' : ' months');
     const y = Math.floor(months / 12);
@@ -59,6 +62,7 @@ export default function ExEmployees() {
     const t = useT();
     const toast = useToast();
     const { activeOrg } = useOrg();
+    const { user } = useAuth();
     const [people, setPeople] = useState([]);
     // Null means "not known": listMembers is admin-only, so a member viewing
     // this page gets no claim about anyone's access rather than a wrong one.
@@ -66,6 +70,10 @@ export default function ExEmployees() {
     const [loading, setLoading] = useState(true);
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(null);
+    const stints = useSection('employment_stints');
+    // Revert asks when they rejoined: { emp, date }. No date undoes the exit.
+    const [revertFor, setRevertFor] = useState(null);
+    const [reverting, setReverting] = useState(false);
 
     useEffect(() => {
         if (!activeOrg?.id) return undefined;
@@ -111,11 +119,38 @@ export default function ExEmployees() {
         return Object.entries(m).map(([label, value]) => ({ label, value, color: deptColor(label) }));
     }, [people]);
 
+    // Revert: they join again on their own record (same ID, history and
+    // payments), back on the registry. Pay and projects stay as they were.
+    // With a Rejoined On date it is a new stint, and the one they left stays
+    // in their Employment History; without one the exit is undone, as if it
+    // never happened.
+    const revert = (emp) => setRevertFor({ emp, date: '' });
+    const firstRejoin = revertFor ? dayAfter(leftOn(revertFor.emp)) : '';
+    const rejoinProblem = revertFor?.date && firstRejoin && revertFor.date < firstRejoin
+        ? `They left on ${fmtDate(leftOn(revertFor.emp))}: they can rejoin from the day after.` : '';
+    const doRevert = async () => {
+        const { emp, date } = revertFor;
+        const name = getDisplayName(emp) || 'this person';
+        setReverting(true);
+        try {
+            await orgStore.rejoinEmployee(emp.id, date ? { startDate: date } : {});
+            orgStore.refreshSection('employment_stints').catch(() => {});
+            setRevertFor(null);
+            setSelected(null);
+            toast(`${name} is back on the team`, 'success');
+        } catch (err) {
+            toast(`Could not revert ${name}: ${err.message}`, 'error');
+        } finally {
+            setReverting(false);
+        }
+    };
+
     // Deleting removes the record for good. A person other records still point
     // at (their documents, tasks) is refused by the database, and says so.
-    const remove = async (emp) => {
+    // `confirmed`: the sheet's Delete has asked already.
+    const remove = async (emp, confirmed = false) => {
         const name = getDisplayName(emp) || 'this person';
-        if (!(await confirmDialog({
+        if (!confirmed && !(await confirmDialog({
             title: 'Delete ex-employee',
             message: `Delete ${name} from the archive? This removes the record permanently and cannot be undone.`,
         }))) return;
@@ -125,6 +160,37 @@ export default function ExEmployees() {
             toast(`${name} deleted`, 'success');
         } catch (err) {
             toast(`Could not delete ${name}: ${err.message}`, 'error');
+        }
+    };
+
+    // An owner or admin may change someone's Employee ID (0102), here as on a
+    // current employee's form: to put past hires in joining order, once.
+    const canSetId = ['owner', 'admin'].includes(orgStore.getRole());
+    const [codeFor, setCodeFor] = useState(null);
+    const [code, setCode] = useState('');
+    const [codeError, setCodeError] = useState('');
+    const [codeSaving, setCodeSaving] = useState(false);
+    const openCode = (emp) => { setCodeFor(emp); setCode(emp.employee_code || ''); setCodeError(''); };
+    const saveCode = async () => {
+        const value = code.trim();
+        if (!value) { setCodeError('Enter an Employee ID.'); return; }
+        if (value === (codeFor.employee_code || '')) { setCodeFor(null); return; }
+        const lower = value.toLowerCase();
+        const taken = [...orgStore.getSectionAsList('employees'), ...orgStore.getSectionAsList('ex_employees')]
+            .find((e) => e.id !== codeFor.id && (e.employee_code || '').toLowerCase() === lower);
+        if (taken) {
+            setCodeError(`${getDisplayName(taken) || 'Someone'}${taken.exited_at ? ' (ex-employee)' : ''} already has ${taken.employee_code}. Give them another ID first.`);
+            return;
+        }
+        setCodeSaving(true);
+        try {
+            await orgStore.setEmployeeCode(codeFor.id, value);
+            toast(`${getDisplayName(codeFor) || 'Their'} Employee ID is now ${value}`, 'success');
+            setCodeFor(null);
+        } catch (err) {
+            setCodeError(err.message || 'Could not change the Employee ID.');
+        } finally {
+            setCodeSaving(false);
         }
     };
 
@@ -156,20 +222,20 @@ export default function ExEmployees() {
             {stats.stillIn ? (
                 <div style={{
                     border: '1px solid ' + t.lineStrong, borderRadius: 10,
-                    padding: '11px 13px', marginBottom: 14, fontSize: 12.5, color: t.dim, lineHeight: 1.7,
+                    padding: '11px 13px', marginBottom: 12, fontSize: 12.5, color: t.dim, lineHeight: 1.7,
                 }}>
                     {stats.stillIn} {stats.stillIn === 1 ? 'person' : 'people'} in this archive still hold a
                     membership and can sign in. Remove their access from Settings → Members.
                 </div>
             ) : null}
 
-            <div style={{ display: 'grid', gap: 14, gridTemplateColumns: byDept.length > 1 ? 'minmax(0,1fr) 258px' : '1fr', alignItems: 'start' }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: byDept.length > 1 ? 'minmax(0,1fr) 258px' : '1fr', alignItems: 'start' }}>
                 <div style={{ minWidth: 0 }}>
                     {list.length === 0 ? (
                         <Panel>
-                            <Empty>
+                            <Empty icon={Users}>
                                 {people.length === 0
-                                    ? 'Nobody has left yet. People arrive here once a termination notice is acknowledged. Nothing is deleted.'
+                                    ? 'Nobody has left yet. People arrive here once their employment is ended. Nothing is deleted, and Revert brings them back.'
                                     : 'Nobody matches that search.'}
                             </Empty>
                         </Panel>
@@ -177,12 +243,13 @@ export default function ExEmployees() {
                         <Table cols={[
                             { key: 'n', label: 'Name' },
                             { key: 'i', label: 'Employee ID' },
+                            { key: 'e', label: 'Email' },
                             { key: 'r', label: 'Role' },
                             { key: 'd', label: 'Department' },
                             { key: 't', label: 'Tenure' },
                             { key: 'l', label: 'Left' },
                             { key: 'a', label: 'Access' },
-                            { key: 'x', label: '', align: 'right', width: 150 },
+                            { key: 'x', label: '', align: 'right', width: canSetId ? 300 : 214 },
                         ]}>
                             {list.map((emp) => {
                                 const name = getDisplayName(emp);
@@ -192,13 +259,12 @@ export default function ExEmployees() {
                                         <Td>
                                             <Row gap={9}>
                                                 <Avatar name={name} size={26} />
-                                                <span style={{ minWidth: 0 }}>
-                                                    <span style={{ display: 'block' }}>{name || '-'}</span>
-                                                    <span style={{ display: 'block', fontSize: 11, color: t.faint, marginTop: 1 }}>{emp.email}</span>
-                                                </span>
+                                                {/* The name alone: the email has its own column, as in the Registry. */}
+                                                <span style={{ minWidth: 0 }}>{name || '-'}</span>
                                             </Row>
                                         </Td>
                                         <Td muted nowrap>{emp.employee_code || '-'}</Td>
+                                        <Td muted nowrap>{emp.email || '-'}</Td>
                                         <Td muted nowrap>{emp.role || '-'}</Td>
                                         <Td nowrap>
                                             {emp.department ? (
@@ -208,12 +274,17 @@ export default function ExEmployees() {
                                                 </Row>
                                             ) : <span style={{ color: t.ghost }}>-</span>}
                                         </Td>
-                                        <Td muted nowrap>{tenure(emp)}</Td>
+                                        <Td muted nowrap>{tenure(emp, stints)}</Td>
                                         <Td muted nowrap>{fmtDate(leftOn(emp))}</Td>
                                         <Td nowrap>{a ? <Status tone={a.tone}>{a.label}</Status> : <span style={{ color: t.ghost }}>-</span>}</Td>
                                         <Td align="right">
                                             <Row gap={6} style={{ justifyContent: 'flex-end' }}>
                                                 <Btn size="sm" onClick={(e) => { e.stopPropagation(); setSelected(emp); }}>Open</Btn>
+                                                {canSetId && (
+                                                    <Btn size="sm" aria-label={`Change Employee ID of ${name || 'ex-employee'}`}
+                                                        onClick={(e) => { e.stopPropagation(); openCode(emp); }}>Change ID</Btn>
+                                                )}
+                                                <Btn size="sm" onClick={(e) => { e.stopPropagation(); revert(emp); }}>Revert</Btn>
                                                 <Btn size="sm" aria-label={`Delete ${name || 'ex-employee'}`}
                                                     onClick={(e) => { e.stopPropagation(); remove(emp); }}>Delete</Btn>
                                             </Row>
@@ -232,39 +303,48 @@ export default function ExEmployees() {
                 )}
             </div>
 
+            {/* The same sheet as a current employee's, read only, with Revert. */}
             {selected && (
-                <Modal open onClose={() => setSelected(null)}
-                    title={getDisplayName(selected) || 'Former employee'}
-                    note={[selected.role, selected.department].filter(Boolean).join(' · ') || undefined}
-                    footer={<Row gap={8}><Btn onClick={() => remove(selected)}>Delete</Btn><Btn primary onClick={() => setSelected(null)}>Close</Btn></Row>}>
-                    <div style={{ border: '1px solid ' + t.line, borderRadius: 10, overflow: 'hidden' }}>
-                        {[
-                            ['Employee ID', selected.employee_code],
-                            ['Email', selected.email],
-                            ['Phone', selected.phone],
-                            ['Employment', TYPE_LABEL[selected.offerType] || null],
-                            ['Started', selected.startDate || selected.start_date ? fmtDate(selected.startDate || selected.start_date) : null],
-                            ['Last day', leftOn(selected) ? fmtDate(leftOn(selected)) : null],
-                            ['Tenure', tenure(selected)],
-                            ['Reported to', selected.supervisorName],
-                            ['Reason', selected.termination_reason || selected.exit_reason],
-                        ].filter(([, v]) => v && v !== '-').map(([k, v], i) => (
-                            <div key={k} style={{
-                                display: 'flex', gap: 12, padding: '9px 13px',
-                                borderTop: i ? '1px solid ' + t.lineSoft : 'none',
-                            }}>
-                                <span style={{ width: 98, flexShrink: 0, fontSize: 10.5, letterSpacing: '0.09em', color: t.faint, paddingTop: 2 }}>
-                                    {k.toUpperCase()}
-                                </span>
-                                <span style={{ fontSize: 13, color: t.text, minWidth: 0, wordBreak: 'break-word' }}>{v}</span>
-                            </div>
-                        ))}
-                    </div>
-                    {access(selected)?.tone === 'down' && (
-                        <p style={{ margin: '13px 0 0', fontSize: 12, color: t.down, lineHeight: 1.7 }}>
-                            This person still holds a membership and can sign in. Remove it from Settings → Members.
-                        </p>
-                    )}
+                <Detail former emp={selected} orgId={activeOrg?.id} org={activeOrg}
+                    currentUserEmail={user?.email}
+                    canSeePay={hasSalary(selected) || ['owner', 'admin'].includes(orgStore.getRole())}
+                    onClose={() => setSelected(null)}
+                    onDelete={() => remove(selected, true)}
+                    onRevert={() => revert(selected)} />
+            )}
+
+            {revertFor && (
+                <Modal open compact onClose={() => setRevertFor(null)} width={480} title="Revert to employee"
+                    note={getDisplayName(revertFor.emp)}
+                    footer={(
+                        <Row gap={8} style={{ justifyContent: 'flex-end' }}>
+                            <Btn onClick={() => setRevertFor(null)}>Cancel</Btn>
+                            <Btn primary onClick={doRevert} disabled={reverting || !!rejoinProblem}>{reverting ? 'Reverting…' : 'Revert'}</Btn>
+                        </Row>
+                    )}>
+                    <Field label="Rejoined On" hint={rejoinProblem || (revertFor.date
+                        ? `A new stint from this date. Their time here until ${fmtDate(leftOn(revertFor.emp))} stays in their Employment History.`
+                        : 'Leave empty if ending their employment was a mistake: their exit date and reason are cleared, as if they never left.')}>
+                        <Input type="date" value={revertFor.date} min={firstRejoin || undefined}
+                            onChange={(e) => setRevertFor({ ...revertFor, date: e.target.value })} />
+                    </Field>
+                </Modal>
+            )}
+
+            {codeFor && (
+                <Modal open compact onClose={() => setCodeFor(null)} width={480} title="Change Employee ID"
+                    note={getDisplayName(codeFor)}
+                    footer={(
+                        <Row gap={8} style={{ justifyContent: 'flex-end' }}>
+                            <Btn onClick={() => setCodeFor(null)}>Cancel</Btn>
+                            <Btn primary onClick={saveCode} disabled={codeSaving}>{codeSaving ? 'Saving…' : 'Save'}</Btn>
+                        </Row>
+                    )}>
+                    <Field label="Employee ID" hint={codeError ? undefined : 'Must be unique. Changes wherever their ID is shown.'}>
+                        <Input value={code} autoFocus onChange={(e) => { setCode(e.target.value); setCodeError(''); }}
+                            onKeyDown={(e) => { if (e.key === 'Enter') saveCode(); }} />
+                    </Field>
+                    {codeError && <div style={{ fontSize: 12, color: t.down, marginTop: 8 }}>{codeError}</div>}
                 </Modal>
             )}
         </Page>

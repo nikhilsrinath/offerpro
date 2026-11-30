@@ -11,6 +11,7 @@
 
 import { projectSectionPath } from '../projects/projectPaths';
 import { currencySymbol, currencyLocale } from '../../shared/currency.js';
+import { countOf } from '../../utils/plural.js';
 
 const day = (v) => (v ? String(v).slice(0, 10) : '');
 const num = (v) => Number(v) || 0;
@@ -45,7 +46,7 @@ export function ago(ts, now = new Date()) {
 
 const fmtDay = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-const late = (n) => (n === 1 ? '1 day late' : `${n} days late`);
+const late = (n) => (n === 1 ? '1 day late' : `${countOf(n, 'day', 'days')} late`);
 
 const CLOSED_PROJECT = new Set(['completed', 'cancelled']);
 const OPEN_MILESTONE = new Set(['pending', 'in_progress']);
@@ -128,7 +129,7 @@ export function buildToday(src) {
         })),
         ...lateBills.map((b) => ({
             id: 'bill-' + b.id, kind: 'bill', tone: 'warn',
-            title: b.vendor, sub: `${b.number ? 'Bill ' + b.number + ' · ' : ''}${daysBetween(b.due, today)} days past due`,
+            title: b.vendor, sub: `${b.number ? 'Bill ' + b.number + ' · ' : ''}${countOf(daysBetween(b.due, today), 'day', 'days')} past due`,
             value: inr(b.left), to: '/financials/general-ledger',
         })),
         ...lateMilestones.map((m) => ({
@@ -171,7 +172,7 @@ export function buildToday(src) {
         },
         submittedHours.length && {
             id: 'timesheets', kind: 'timesheet', count: submittedHours.length,
-            title: `${Math.round(submittedHours.reduce((a, e) => a + num(e.minutes), 0) / 60)} hours to approve`,
+            title: `${countOf(Math.round(submittedHours.reduce((a, e) => a + num(e.minutes), 0) / 60), 'hour', 'hours')} to approve`,
             sub: plural(submittedHours.length, 'timesheet entry', 'timesheet entries') + ' submitted',
             to: '/projects/timesheets', action: 'Approve',
         },
@@ -229,7 +230,7 @@ export function buildToday(src) {
                 : 'Settled invoices and income',
         },
         money?.paidCount > 0 && {
-            id: 'paid', title: `${money.paidCount} of ${money.invoiceCount} invoices settled`,
+            id: 'paid', title: `${money.paidCount} of ${countOf(money.invoiceCount, 'invoice', 'invoices')} settled`,
             sub: `${Number(money.settled).toFixed(2)}% of everything invoiced is paid`,
         },
         won > 0 && { id: 'won', title: plural(won, 'deal') + ' won', sub: pipeline.winRate != null ? `${Number(pipeline.winRate).toFixed(2)}% win rate on decided leads` : 'On the CRM board' },
@@ -246,7 +247,7 @@ export function buildToday(src) {
     if (off) add({ id: 'p-prj', title: `Get ${off.name || off.code} back on track`, why: (off.health === 'off_track' ? 'Off track' : 'At risk') + (off.health_reasons?.length ? ': ' + off.health_reasons[0] : ''), to: `/projects/${off.project_id}` });
     if (decisions.length) add({ id: 'p-dec', title: `Clear ${plural(decisions.reduce((a, d) => a + d.count, 0), 'item')} waiting on you`, why: decisions.map((d) => d.title).join(' · '), to: decisions[0].to });
     const topBill = lateBills[0];
-    if (topBill) add({ id: 'p-bill', title: `Pay ${topBill.vendor} ${inr(topBill.left)}`, why: `${daysBetween(topBill.due, today)} days past the bill's due date`, to: '/financials/general-ledger' });
+    if (topBill) add({ id: 'p-bill', title: `Pay ${topBill.vendor} ${inr(topBill.left)}`, why: `${countOf(daysBetween(topBill.due, today), 'day', 'days')} past the bill's due date`, to: '/financials/general-ledger' });
     if (lateTasks.length) add({ id: 'p-task', title: `Close ${plural(lateTasks.length, 'overdue task')}`, why: day(lateTasks[0].deadline) ? `The oldest was due ${fmtDay(day(lateTasks[0].deadline))}` : 'Marked overdue', to: '/projects/tasks' });
     if (todayTasks.length) add({ id: 'p-today', title: `Finish ${plural(todayTasks.length, 'task')} due today`, why: todayTasks.slice(0, 2).map((x) => x.title).join(', '), to: '/projects/tasks' });
 

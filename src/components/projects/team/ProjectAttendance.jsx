@@ -1,7 +1,8 @@
+import { CircleCheck, Users } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Panel, Row, Btn, Seg, Select, Field, Input, Textarea, Table, Tr, Td, Avatar, Status,
-    Empty, Loading, Modal,
+    Empty, Loading, Modal, TableBar, TableTitle,
 } from '../../ui/edge';
 import { useT, MONO, fmtDate } from '../../ui/edgeUtils';
 import { useToast } from '../../shared/Toast';
@@ -28,7 +29,8 @@ import HubLeave from '../../people/LeaveRequests';
    unmarked working day; Saturday and Sunday are weekends unless marked.
    ══════════════════════════════════════════════════════════════════════════ */
 
-const TONE = { approved: 'up', rejected: 'down', pending: 'neutral', cancelled: 'mute' };
+// Waiting on a decision is amber, as everywhere (ui/edge Status).
+const TONE = { approved: 'up', rejected: 'down', pending: 'warn', cancelled: 'mute' };
 const tint = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 
 const monthOf = (day) => day.slice(0, 7);
@@ -82,7 +84,7 @@ export default function ProjectAttendance({ project, onOpen }) {
     if (!team.people.length) {
         return (
             <Panel>
-                <Empty action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
+                <Empty icon={Users} action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
                     No one is on this project yet. Attendance and leave show here for each person on the team.
                 </Empty>
             </Panel>
@@ -90,7 +92,7 @@ export default function ProjectAttendance({ project, onOpen }) {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <Seg value={view} onChange={setView} label="Attendance" options={[
                 { id: 'sheet', label: 'Attendance' },
                 { id: 'leave', label: 'Leave' },
@@ -156,7 +158,7 @@ function LegacyProjectAttendance({ project, onOpen }) {
     if (!team.people.length) {
         return (
             <Panel>
-                <Empty action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
+                <Empty icon={Users} action={onOpen && <Btn primary onClick={() => onOpen('team')}>Add team members</Btn>}>
                     No one is on this project yet. Attendance and leave show here for each person on the team.
                 </Empty>
             </Panel>
@@ -164,7 +166,7 @@ function LegacyProjectAttendance({ project, onOpen }) {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <Seg value={view} onChange={setView} label="Attendance view" options={[
                 { id: 'day', label: 'Day' },
                 { id: 'month', label: 'Month' },
@@ -270,7 +272,7 @@ function DayView({ people, orgId, day, setDay, canMark, requests, typeById, stam
             {loading && !Object.keys(rows).length ? <Loading>Loading…</Loading> : error ? (
                 <Empty action={<Btn onClick={load}>Try again</Btn>}>{error}</Empty>
             ) : onDay.length === 0 ? (
-                <Empty>No one is on the project on this day.</Empty>
+                <Empty icon={Users}>No one is on the project on this day.</Empty>
             ) : onDay.map((p) => {
                 const row = rows[p.id];
                 const lv = !row && approvedLeave(p.id);
@@ -395,7 +397,7 @@ function MonthView({ people, orgId, month, setMonth, stamp, requests, typeById, 
 
             {error ? <Empty action={<Btn onClick={load}>Try again</Btn>}>{error}</Empty>
                 : !rows ? <Loading>Loading {monthLabel(month)}…</Loading>
-                    : shown.length === 0 ? <Empty>No one was on the project in {monthLabel(month)}.</Empty> : (
+                    : shown.length === 0 ? <Empty icon={Users}>No one was on the project in {monthLabel(month)}.</Empty> : (
                         <div className="edge-scroll" tabIndex={0} aria-label={`Attendance for ${monthLabel(month)}, scrollable`}
                             style={{ overflow: 'auto', maxHeight: 'min(70vh, 640px)' }}>
                             <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontFamily: MONO, minWidth: '100%' }}>
@@ -514,28 +516,36 @@ function LeaveRequests({ people, team, requests, types, typeById, canDecide, org
     const canApplyForOthers = orgStore.can('leave_requests', 'create');
     const canApply = meOnTeam || canApplyForOthers;
 
+    const lead = (
+        <>
+            <TableTitle note="for the people on this project">Leave requests</TableTitle>
+            <Seg size="sm" value={tab} onChange={setTab} label="Requests" options={[
+                { id: 'pending', label: 'Pending', count: counts.pending },
+                { id: 'approved', label: 'Approved', count: counts.approved },
+                { id: 'rejected', label: 'Rejected', count: counts.rejected },
+            ]} />
+        </>
+    );
+    const applyBtn = canApply && <Btn primary onClick={() => setApplying(true)}>Apply for leave</Btn>;
+
     const act = async (id, fn, ok) => {
         setBusyId(id);
         try { await fn(); toast(ok, 'success'); onChanged(); } catch (e) { toast(teamError(e), 'error'); } finally { setBusyId(''); }
     };
 
     return (
-        <Panel title="Leave requests" note="for the people on this project"
-            actions={canApply && <Btn size="sm" primary onClick={() => setApplying(true)}>Apply for leave</Btn>}>
-            <div style={{ padding: '10px 13px', borderBottom: '1px solid ' + t.lineSoft }}>
-                <Seg size="sm" value={tab} onChange={setTab} label="Requests" options={[
-                    { id: 'pending', label: 'Pending', count: counts.pending },
-                    { id: 'approved', label: 'Approved', count: counts.approved },
-                    { id: 'rejected', label: 'Rejected', count: counts.rejected },
-                ]} />
-            </div>
+        <div>
             {shown.length === 0 ? (
-                <Empty action={tab === 'pending' && canApply && <Btn onClick={() => setApplying(true)}>Apply for leave</Btn>}>
-                    {tab === 'pending' ? 'Nothing is waiting for a decision.' : `No ${tab} requests over these dates.`}
-                </Empty>
+                <>
+                    <TableBar lead={lead} actions={applyBtn} />
+                    <Panel>
+                        <Empty icon={CircleCheck} done action={tab === 'pending' && canApply && <Btn onClick={() => setApplying(true)}>Apply for leave</Btn>}>
+                            {tab === 'pending' ? 'Nothing is waiting for a decision.' : `No ${tab} requests over these dates.`}
+                        </Empty>
+                    </Panel>
+                </>
             ) : (
-                <div style={{ padding: 12 }}>
-                    <Table cols={[
+                    <Table lead={lead} actions={applyBtn} cols={[
                         { key: 'p', label: 'Member' }, { key: 'ty', label: 'Type' }, { key: 'd', label: 'Dates' },
                         { key: 'n', label: 'Days', align: 'right' }, { key: 'r', label: 'Reason' }, { key: 's', label: 'Status' },
                         { key: 'x', label: '', align: 'right' },
@@ -578,7 +588,6 @@ function LeaveRequests({ people, team, requests, types, typeById, canDecide, org
                             );
                         })}
                     </Table>
-                </div>
             )}
 
             {rejecting && (
@@ -601,7 +610,7 @@ function LeaveRequests({ people, team, requests, types, typeById, canDecide, org
                 <ApplyLeave orgId={orgId} people={people} team={team} types={types} requests={requests}
                     forOthers={canApplyForOthers} onClose={() => setApplying(false)} onDone={() => { setApplying(false); setTab('pending'); onChanged(); }} />
             )}
-        </Panel>
+        </div>
     );
 }
 

@@ -1,3 +1,4 @@
+import { countOf } from '../../utils/plural.js';
 // How a card reads as text, spoken on a call, copied into a shared
 // transcript, and sent back to the agent as the conversation so far.
 
@@ -10,7 +11,7 @@ export function cardLine(card) {
     if (card.status === 'expired') return `Expired: ${card.title}. Nothing was changed.`;
     if (card.status === 'failed') return `Failed: ${card.title}. ${card.error || ''}`.trim();
     const diff = (card.diff || []).map((d) => `${d.label} ${d.from} → ${d.to}`).join('; ');
-    const items = card.items?.length ? `${card.items.length} items` : '';
+    const items = card.items?.length ? `${countOf(card.items.length, 'item', 'items')}` : '';
     return `Proposed: ${card.title}${card.target ? ` · ${card.target.label}` : ''}${diff ? ` (${diff})` : items ? ` (${items})` : ''}. Not done until confirmed.`;
 }
 

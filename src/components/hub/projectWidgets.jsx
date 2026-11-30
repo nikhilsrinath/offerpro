@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { WidgetEmpty as Empty, LinkBtn, Value, Duo, Bar, Meter } from './widgets';
+import { CircleCheck, FolderKanban, ListChecks, Lock, Receipt, Users, Wallet } from 'lucide-react';
 import { inr, inrShort } from './format';
 import { orgStore } from '../../services/orgStore';
 import { portfolio, employeeAllocation, canSeeFinancials } from '../../services/projectService';
 import { usePreview, PREVIEW_PROJECTS } from './previewData';
 import { projectSectionPath } from '../projects/projectPaths';
 import { projectRef } from '../projects/projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* Project widgets for the hub, its default board. Each one fetches what it
    needs through the permission-checked RPCs and shows a locked state when the
@@ -50,7 +52,7 @@ function usePortfolio() {
     return preview ? PREVIEW_PROJECTS.portfolio : rows;
 }
 
-const Locked = () => <Empty>Not visible to your role.</Empty>;
+const Locked = () => <Empty icon={Lock}>Not visible to your role.</Empty>;
 const open = (r) => r.status !== 'completed' && r.status !== 'cancelled';
 
 export function ProjectsHealth({ nav, size }) {
@@ -59,7 +61,7 @@ export function ProjectsHealth({ nav, size }) {
     if (!can('projects', 'view')) return <Locked />;
     if (!rows) return <Empty>Loading…</Empty>;
     const live = rows.filter(open);
-    if (!live.length) return <Empty action={<LinkBtn onClick={() => nav('/projects')}>Projects</LinkBtn>}>No open projects.</Empty>;
+    if (!live.length) return <Empty icon={FolderKanban} action={<LinkBtn onClick={() => nav('/projects')}>Projects</LinkBtn>}>No open projects.</Empty>;
     const count = (h) => live.filter((r) => r.health === h).length;
     const on = count('on_track');
     const risk = count('at_risk');
@@ -103,7 +105,7 @@ export function ProjectMargin({ nav, size }) {
     if (!rows) return <Empty>Loading…</Empty>;
     const withMoney = rows.filter((r) => r.net_margin != null && Number(r.revenue_invoiced) > 0)
         .sort((a, b) => Number(b.net_margin) - Number(a.net_margin));
-    if (!withMoney.length) return <Empty>No invoiced projects yet.</Empty>;
+    if (!withMoney.length) return <Empty icon={Receipt}>No invoiced projects yet.</Empty>;
     const n = size === 'lg' ? 6 : 3;
     // Best first, and always the worst last.
     const pick = withMoney.length <= n ? withMoney : [...withMoney.slice(0, n - 1), ...withMoney.slice(-1)];
@@ -138,13 +140,13 @@ export function TeamUtilisation({ nav, size }) {
     }, [allowed, preview]);
     if (!allowed) return <Locked />;
     if (!rows) return <Empty>Loading…</Empty>;
-    if (!rows.length) return <Empty>No one to show.</Empty>;
+    if (!rows.length) return <Empty icon={Users}>No one to show.</Empty>;
     const over = rows.filter((r) => Number(r.total_pct) > 100);
     const under = rows.filter((r) => Number(r.total_pct) < 50);
     const stat = (
         <>
             <Value size={size} neg={over.length > 0} unit=" over">{over.length}</Value>
-            <div className="w-cap">{under.length} under half · {rows.length} people</div>
+            <div className="w-cap">{under.length} under half · {countOf(rows.length, 'person', 'people')}</div>
         </>
     );
     if (size === 'sm') return stat;
@@ -177,7 +179,7 @@ export function ProjectsList({ nav, size }) {
     if (!rows) return <Empty>Loading…</Empty>;
     const live = rows.filter(open);
     const newBtn = can('projects', 'create') ? <LinkBtn onClick={() => nav('/projects/new')}>New Project</LinkBtn> : null;
-    if (!live.length) return <Empty action={newBtn}>No open projects yet.</Empty>;
+    if (!live.length) return <Empty icon={FolderKanban} action={newBtn}>No open projects yet.</Empty>;
     const by = (id) => live.filter((r) => r.status === id).length;
     const stat = (
         <>
@@ -216,7 +218,7 @@ export function ProjectBudget({ nav, size }) {
     if (!rows) return <Empty>Loading…</Empty>;
     const budgeted = rows.filter((r) => open(r) && Number(r.budget_total) > 0 && r.budget_burn_pct != null)
         .sort((a, b) => Number(b.budget_burn_pct) - Number(a.budget_burn_pct));
-    if (!budgeted.length) return <Empty>No project budgets set.</Empty>;
+    if (!budgeted.length) return <Empty icon={Wallet}>No project budgets set.</Empty>;
     const over = budgeted.filter((r) => Number(r.budget_burn_pct) > 100).length;
     const spent = budgeted.reduce((a, r) => a + Number(r.cost_to_date || 0), 0);
     const budget = budgeted.reduce((a, r) => a + Number(r.budget_total || 0), 0);
@@ -254,7 +256,7 @@ export function ProjectBilling({ nav, size }) {
     const unbilled = sum('unbilled_value');
     const owed = sum('outstanding_receivable');
     const late = sum('overdue_receivable');
-    if (!unbilled && !owed && !sum('revenue_invoiced')) return <Empty>No project billing yet.</Empty>;
+    if (!unbilled && !owed && !sum('revenue_invoiced')) return <Empty icon={Receipt}>No project billing yet.</Empty>;
     const stat = (
         <>
             <Value size={size}>{inrShort(unbilled)}</Value>
@@ -273,7 +275,7 @@ export function ProjectBilling({ nav, size }) {
                     label={`${r.name}: ${inr(r.unbilled_value)} unbilled, ${inr(r.outstanding_receivable)} owed`} />
             ))}
         </div>
-    ) : <Empty>Everything billed and paid.</Empty>;
+    ) : <Empty icon={CircleCheck} done>Everything billed and paid.</Empty>;
     if (size === 'md') return <Duo stat={stat}>{bars}</Duo>;
     return <>{stat}{bars}<div className="w-foot"><span className="w-note">{inrShort(owed)} owed in all</span><LinkBtn onClick={() => nav('/projects/portfolio')}>Portfolio</LinkBtn></div></>;
 }
@@ -286,7 +288,7 @@ export function ProjectSpendBudget({ nav, size }) {
     if (!rows) return <Empty>Loading…</Empty>;
     const budgeted = rows.filter((r) => open(r) && Number(r.budget_total) > 0)
         .sort((a, b) => Number(b.budget_total) - Number(a.budget_total));
-    if (!budgeted.length) return <Empty>No project budgets set.</Empty>;
+    if (!budgeted.length) return <Empty icon={Wallet}>No project budgets set.</Empty>;
     const spent = budgeted.reduce((a, r) => a + Number(r.cost_to_date || 0), 0);
     const budget = budgeted.reduce((a, r) => a + Number(r.budget_total || 0), 0);
     const left = budget - spent;
@@ -329,7 +331,7 @@ export function ProjectMarginPct({ nav, size }) {
     const pctOf = (r) => (Number(r.net_margin) / Number(r.revenue_invoiced)) * 100;
     const withMoney = rows.filter((r) => r.net_margin != null && Number(r.revenue_invoiced) > 0)
         .sort((a, b) => pctOf(b) - pctOf(a));
-    if (!withMoney.length) return <Empty>No invoiced projects yet.</Empty>;
+    if (!withMoney.length) return <Empty icon={Receipt}>No invoiced projects yet.</Empty>;
     const revenue = withMoney.reduce((a, r) => a + Number(r.revenue_invoiced), 0);
     const net = withMoney.reduce((a, r) => a + Number(r.net_margin), 0);
     const overall = (net / revenue) * 100;
@@ -366,7 +368,7 @@ export function ProjectWorkload({ nav, size }) {
     if (!can('projects', 'view')) return <Locked />;
     if (!rows) return <Empty>Loading…</Empty>;
     const live = rows.filter(open);
-    if (!live.length) return <Empty>No open projects.</Empty>;
+    if (!live.length) return <Empty icon={FolderKanban}>No open projects.</Empty>;
     const total = live.reduce((a, r) => a + Number(r.open_tasks || 0), 0);
     const stat = <><Value size={size} unit=" open">{total}</Value><div className="w-cap">Tasks across {live.length} project{live.length === 1 ? '' : 's'}</div></>;
     if (size === 'sm') return stat;
@@ -379,7 +381,7 @@ export function ProjectWorkload({ nav, size }) {
                     onClick={() => nav(projectSectionPath(r.project_id, 'tasks'))} label={`${r.name}: ${r.open_tasks} open tasks`} />
             ))}
         </div>
-    ) : <Empty>No open tasks.</Empty>;
+    ) : <Empty icon={ListChecks}>No open tasks.</Empty>;
     if (size === 'md') return <Duo stat={stat}>{bars}</Duo>;
     return <>{stat}{bars}<div className="w-foot"><LinkBtn onClick={() => nav('/projects/tasks')}>Task board</LinkBtn></div></>;
 }

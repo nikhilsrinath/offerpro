@@ -12,6 +12,7 @@ import {
   monthInsights, attendanceStreak, dailySeries, recentMonths, monthLabel, minutesToClock,
   hoursLabel, profileCompleteness, fmtLongDay,
 } from './portalUtils';
+import { countOf } from '../../../utils/plural';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -44,9 +45,9 @@ export default function OverviewTab({
   const firstName = (me.full_name || '').split(/\s+/)[0];
 
   return (
-    <div style={{ display: 'grid', gap: 18 }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
       {/* ── hero: who, and today ─────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1.7fr) minmax(260px, 1fr)' }}>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1.7fr) minmax(260px, 1fr)' }}>
         <div style={{
           border: '1px solid ' + t.line, borderRadius: 12, background: t.panel, padding: 18,
           display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0,
@@ -64,8 +65,8 @@ export default function OverviewTab({
           </div>
 
           <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
-            <QuickAction icon={Plane} label="Request leave" note={`${leaveLeft} days available`} onClick={() => go('leave')} />
-            <QuickAction icon={CalendarDays} label="My attendance" note={`${ins.daysWorked} days this month`} onClick={() => go('attendance')} />
+            <QuickAction icon={Plane} label="Request leave" note={`${countOf(leaveLeft, 'day', 'days')} available`} onClick={() => go('leave')} />
+            <QuickAction icon={CalendarDays} label="My attendance" note={`${countOf(ins.daysWorked, 'day', 'days')} this month`} onClick={() => go('attendance')} />
             <QuickAction icon={Megaphone} label="Announcements" note={unread ? `${unread} unread` : 'All caught up'} onClick={() => go('announcements')} dot={unread > 0} />
           </div>
 
@@ -117,7 +118,7 @@ export default function OverviewTab({
       </div>
 
       {/* ── charts ───────────────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1.6fr) minmax(0, 1fr)' }}>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 1.6fr) minmax(0, 1fr)' }}>
         <Panel title="Hours per day" note="dashed line = 8h">
           <HoursPerDayChart series={series} empty="No completed days this month yet. Check in and out and your hours will appear here." />
         </Panel>
@@ -127,7 +128,7 @@ export default function OverviewTab({
         </Panel>
       </div>
 
-      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: narrow ? '1fr' : 'repeat(3, minmax(0, 1fr))' }}>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'repeat(3, minmax(0, 1fr))' }}>
         <Panel title="Check-in time" note="this month">
           <CheckInChart points={checkIns} />
         </Panel>
@@ -146,7 +147,7 @@ export default function OverviewTab({
                   <Bar value={Number(b.taken)} max={total || 1} />
                 </div>
               );
-            }) : <Empty>No leave types configured yet.</Empty>}
+            }) : <Empty icon={Plane}>No leave types configured yet.</Empty>}
             {pending.length > 0 && (
               <div style={{ fontSize: 11.5, color: t.dim, borderTop: '1px solid ' + t.lineSoft, paddingTop: 10 }}>
                 {pending.length} request{pending.length === 1 ? '' : 's'} waiting for a decision
@@ -174,7 +175,7 @@ export default function OverviewTab({
                 onClick={() => go('announcements')}
               />
             ))}
-            {!upcoming.length && !notices.length && <Empty>Nothing scheduled and nothing announced.</Empty>}
+            {!upcoming.length && !notices.length && <Empty icon={CalendarDays}>Nothing scheduled and nothing announced.</Empty>}
           </div>
         </Panel>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { Minus, Plus, Maximize2, PanelRight } from 'lucide-react';
+import { Minus, Plus, Maximize2, PanelRight, Building2 } from 'lucide-react';
 import { useT, MONO } from '../ui/edgeUtils';
 import { Page, Loading, Empty, Btn } from '../ui/edge';
 import { useOrg } from '../../context/OrgContext';
@@ -10,6 +10,7 @@ import KnowledgeGraph from './KnowledgeGraph';
 import {
     searchEntities, getEntity, DOMAINS, domainOf,
 } from '../../services/brainService';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    EdgeBrain.
@@ -254,7 +255,7 @@ export default function EdgeBrain() {
     /* ── the lifecycle gates ──────────────────────────────────────────────── */
 
     if (!orgId) {
-        return <Gate><Empty>Select an organisation to open its Neurals.</Empty></Gate>;
+        return <Gate><Empty icon={Building2}>Select an organisation to open its Neurals.</Empty></Gate>;
     }
 
     if (loading) {
@@ -336,7 +337,7 @@ export default function EdgeBrain() {
                         />
                         {graph && (
                             <Chip t={t} muted>
-                                {graphNodes.length} entities · {graphEdges.length} links
+                                {graphNodes.length} entities · {countOf(graphEdges.length, 'link', 'links')}
                             </Chip>
                         )}
                         {broken && (

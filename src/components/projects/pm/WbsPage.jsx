@@ -18,7 +18,8 @@ import {
 } from './pmData';
 import { RowMenu, PersonOptions, Progress, LevelTag, NodeSheet, ImportantStar } from './pmUi';
 import ProjectForm from '../ProjectForm';
-import { ChevronRight, ChevronDown, Plus, Star, Sparkles, Check, X } from 'lucide-react';
+import { ChevronRight, ChevronDown, Plus, Star, Sparkles, Check, X, ListChecks } from 'lucide-react';
+import { countOf } from '../../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Tasks: the Work Breakdown Structure.
@@ -239,7 +240,7 @@ export default function WbsPage({ project }) {
 
             {tree.flat.length === 0 ? (
                 <Panel>
-                    <Empty action={can.create && (
+                    <Empty icon={ListChecks} action={can.create && (
                         <Row gap={8} wrap style={{ justifyContent: 'center' }}>
                             <Btn primary onClick={() => startAdding('root')}>Add the first deliverable</Btn>
                         </Row>
@@ -319,7 +320,7 @@ function Breakdowns({ data, busy, onApply }) {
         } catch (e) {
             setAi({
                 state: 'error', source: 'ai',
-                message: e.status === 429 ? 'Your plan’s AI messages are used up for now.' : e.message || 'EdgeAI could not answer. Try again.',
+                message: e.status === 429 ? 'Your plan’s AI messages are used up for now.' : e.message || 'OpsteadAI could not answer. Try again.',
             });
         }
     };
@@ -364,7 +365,7 @@ function Breakdowns({ data, busy, onApply }) {
             </div>
             {shown && (
                 <div id="wbs-breakdown-cards" style={{ padding: 14 }}>
-                    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+                    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
                         {WBS_TEMPLATES.map((tpl) => {
                             const plan = planTemplate(tree, tpl.nodes);
                             const c = templateCounts(tpl.nodes);
@@ -379,7 +380,7 @@ function Breakdowns({ data, busy, onApply }) {
                                     <div style={{ fontSize: 11, color: inTree ? t.up : t.faint, marginTop: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
                                         {inTree ? <><Check size={12} aria-hidden="true" />In the breakdown</>
                                             : plan.reused ? `Adds the ${plan.adds} missing`
-                                                : `${c.top} deliverables · ${c.below} tasks`}
+                                                : `${c.top} deliverables · ${countOf(c.below, 'task', 'tasks')}`}
                                     </div>
                                 </button>
                             );
@@ -391,7 +392,7 @@ function Breakdowns({ data, busy, onApply }) {
                                 <Sparkles size={13} aria-hidden="true" />Industry specific
                             </div>
                             <div id="wbs-ai-note" style={{ fontSize: 11.5, color: t.faint, lineHeight: 1.5, flex: 1 }}>
-                                EdgeAI suggests a breakdown for this project’s industry
+                                OpsteadAI suggests a breakdown for this project’s industry
                             </div>
                             <div style={{ fontSize: 11, color: t.faint, marginTop: 8 }}>
                                 {ai?.state === 'loading' ? 'Reading the project…' : 'AI · you review it before it is added'}
@@ -403,7 +404,7 @@ function Breakdowns({ data, busy, onApply }) {
                         <div style={{ marginTop: 12, border: '1px solid ' + t.line, borderRadius: 9, background: t.panelAlt }}>
                             {ai.state === 'loading' && (
                                 <div role="status" style={{ padding: 14, fontSize: 12.5, color: t.dim }}>
-                                    EdgeAI is reading the project and company details…
+                                    OpsteadAI is reading the project and company details…
                                 </div>
                             )}
                             {ai.state === 'error' && (
@@ -417,7 +418,7 @@ function Breakdowns({ data, busy, onApply }) {
                                     <div role="status" style={{ fontSize: 12.5, color: t.text, marginBottom: 6 }}>
                                         Not enough is known about this project to suggest an industry-specific breakdown.
                                     </div>
-                                    <div style={{ fontSize: 12, color: t.dim, marginBottom: 6 }}>EdgeAI needs:</div>
+                                    <div style={{ fontSize: 12, color: t.dim, marginBottom: 6 }}>OpsteadAI needs:</div>
                                     <ul style={{ margin: '0 0 12px', paddingLeft: 18, fontSize: 12, color: t.dim, lineHeight: 1.7 }}>
                                         {ai.missing.map((m) => <li key={m}>{NEEDS[m] || m}</li>)}
                                         {ai.asks.map((m) => <li key={'a' + m}>{m}</li>)}
@@ -434,7 +435,7 @@ function Breakdowns({ data, busy, onApply }) {
                                     <div style={{ padding: '12px 14px', borderBottom: '1px solid ' + t.lineSoft }}>
                                         <div style={{ fontSize: 10.5, letterSpacing: '0.1em', color: t.faint, display: 'flex', alignItems: 'center', gap: 5 }}>
                                             {ai.source === 'ai'
-                                                ? <><Sparkles size={11} aria-hidden="true" />EdgeAI Suggestion{ai.industry ? ` · ${ai.industry}` : ''}</>
+                                                ? <><Sparkles size={11} aria-hidden="true" />OpsteadAI Suggestion{ai.industry ? ` · ${ai.industry}` : ''}</>
                                                 : `PREVIEW · ${ai.label.toUpperCase()}`}
                                         </div>
                                         {ai.summary && <div style={{ fontSize: 12.5, color: t.dim, marginTop: 4, lineHeight: 1.5 }}>{ai.summary}</div>}
@@ -693,7 +694,7 @@ function OutlineRow({ node, fresh, data, open, toggle, startAdding, move, reassi
 
             <div role="cell" style={{ minWidth: 0 }}>
                 {leaf ? (
-                    <Status tone={node.status === 'done' ? 'up' : over ? 'down' : node.status === 'in-progress' ? 'neutral' : 'mute'}>
+                    <Status tone={node.status === 'done' ? 'up' : over ? 'down' : node.status === 'in-progress' ? 'accent' : 'neutral'}>
                         {over ? 'Overdue' : STATUS_LABEL[node.status] || node.status}{slip ? ` · ${slip}d late` : ''}
                     </Status>
                 ) : (

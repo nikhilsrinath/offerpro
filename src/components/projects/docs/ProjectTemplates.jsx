@@ -1,3 +1,4 @@
+import { FileText, SearchX } from 'lucide-react';
 import React, { createContext, forwardRef, useContext, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Panel, Row, Btn, Seg, Search, Select, Field, Input, Empty, Grid, DialogSheet } from '../../ui/edge';
 import { useT, MONO, fmtDate } from '../../ui/edgeUtils';
@@ -195,7 +196,7 @@ export default function ProjectTemplates({ project, onOpen }) {
     ]);
 
     return (
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
         <ReadyTemplates project={project} />
         <SetupGate setup={setup} what="custom templates">
             <Panel title="Custom Templates" note={`${templates.length} written for this project`}
@@ -210,7 +211,7 @@ export default function ProjectTemplates({ project, onOpen }) {
                     )}
                 </Row>}>
                 {templates.length === 0 ? (
-                    <Empty action={can.create && <Btn primary onClick={() => setStudio({ mode: 'new' })}>Write the first template</Btn>}>
+                    <Empty icon={FileText} action={can.create && <Btn primary onClick={() => setStudio({ mode: 'new' })}>Write the first template</Btn>}>
                         No templates yet. Write proposals, letters, reports or meeting minutes once, with variables like
                         {' {{company_name}} '}that fill themselves from the project.
                     </Empty>
@@ -224,7 +225,7 @@ export default function ProjectTemplates({ project, onOpen }) {
                             </Select>
                             {(query || category) && <Btn size="sm" onClick={() => { setQuery(''); setCategory(''); }}>Clear</Btn>}
                         </Bar>
-                        {shown.length === 0 ? <Empty>No template matches.</Empty> : (
+                        {shown.length === 0 ? <Empty icon={SearchX}>No template matches.</Empty> : (
                             <div style={{ padding: 12 }}>
                                 <Grid min={250} gap={10}>
                                     {shown.map((x) => (

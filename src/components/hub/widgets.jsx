@@ -1,5 +1,7 @@
 import React, { useId, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ArrowRight, Globe } from 'lucide-react';
+import {
+    ArrowUpRight, ArrowRight, Globe, Inbox, Users, Receipt, CircleCheck, MapPin, ListChecks, Target, Repeat, Bell, TrendingUp,
+} from 'lucide-react';
 import { usePanZoom } from '../../hooks/usePanZoom';
 import { MODULES } from '../shell/modules';
 import { kindLabel } from '../../services/brainService';
@@ -7,6 +9,7 @@ import { categoryLabel } from '../../services/financeCategories';
 import { inr, inrShort, headline } from './format';
 import { PERIOD_IDS, periodOf, windowOf, daysIn, sumDays, bucketsOf, change } from './periods';
 import { titleCaseNode } from '../../utils/titleCase';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    The hub's widget catalog.
@@ -74,18 +77,29 @@ function Spark({ values, muted, label }) {
     );
 }
 
-/** Activity-ring style progress: one arc, the figure in the middle. */
-function Ring({ value, label, children, small }) {
+/**
+ * Activity-ring style progress: one arc, the figure in the middle. The
+ * figure is drawn in the ring's own SVG, sized to fit inside it, so the two
+ * grow together when the box does (hub.css lets the ring fill its space).
+ */
+function Ring({ value, label, text, unit, small }) {
     const r = 15.5; const c = 2 * Math.PI * r;
     const v = Math.max(0, Math.min(100, value || 0));
+    const figure = String(text ?? '');
+    // About 22 of the 36 units across fit inside the arc; a digit is ~0.58em, the unit is drawn at 60%.
+    const em = figure.length * 0.58 + (unit ? String(unit).length * 0.6 * 0.6 + 0.05 : 0);
+    const fs = Math.min(8, 22 / Math.max(em, 1));
     return (
         <div className={`w-ring${small ? ' is-small' : ''}`} role="img" aria-label={label}>
             <svg viewBox="0 0 36 36" aria-hidden="true">
                 <circle cx="18" cy="18" r={r} fill="none" stroke="var(--card-3)" strokeWidth="3.2" />
                 {v > 0 && <circle cx="18" cy="18" r={r} fill="none" stroke="var(--chart-a)" strokeWidth="3.2" strokeLinecap="round"
                     strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 18 18)" style={{ transition: 'stroke-dasharray .6s cubic-bezier(.16,1,.3,1)' }} />}
+                <text x="18" y="18" textAnchor="middle" dominantBaseline="central" className="w-ring-text" style={{ fontSize: fs }}>
+                    {figure}
+                    {unit && <tspan className="w-ring-unit" style={{ fontSize: fs * 0.6 }} dx={fs * 0.05}>{unit}</tspan>}
+                </text>
             </svg>
-            <span className="w-ring-in">{children}</span>
         </div>
     );
 }
@@ -112,9 +126,23 @@ function PeriodTabs({ period, setPeriod, compact }) {
     );
 }
 
-function Empty({ children, action }) {
+/**
+ * A widget with nothing to show: an icon that fits it, the words, one way
+ * on. `done` is the good kind (all settled): the icon on teal. While the
+ * data is on its way ('Loading…'), grey lines in the widget's place.
+ */
+function Empty({ children, action, icon: Icon = Inbox, done = false }) {
+    if (children === 'Loading…') {
+        return (
+            <div className="w-empty w-skeleton" role="status" aria-live="polite">
+                <span className="sr-only">Loading…</span>
+                <i style={{ width: '45%' }} /><i style={{ width: '80%' }} /><i style={{ width: '65%' }} />
+            </div>
+        );
+    }
     return (
         <div className="w-empty">
+            <span className={`w-empty-icon${done ? ' is-done' : ''}`} aria-hidden="true"><Icon size={17} strokeWidth={1.8} /></span>
             <span>{children}</span>
             {action}
         </div>
@@ -218,7 +246,7 @@ function NetCash({ d, size }) {
 function PerHead({ d, size, period, setPeriod, pick, invert, noun }) {
     const p = periodOf(period);
     const heads = d.team.headcount;
-    if (!heads) return <Empty>No one on the team yet.</Empty>;
+    if (!heads) return <Empty icon={Users}>No one on the team yet.</Empty>;
     const f = d.pnl[period];
     const value = f[pick] / heads;
     const stat = (
@@ -227,7 +255,7 @@ function PerHead({ d, size, period, setPeriod, pick, invert, noun }) {
             <Delta value={change(f[pick], f.prev[pick])} invert={invert} vs={size === 'sm' ? `per head · ${period}` : p.vs} />
         </>
     );
-    if (size === 'sm') return <>{stat}<div className="w-bottom"><div className="w-cap">{heads} people · net of GST</div></div></>;
+    if (size === 'sm') return <>{stat}<div className="w-bottom"><div className="w-cap">{countOf(heads, 'person', 'people')} · net of GST</div></div></>;
     const kv = (
         <div className="w-kv">
             <div>{noun}<b>{inrShort(f[pick])}</b></div>
@@ -253,13 +281,12 @@ const ExpensesPerHead = (props) => <PerHead {...props} pick="expenses" noun="Exp
 function GrossProfit({ d, size, period, setPeriod }) {
     const p = periodOf(period);
     const f = d.pnl[period];
-    if (!f.income) return <Empty>No income {p.label.toLowerCase()}.</Empty>;
+    if (!f.income) return <Empty icon={TrendingUp}>No income {p.label.toLowerCase()}.</Empty>;
     const gp = Number(f.grossPct || 0).toFixed(2);
     const op = Number(f.opRatio || 0).toFixed(2);
     const ring = (
-        <Ring value={f.grossPct} small={size === 'sm'} label={`Gross profit ${Number(gp).toFixed(2)}% of income, operating ratio ${Number(op).toFixed(2)}%, ${p.label.toLowerCase()}`}>
-            {gp}<small>%</small>
-        </Ring>
+        <Ring value={f.grossPct} small={size === 'sm'} text={gp} unit="%"
+            label={`Gross profit ${Number(gp).toFixed(2)}% of income, operating ratio ${Number(op).toFixed(2)}%, ${p.label.toLowerCase()}`} />
     );
     if (size === 'sm') {
         return <div className="w-center">{ring}<div className="w-cap">Gross · op. ratio {Number(op).toFixed(2)}%</div></div>;
@@ -404,7 +431,7 @@ function dueText(r) {
 function Receivables({ d, nav, size }) {
     const m = d.money;
     if (!m.open.length) {
-        return <Empty action={<LinkBtn onClick={() => nav('/clients/billing/invoices')}>Invoices</LinkBtn>}>All settled.</Empty>;
+        return <Empty icon={CircleCheck} done action={<LinkBtn onClick={() => nav('/clients/billing/invoices')}>Invoices</LinkBtn>}>All settled.</Empty>;
     }
     const overdue = m.overdue.length > 0 && <b className="down">{inrShort(m.overdueValue)} late</b>;
     const stat = (
@@ -457,12 +484,10 @@ function Receivables({ d, nav, size }) {
 
 function Settlement({ d, size }) {
     const m = d.money;
-    if (!m.invoiceCount) return <Empty>No invoices yet.</Empty>;
+    if (!m.invoiceCount) return <Empty icon={Receipt}>No invoices yet.</Empty>;
     const pct = Number(m.settled || 0).toFixed(2);
     const ring = (
-        <Ring value={m.settled} label={`${Number(pct).toFixed(2)}% of invoices settled`} small={size === 'sm'}>
-            {pct}<small>%</small>
-        </Ring>
+        <Ring value={m.settled} label={`${Number(pct).toFixed(2)}% of invoices settled`} small={size === 'sm'} text={pct} unit="%" />
     );
     if (size === 'sm') {
         return (
@@ -488,7 +513,7 @@ function Settlement({ d, size }) {
 function Markets({ d, openCountry, countryNames, size }) {
     const g = d.geo;
     if (g.loading && !g.ranked.length) return <Empty>Loading…</Empty>;
-    if (!g.top.length) return <Empty>No countries yet.</Empty>;
+    if (!g.top.length) return <Empty icon={Globe}>No countries yet.</Empty>;
     const name = (code) => countryNames[code] || code;
     if (size === 'sm') {
         const lead = g.top[0];
@@ -725,7 +750,7 @@ const countShare = (n, of) => `${n} · ${(of ? (n / of) * 100 : 0).toFixed(2)}%`
 function Team({ d, nav, size }) {
     const tm = d.team;
     if (!tm.headcount) {
-        return <Empty action={<LinkBtn onClick={() => nav('/company/employees')}>Add people</LinkBtn>}>No one yet.</Empty>;
+        return <Empty icon={Users} action={<LinkBtn onClick={() => nav('/company/employees')}>Add people</LinkBtn>}>No one yet.</Empty>;
     }
     const depts = `${tm.departments} dept${tm.departments === 1 ? '' : 's'}`;
     const joined = tm.joined > 0 && <><b className="up">+{tm.joined}</b> joined this month</>;
@@ -759,17 +784,17 @@ function Team({ d, nav, size }) {
 function PeopleByLocation({ d, nav, size }) {
     const tm = d.team;
     if (!tm.headcount) {
-        return <Empty action={<LinkBtn onClick={() => nav('/company/employees')}>Add people</LinkBtn>}>No one yet.</Empty>;
+        return <Empty icon={Users} action={<LinkBtn onClick={() => nav('/company/employees')}>Add people</LinkBtn>}>No one yet.</Empty>;
     }
     const places = tm.byLocation.filter(([k]) => k !== 'Not set');
     if (!places.length) {
-        return <Empty action={<LinkBtn onClick={() => nav('/company/employees')}>Employees</LinkBtn>}>No work locations set yet.</Empty>;
+        return <Empty icon={MapPin} action={<LinkBtn onClick={() => nav('/company/employees')}>Employees</LinkBtn>}>No work locations set yet.</Empty>;
     }
     const unset = tm.headcount - places.reduce((a, [, n]) => a + n, 0);
     const stat = (
         <>
             <Value size={size} unit={places.length === 1 ? ' location' : ' locations'}>{places.length}</Value>
-            <div className="w-cap">{unset > 0 ? `${unset} not set` : `${tm.headcount} people`}</div>
+            <div className="w-cap">{unset > 0 ? `${unset} not set` : `${countOf(tm.headcount, 'person', 'people')}`}</div>
         </>
     );
     if (size === 'sm') {
@@ -789,7 +814,7 @@ function PeopleByLocation({ d, nav, size }) {
 function Tasks({ d, nav, size }) {
     const tk = d.team.tasks;
     if (!tk.total) {
-        return <Empty action={<LinkBtn onClick={() => nav('/projects/tasks')}>Task board</LinkBtn>}>No tasks yet.</Empty>;
+        return <Empty icon={ListChecks} action={<LinkBtn onClick={() => nav('/projects/tasks')}>Task board</LinkBtn>}>No tasks yet.</Empty>;
     }
     const stat = (
         <>
@@ -817,7 +842,7 @@ function Tasks({ d, nav, size }) {
 
 function Pipeline({ d, nav, size }) {
     const p = d.pipeline;
-    if (!p.total) return <Empty action={<LinkBtn onClick={() => nav('/clients/crm')}>Open CRM</LinkBtn>}>No leads yet.</Empty>;
+    if (!p.total) return <Empty icon={Target} action={<LinkBtn onClick={() => nav('/clients/crm')}>Open CRM</LinkBtn>}>No leads yet.</Empty>;
     const max = Math.max(1, ...p.stages.map((s) => s.count));
     // Average expenses per lead: sales & marketing spend over every lead on the
     // board (salesMetrics), net of GST.
@@ -832,9 +857,7 @@ function Pipeline({ d, nav, size }) {
     if (size === 'sm') {
         return (
             <div className="w-center">
-                <Ring value={p.winRate || 0} small label={p.winRate === null ? 'No decided deals yet' : `${Number(p.winRate).toFixed(2)}% win rate`}>
-                    {p.total}
-                </Ring>
+                <Ring value={p.winRate || 0} small text={p.total} label={p.winRate === null ? 'No decided deals yet' : `${Number(p.winRate).toFixed(2)}% win rate`} />
                 <div className="w-cap">{p.winRate === null ? 'leads' : `leads · ${Number(p.winRate).toFixed(2)}% won`}</div>
                 {perLead !== null && <div className="w-cap">{inrShort(perLead)} / lead</div>}
             </div>
@@ -853,7 +876,7 @@ function Pipeline({ d, nav, size }) {
 function Arr({ d, nav, size }) {
     const a = d.sales.arr;
     if (!a.count) {
-        return <Empty action={<LinkBtn onClick={() => nav('/clients/billing/recurring')}>Recurring</LinkBtn>}>No active recurring invoices.</Empty>;
+        return <Empty icon={Repeat} action={<LinkBtn onClick={() => nav('/clients/billing/recurring')}>Recurring</LinkBtn>}>No active recurring invoices.</Empty>;
     }
     const stat = (
         <>
@@ -1002,7 +1025,7 @@ function Volume({ d, size, period, setPeriod }) {
 function Activity({ d, nav, size }) {
     const all = d.notifications;
     const unread = all.filter((n) => !n.read).length;
-    if (!all.length) return <Empty>Nothing new.</Empty>;
+    if (!all.length) return <Empty icon={Bell}>Nothing new.</Empty>;
     const go = (n) => nav(
         n.type === 'payment_submitted' ? '/clients/billing/invoices'
             : n.type === 'advance_submitted' || n.type === 'order_confirmed' ? '/clients/billing/proforma'

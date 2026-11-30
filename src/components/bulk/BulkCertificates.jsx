@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Play } from 'lucide-react';
+import { Download, Play, SearchX } from 'lucide-react';
 
 import CSVUploader from './shared/CSVUploader';
 import ValidationTable from './shared/ValidationTable';
@@ -198,7 +198,7 @@ export default function BulkCertificates() {
                                 { key: 'status', label: 'Status' },
                                 { key: 'actions', label: 'Actions', align: 'right' },
                             ]}
-                            empty={registry.length === 0 && <Empty>No certificates match that search.</Empty>}
+                            empty={registry.length === 0 && <Empty icon={SearchX}>No certificates match that search.</Empty>}
                         >
                             {registry.map((res, i) => (
                                 <Tr key={i}>

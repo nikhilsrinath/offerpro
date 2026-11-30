@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, DatabaseZap } from 'lucide-react';
+import { Check, DatabaseZap, Database } from 'lucide-react';
 import { useT } from '../ui/edgeUtils';
 import { Panel, Empty } from '../ui/edge';
 
@@ -34,7 +34,7 @@ export function MissingTables({ what }) {
     const t = useT();
     return (
         <Panel>
-            <Empty>
+            <Empty icon={Database}>
                 <DatabaseZap aria-hidden="true" size={22} style={{ color: t.accent, display: 'block', margin: '0 auto 10px' }} />
                 <strong style={{ color: t.text, fontWeight: 600 }}>{what} is not set up on this database yet.</strong>
                 <br />Apply migration 0112 (Workspace) in Supabase, then reload this page.

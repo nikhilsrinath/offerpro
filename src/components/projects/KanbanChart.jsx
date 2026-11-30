@@ -1,3 +1,4 @@
+import { FolderKanban, SearchX } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import useRememberedState from '../../hooks/useRememberedState';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +14,7 @@ import {
 import { canSeeFinancials, portfolio } from '../../services/projectService';
 import HealthChip from './HealthChip';
 import { projectRef } from './projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Kanban Chart: every project as a card in the column of its status,
@@ -137,7 +139,7 @@ export default function KanbanChart() {
     if (projects.length === 0) {
         return (
             <Page>
-                <Panel><Empty>No projects yet. Create one in the Projects tab and it appears here in its status column.</Empty></Panel>
+                <Panel><Empty icon={FolderKanban}>No projects yet. Create one in the Projects tab and it appears here in its status column.</Empty></Panel>
             </Page>
         );
     }
@@ -148,6 +150,18 @@ export default function KanbanChart() {
 
     return (
         <Page>
+            {/* The headline numbers first, then the filters. */}
+            <StatBand items={[
+                { label: 'Projects', value: shown.length - columns.archived.length },
+                { label: 'Planned', value: columns.planned.length },
+                { label: 'Active', value: columns.active.length },
+                { label: 'On hold', value: columns.on_hold.length },
+                { label: 'Ended', value: columns.completed.length + columns.cancelled.length,
+                    note: `${columns.completed.length} completed · ${columns.cancelled.length} cancelled` },
+                { label: 'Archived', value: columns.archived.length },
+                { label: 'Past due date', value: late, tone: late ? 'down' : undefined },
+            ]} />
+
             <Toolbar>
                 <Search value={query} onChange={setQuery} placeholder="Search name, code, client…" width={220} />
                 <Select aria-label="Type of Project" value={client} onChange={(e) => setClient(e.target.value)} style={{ width: 140, height: 29 }}>
@@ -172,18 +186,7 @@ export default function KanbanChart() {
                 )}
             </Toolbar>
 
-            <StatBand items={[
-                { label: 'Projects', value: shown.length - columns.archived.length },
-                { label: 'Planned', value: columns.planned.length },
-                { label: 'Active', value: columns.active.length },
-                { label: 'On hold', value: columns.on_hold.length },
-                { label: 'Ended', value: columns.completed.length + columns.cancelled.length,
-                    note: `${columns.completed.length} completed · ${columns.cancelled.length} cancelled` },
-                { label: 'Archived', value: columns.archived.length },
-                { label: 'Past due date', value: late, tone: late ? 'down' : undefined },
-            ]} />
-
-            {shown.length === 0 ? <Panel><Empty>Nothing matches those filters.</Empty></Panel> : (
+            {shown.length === 0 ? <Panel><Empty icon={SearchX}>Nothing matches those filters.</Empty></Panel> : (
                 <div style={{
                     // Every status column is on screen: five across when there is room, wrapping
                     // (never scrolling sideways) when there is not.
@@ -256,7 +259,7 @@ function Card({ p, today, fin, client, mgr, nameOf, stats, health, onOpen }) {
                 </Row>
             )}
             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11.5, color: t.faint }}>
-                <span>{stats?.total ? `${stats.total - stats.open}/${stats.total} tasks done` : 'No tasks'}</span>
+                <span>{stats?.total ? `${stats.total - stats.open}/${countOf(stats.total, 'task', 'tasks')} done` : 'No tasks'}</span>
                 {fin && Number(p.contract_value) > 0 && <span>{money(p.contract_value)}</span>}
             </span>
             {mgr && (

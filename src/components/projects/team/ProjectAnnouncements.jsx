@@ -1,3 +1,4 @@
+import { Database, MessageSquare } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Panel, Row, Btn, Seg, Search, Field, Input, Textarea, Empty, Loading, Modal, ConfirmBtn, Status,
@@ -166,14 +167,14 @@ export default function ProjectAnnouncements({ project }) {
 
     if (state === 'loading') return <Panel><Loading>Loading announcements…</Loading></Panel>;
     if (state === 'missing') {
-        return <Panel><Empty>Project announcements are not set up on this workspace yet. They need database migration 0073.</Empty></Panel>;
+        return <Panel><Empty icon={Database}>Project announcements are not set up on this workspace yet. They need database migration 0073.</Empty></Panel>;
     }
     if (state === 'error') {
         return <Panel><Empty action={<Btn onClick={() => { setState('loading'); load(); }}>Try again</Btn>}>{error}</Empty></Panel>;
     }
 
     return (
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
             <Row gap={8} wrap>
                 <Seg size="sm" value={show} onChange={setShow} label="Show" options={[
                     { id: 'board', label: 'Current' },
@@ -192,7 +193,7 @@ export default function ProjectAnnouncements({ project }) {
 
             {shown.length === 0 ? (
                 <Panel>
-                    <Empty action={items.length === 0 && canCreate
+                    <Empty icon={MessageSquare} action={items.length === 0 && canCreate
                         ? <Btn primary onClick={() => openEditor(null)}>Post the first one</Btn>
                         : (query || priority !== 'all') && <Btn onClick={() => { setQuery(''); setPriority('all'); }}>Clear filters</Btn>}>
                         {items.length === 0

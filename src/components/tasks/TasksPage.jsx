@@ -6,13 +6,14 @@ import { useAuth } from '../../context/AuthContext';
 import { useSection } from '../financial/financeHooks';
 import ProjectBadge from '../projects/ProjectBadge';
 import TaskModal from './TaskModal';
-import { Star, GripVertical, ArrowRight, Check, RotateCcw, CalendarDays } from 'lucide-react';
+import { Star, GripVertical, ArrowRight, Check, RotateCcw, CalendarDays, ListChecks, SearchX } from 'lucide-react';
 import {
     Page, Toolbar, Panel, Row, Btn, Seg, Search, Select, Table, Tr, Td,
     Avatar, Status, Breakdown, Empty, Muted,
 } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
 import { initialQuery } from '../../services/urlQuery';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Task board.
@@ -364,7 +365,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
 
             {scoped.length === 0 ? (
                 <Panel>
-                    <Empty action={<Btn primary onClick={openCreate}>Create the first task</Btn>}>
+                    <Empty icon={ListChecks} action={<Btn primary onClick={openCreate}>Create the first task</Btn>}>
                         No tasks yet. Assign work here and the person sees it, with its deadline, in their portal.
                     </Empty>
                 </Panel>
@@ -377,7 +378,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
                         const target = !!held && held.status !== col.id;
                         const hot = target && dropCol === col.id;
                         return (
-                            <section key={col.id} aria-label={`${col.label}, ${items.length} tasks`} className="kb-col"
+                            <section key={col.id} aria-label={`${col.label}, ${countOf(items.length, 'task', 'tasks')}`} className="kb-col"
                                 onDragOver={(e) => { if (!target) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (dropCol !== col.id) setDropCol(col.id); }}
                                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropCol((o) => (o === col.id ? null : o)); }}
                                 onDrop={(e) => {
@@ -428,7 +429,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
                     )}
                 </div>
             ) : sorted.length === 0 ? (
-                <Panel><Empty>Nothing matches those filters.</Empty></Panel>
+                <Panel><Empty icon={SearchX}>Nothing matches those filters.</Empty></Panel>
             ) : (
                 <Table id={projectId ? 'tasks-project' : 'tasks'} cols={[
                     { key: 't', label: 'Task', always: true },
@@ -471,7 +472,7 @@ export default function TasksPage({ projectId = null, embedded = false }) {
                                 )}
                                 {show('s') && (
                                     <Td nowrap>
-                                        <Status tone={task.status === 'done' ? 'up' : over ? 'down' : 'neutral'}>
+                                        <Status tone={task.status === 'done' ? 'up' : over ? 'down' : task.status === 'in-progress' ? 'accent' : 'neutral'}>
                                             {over && task.status !== 'done' ? 'Overdue' : COLUMNS.find((c) => c.id === task.status)?.label || task.status}
                                         </Status>
                                     </Td>

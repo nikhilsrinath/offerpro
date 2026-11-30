@@ -23,6 +23,7 @@ import { profitAndLoss, cashPosition, inRange } from './financeReports.js';
 import { categoryLabel } from './financeTaxonomy.js';
 import { detectDeadlines, formatMoney, daysUntil, alertsDue as deadlineAlertsDue } from './deadlineWatch.js';
 import { baseCurrency, currencyLocale } from './currency.js';
+import { countOf } from './plural.js';
 
 export const AGENT_ID = 'business_intelligence';
 
@@ -205,14 +206,14 @@ export function comparisonPeriod(p, mode = 'previous') {
     const short = to < end;
     return {
       id: 'previous', from, to, label: short
-        ? `${formatDate(from)} – ${formatDate(to)} (the same ${p.days} days of the previous period)`
+        ? `${formatDate(from)} – ${formatDate(to)} (the same ${countOf(p.days, 'day', 'days')} of the previous period)`
         : `${formatDate(from)} – ${formatDate(to)} (previous period)`,
       days: spanDays(from, to), like_for_like: short,
     };
   }
   const to = shiftDays(p.from, -1);
   const from = shiftDays(to, -(p.days - 1));
-  return { id: 'previous', from, to, label: `${formatDate(from)} – ${formatDate(to)} (the ${p.days} days before)`, days: p.days, like_for_like: false };
+  return { id: 'previous', from, to, label: `${formatDate(from)} – ${formatDate(to)} (the ${countOf(p.days, 'day', 'days')} before)`, days: p.days, like_for_like: false };
 }
 const minDay = (a, b) => (a < b ? a : b);
 
@@ -621,7 +622,7 @@ export function findInsights(snap) {
       evidence: [
         ...(top ? [`${top.owner} has the most: ${top.overdue} overdue of ${top.open} open.`] : []),
         `Oldest: “${t.top_overdue[0].title}”, ${t.top_overdue[0].days_late} day${t.top_overdue[0].days_late === 1 ? '' : 's'} late.`,
-        ...(grew > 0 ? [`${t.created_in_period} tasks were created in ${snap.period.label} and about ${t.done_in_period_approx} finished, so the backlog grew.`] : []),
+        ...(grew > 0 ? [`${countOf(t.created_in_period, 'task', 'tasks')} were created in ${snap.period.label} and about ${t.done_in_period_approx} finished, so the backlog grew.`] : []),
       ],
       impact: 'Late work delays the projects and clients that depend on it.',
       next_step: top ? `Go through ${top.owner}'s overdue tasks: reassign, finish, or set honest new dates.` : 'Review the overdue tasks and set new dates.',
@@ -754,7 +755,7 @@ export function buildSnapshot(data, { period, compare = 'previous', today, tz = 
   } else if (compare !== 'none') {
     c = comparisonPeriod(p, compare);
   }
-  if (c && c.days !== p.days) c.length_note = `The periods are different lengths (${p.days} days against ${c.days}).`;
+  if (c && c.days !== p.days) c.length_note = `The periods are different lengths (${countOf(p.days, 'day', 'days')} against ${c.days}).`;
 
   const coverage = data.coverage || {};
   const ok = (k) => coverage[k] === 'ok' || coverage[k] === 'truncated';

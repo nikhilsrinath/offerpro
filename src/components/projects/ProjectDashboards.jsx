@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
     IndianRupee, Wallet, Hourglass, TrendingUp, Receipt, FileSignature, FileText, Users, Gauge,
-    ListChecks, AlertTriangle, Briefcase,
-} from 'lucide-react';
+    ListChecks, AlertTriangle, Briefcase, Lock } from 'lucide-react';
 import { Page, Panel, Empty, Btn } from '../ui/edge';
 import { MONO } from '../ui/edgeUtils';
 import { useSection } from '../financial/financeHooks';
@@ -12,6 +11,7 @@ import { categoryLabel } from '../../services/financeCategories';
 import { memberActive } from '../../services/projectAnalytics';
 import { health as fetchHealth } from '../../services/projectService';
 import { projectDashboards } from './projectDashboardNav';
+import { countOf } from '../../utils/plural';
 import { fmtShort, fmtInr, fmtDay, invoiceStateOf, INVOICE_STATES } from '../overview/overviewModel';
 import { TipProvider, RankBars, SplitBar, EmptyNote } from '../overview/vizKit';
 import { useViz, useWinW } from '../overview/vizHooks';
@@ -56,7 +56,7 @@ export default function ProjectDashboardPage() {
             <Page>
                 <div style={{ padding: 24 }}>
                     <Panel>
-                        <Empty action={<Btn onClick={() => navigate('/projects')}>All projects</Btn>}>
+                        <Empty icon={Lock} action={<Btn onClick={() => navigate('/projects')}>All projects</Btn>}>
                             This project does not exist, or you do not have access to it.
                         </Empty>
                     </Panel>
@@ -86,7 +86,6 @@ function DashboardPage({ project, page, navigate }) {
     const ctx = { ...viz, board, open, navigate, cols, tileCols };
     const view = page.id;
     const pad = winW < 760 ? 12 : 24;
-    const name = project.name || project.code || 'Project';
     const tabs = (
         <PageTabs label="Dashboard pages" current={view} pages={projectDashboards()}
             onOpen={(id) => navigate(`/projects/${projectRef(project.id)}/dashboard/${id}`)} />
@@ -103,11 +102,13 @@ function DashboardPage({ project, page, navigate }) {
                                 fontSize: 12, fontWeight: 500, color: t.faint, marginBottom: 3,
                                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                             }}>
-                                <Link to={projectSectionPath(project.id)} style={{ color: 'inherit', textDecoration: 'none' }}>{name}</Link>
+                                {/* The rail item this page sits under; the project's name is in the top bar. */}
+                                <Link to={projectSectionPath(project.id)} style={{ color: 'inherit', textDecoration: 'none' }}>Dashboard</Link>
                             </div>
                             <h1 style={{
                                 margin: 0, fontSize: winW < 760 ? 18 : 20, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25,
                             }}>{page.title}</h1>
+                            {view === 'overview' && <ProjectLine board={board} t={t} />}
                           </div>
                           {view === 'overview' && <ProjectActions project={project} />}
                         </div>
@@ -412,4 +413,30 @@ function DocumentsView({ board, open, navigate, cat, cols, tileCols }) {
             </Card>
         </CardGrid>
     </PageGrid>);
+}
+
+/** Under the project dashboard's title: how far along, the work left, the next milestone, what is owed. */
+function ProjectLine({ board, t }) {
+    const open = board.tasks?.open?.length || 0;
+    const late = board.tasks?.overdue?.length || 0;
+    const next = (board.upcoming || []).filter((m) => m.due_date || m.target_date)
+        .sort((a, b) => String(a.due_date || a.target_date).localeCompare(String(b.due_date || b.target_date)))[0];
+    const owed = board.fin ? n(board.f?.outstanding_receivable) : 0;
+    const bold = (x) => <b style={{ color: t.text, fontWeight: 600 }}>{x}</b>;
+    const parts = [
+        board.progress != null && <>{bold(`${Math.round(board.progress * 100)}%`)} done</>,
+        open ? <>{bold(countOf(open, 'open task', 'open tasks'))}{late ? <>, <span style={{ color: t.down }}>{late} overdue</span></> : ''}</> : 'No open tasks',
+        next && <>Next milestone {bold(next.name || next.title)} on {fmtDay(next.due_date || next.target_date)}</>,
+        owed > 0 && <>{bold(fmtShort(owed))} to collect</>,
+    ].filter(Boolean);
+    return (
+        <p style={{ margin: '5px 0 0', fontSize: 13, color: t.dim, display: 'flex', flexWrap: 'wrap', columnGap: 8, rowGap: 2 }}>
+            {parts.map((x, i) => (
+                <React.Fragment key={i}>
+                    {i > 0 && <span aria-hidden="true" style={{ color: t.ghost }}>·</span>}
+                    <span>{x}</span>
+                </React.Fragment>
+            ))}
+        </p>
+    );
 }

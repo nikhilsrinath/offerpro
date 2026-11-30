@@ -1,7 +1,8 @@
+import { Building2, SearchX, MessageSquare, CircleCheck } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Panel, Row, Btn, Seg, Select, Field, Input, Textarea, Empty, Modal, ConfirmBtn, RowMenu, Table, Tr, Td, Muted,
+    Panel, Row, Btn, Seg, Select, Field, Input, Textarea, Empty, Modal, ConfirmBtn, RowMenu, Table, Tr, Td, Muted, TableBar,
 } from '../../ui/edge';
 import { useT, fmtDate } from '../../ui/edgeUtils';
 import { useToast } from '../../shared/Toast';
@@ -117,12 +118,12 @@ export default function ClientCommunication({ project }) {
     };
 
     if (setup.state === 'ready' && clients.length === 0) {
-        return <Panel><Empty>Add a client to this project first (Client Directory), then log what you discuss with them here.</Empty></Panel>;
+        return <Panel><Empty icon={Building2}>Add a client to this project first (Client Directory), then log what you discuss with them here.</Empty></Panel>;
     }
 
     return (
         <SetupGate setup={setup} what="client communication">
-            <div style={{ display: 'grid', gap: 14 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <Row gap={8} wrap>
                     <Seg value={view} onChange={setView} label="View" options={[
                         { id: 'general', label: 'General' },
@@ -169,7 +170,7 @@ export default function ClientCommunication({ project }) {
                             {filtered && <Btn size="sm" onClick={clear}>Clear</Btn>}
                         </Bar>
                         {timeline.length === 0 ? (
-                            <Empty action={!filtered && can.create && <Btn primary onClick={() => setEditing({ kind: 'comm' })}>Log the first one</Btn>}>
+                            <Empty icon={filtered ? SearchX : MessageSquare} action={!filtered && can.create && <Btn primary onClick={() => setEditing({ kind: 'comm' })}>Log the first one</Btn>}>
                                 {filtered ? 'Nothing matches these filters.' : 'Nothing logged yet. Record calls, emails and meetings with the client.'}
                             </Empty>
                         ) : (
@@ -267,6 +268,12 @@ function Approvals({ rows, clientName, can, onAdd, onEdit, onDelete }) {
     const [status, setStatus] = useState('');
     const [deleting, setDeleting] = useState(null);
     const shown = rows.filter((r) => !status || r.status === status);
+    const statusPick = (
+        <Seg size="sm" value={status} onChange={setStatus} label="Status" options={[
+            { id: '', label: 'All', count: rows.length },
+            ...APPROVAL_STATUSES.map((s) => ({ id: s.id, label: s.label, count: rows.filter((r) => r.status === s.id).length })),
+        ]} />
+    );
     const setStatusOf = async (r, next) => {
         try {
             await orgStore.updateItem('client_approvals', r.id, {
@@ -276,20 +283,18 @@ function Approvals({ rows, clientName, can, onAdd, onEdit, onDelete }) {
         } catch (e) { toast(fileError(e), 'error'); }
     };
     return (
-        <Panel>
-            <Bar>
-                <Seg size="sm" value={status} onChange={setStatus} label="Status" options={[
-                    { id: '', label: 'All', count: rows.length },
-                    ...APPROVAL_STATUSES.map((s) => ({ id: s.id, label: s.label, count: rows.filter((r) => r.status === s.id).length })),
-                ]} />
-            </Bar>
+        <div>
             {shown.length === 0 ? (
-                <Empty action={!rows.length && can.create && <Btn primary onClick={onAdd}>Send something for approval</Btn>}>
-                    {rows.length ? 'Nothing with this status.' : 'Nothing sent for approval yet. Track designs, documents, milestones and quotes the client has to sign off.'}
-                </Empty>
+                <>
+                    <TableBar lead={statusPick} />
+                    <Panel>
+                        <Empty icon={rows.length ? SearchX : CircleCheck} action={!rows.length && can.create && <Btn primary onClick={onAdd}>Send something for approval</Btn>}>
+                            {rows.length ? 'Nothing with this status.' : 'Nothing sent for approval yet. Track designs, documents, milestones and quotes the client has to sign off.'}
+                        </Empty>
+                    </Panel>
+                </>
             ) : (
-                <div style={{ padding: 12 }}>
-                    <Table cols={[
+                    <Table lead={statusPick} cols={[
                         { key: 'i', label: 'Item' }, { key: 's', label: 'Sent' }, { key: 'b', label: 'Sent by' },
                         { key: 'st', label: 'Status' }, { key: 'r', label: 'Description' }, { key: 'd', label: 'Response' },
                         { key: 'x', label: '', align: 'right' },
@@ -332,9 +337,8 @@ function Approvals({ rows, clientName, can, onAdd, onEdit, onDelete }) {
                             );
                         })}
                     </Table>
-                </div>
             )}
-            <div style={{ padding: '0 13px 12px' }}><Legend label="Approval statuses" items={APPROVAL_STATUSES} /></div>
+            <div style={{ padding: '12px 2px 0' }}><Legend label="Approval statuses" items={APPROVAL_STATUSES} /></div>
             {deleting && (
                 <Modal open onClose={() => setDeleting(null)} width={420} title="Delete this approval?"
                     footer={<><Btn onClick={() => setDeleting(null)}>Cancel</Btn><Btn primary onClick={() => { const r = deleting; setDeleting(null); onDelete(r); }}>Delete</Btn></>}>
@@ -342,7 +346,7 @@ function Approvals({ rows, clientName, can, onAdd, onEdit, onDelete }) {
                 </Modal>
             )}
 
-        </Panel>
+        </div>
     );
 }
 
@@ -398,7 +402,7 @@ function CommForm({ project, clients, contacts, row, defaultClient, onClose }) {
     return (
         <Modal open onClose={onClose} width={600} title={row ? 'Edit communication' : 'Log communication'}
             footer={<><Btn onClick={onClose}>Cancel</Btn><Btn primary disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Btn></>}>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <ClientField clients={clients} value={form.client_id} onChange={set('client_id')} />
                 <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
                     <Field required label="Date & time">
@@ -488,7 +492,7 @@ function ApprovalForm({ project, clients, row, defaultClient, onClose }) {
     return (
         <Modal open onClose={onClose} width={620} title={row ? 'Edit approval' : 'Send for approval'}
             footer={<><Btn onClick={onClose}>Cancel</Btn><Btn primary disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Btn></>}>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <ClientField clients={clients} value={form.client_id} onChange={set('client_id')} />
                 <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
                     <Field required label="Item">

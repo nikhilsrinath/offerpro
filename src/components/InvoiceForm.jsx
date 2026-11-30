@@ -24,6 +24,8 @@ import { projectIdOf } from './projects/projectSlug';
 import { useFormProject, projectStartLines } from './projects/projectScope';
 import { baseCurrency, currencyLocale } from '../shared/currency.js';
 import { numberProjectFromPicker } from '../shared/finDocs.js';
+import { recordInvoiceReceipt } from './financial/invoiceReceiptEntry';
+import { countOf } from '../utils/plural';
 
 
 
@@ -372,7 +374,7 @@ export default function InvoiceForm({ editDocId = null }) {
     }
     if (editDocId && (editLoad || !editing)) return;
     if (!editDocId && !canCreate('invoices')) {
-      alert(`You've reached your ${planConfig.name} plan limit of ${planConfig.limits.invoices} invoices. Please upgrade to continue.`);
+      alert(`You've reached your ${planConfig.name} plan limit of ${countOf(planConfig.limits.invoices, 'invoice', 'invoices')}. Please upgrade to continue.`);
       return;
     }
     setLoading(true);
@@ -428,7 +430,9 @@ export default function InvoiceForm({ editDocId = null }) {
         number_project_id: numberProjectFromPicker(projectPicker),
         type: 'invoice',
         // An overdue invoice given a later due date is simply due again.
-        status: !editing ? (formData.isPaid ? 'paid' : 'sent')
+        // Paid is never just a label: a paid invoice gets its receipt below,
+        // and the payment on it is what makes it paid.
+        status: !editing ? 'sent'
           : editing.status === 'overdue' && formData.dueDate && formData.dueDate >= new Date().toISOString().slice(0, 10) ? 'sent'
             : editing.status,
         title: 'Tax Invoice',
@@ -514,6 +518,15 @@ export default function InvoiceForm({ editDocId = null }) {
       } catch (allocErr) {
         alert(`Invoice saved, but the project split was not: ${allocErr.message}`);
       }
+      // Saved as Paid: the money is received, on the ledger as a receipt like
+      // Mark Paid's. Deleting that receipt makes the invoice unpaid again.
+      if (!editDocId && formData.isPaid) {
+        try {
+          await recordInvoiceReceipt(saved, { date: formData.invoiceDate });
+        } catch (payErr) {
+          alert(`Invoice saved, but it could not be marked paid: ${payErr.message}. Use Mark Paid on it in Billing.`);
+        }
+      }
       await refreshUsage();
       // Opened from a ledger's Edit, saving goes back to that ledger.
       navigate(location.state?.returnTo || fromProject.returnTo);
@@ -583,7 +596,7 @@ export default function InvoiceForm({ editDocId = null }) {
               <div style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>⚠️</div>
               <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Invoice Limit Reached</h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                You've used all {planConfig.limits.invoices} invoices in your {planConfig.name} plan.
+                You've used all {countOf(planConfig.limits.invoices, 'invoice', 'invoices')} in your {planConfig.name} plan.
               </p>
               <a href="mailto:edgeossuite@gmail.com" className="btn-cinematic" style={{ textDecoration: 'none', padding: '0.75rem 1.5rem', fontSize: '0.875rem' }}>
                 Upgrade to {currentPlan === 'free' ? 'Growth' : 'Enterprise'}

@@ -43,6 +43,7 @@
 import { isIsoDate, formatDate, shiftDays } from './dates.js';
 import { detectDeadlines, daysUntil, formatMoney, alertsDue as deadlineAlertsDue } from './deadlineWatch.js';
 import { localDay } from './bizIntel.js';
+import { countOf } from './plural.js';
 
 export const AGENT_ID = 'operations_monitor';
 export const AGENT_NAME = 'Operations Monitoring Agent';
@@ -133,21 +134,21 @@ export function ruleText(id, raw) {
     task_overdue: `An open task whose deadline has passed (critical when ${c.critical_after_days}+ days late or marked important). Same rule as the Compliance and Deadline Agent.`,
     milestone_overdue: `A pending or in-progress milestone whose due date has passed (critical when ${c.critical_after_days}+ days late).`,
     project_past_target: `A project that is not completed or cancelled and is past its target end date (critical when ${c.critical_after_days}+ days past).`,
-    milestone_at_risk: `A milestone due within ${c.milestone_warn_days} days that still has open tasks overdue, or due after the milestone itself.`,
+    milestone_at_risk: `A milestone due within ${countOf(c.milestone_warn_days, 'day', 'days')} that still has open tasks overdue, or due after the milestone itself.`,
     task_due_today: 'An open task due today.',
-    repeat_delay: `The task's deadline was moved later ${c.repeat_delay_count} or more times in the last ${c.history_days} days (from the task history).`,
+    repeat_delay: `The task's deadline was moved later ${c.repeat_delay_count} or more times in the last ${countOf(c.history_days, 'day', 'days')} (from the task history).`,
     not_started: 'A task still "pending" although its planned start date has passed.',
     blocked_task: 'An open task linked after another task (Gantt dependency) that is not finished (or, for start-to-start, not started), while the wait matters: the waiting task should have started, is due soon, or the task it waits on is overdue.',
-    unassigned_task: `An open task with no owner that is due within ${c.task_warn_days} days, marked important, or on a milestone due soon.`,
+    unassigned_task: `An open task with no owner that is due within ${countOf(c.task_warn_days, 'day', 'days')}, marked important, or on a milestone due soon.`,
     stalled_task: `An in-progress task with no change recorded for ${c.stale_task_days}+ days.`,
     stalled_project: `An active project with no recorded activity (task, milestone or timesheet change) for ${c.stale_project_days}+ days (medium at ${c.stale_project_days * 2}+, or when it also has overdue work).`,
     leave_pending: `A leave request still pending after ${c.approval_wait_days}+ days, or starting within 2 days with no decision (high when it has started or starts within 2 days).`,
     timesheet_pending: `Timesheet entries submitted and not approved or rejected for ${c.approval_wait_days}+ days (high at ${c.approval_wait_days * 3}+).`,
-    client_approval_pending: `Something sent to a client for approval and still pending after ${c.client_approval_wait_days}+ days (high when its milestone is overdue or due within ${c.milestone_warn_days} days).`,
+    client_approval_pending: `Something sent to a client for approval and still pending after ${c.client_approval_wait_days}+ days (high when its milestone is overdue or due within ${countOf(c.milestone_warn_days, 'day', 'days')}).`,
     payment_unconfirmed: `The client reported paying an invoice ${c.approval_wait_days}+ days ago and it has not been confirmed.`,
     invoice_overdue: `An issued invoice with a balance left whose due date has passed (critical when ${c.critical_after_days}+ days late).`,
     bill_overdue: `An unpaid vendor bill whose due date has passed (critical when ${c.critical_after_days}+ days late).`,
-    bill_due_soon: `An unpaid vendor bill due within ${c.bill_warn_days} days.`,
+    bill_due_soon: `An unpaid vendor bill due within ${countOf(c.bill_warn_days, 'day', 'days')}.`,
   }[id];
 }
 
@@ -508,7 +509,7 @@ export function detectIssues(collected, input = {}) {
           ...base, key: `blocked_task:${t.id}`, category: 'blocked_task', severity: sev,
           title: `"${clip(t.title, 60)}" is waiting on ${t.blocked_by.length === 1 ? `"${clip(t.blocked_by[0].title, 50)}"` : plural(t.blocked_by.length, 'task')}`,
           evidence: [
-            ...t.blocked_by.slice(0, 3).map((b) => `Waits for "${clip(b.title, 60)}" to ${b.kind === 'FS' || b.kind === 'FF' ? 'finish' : 'start'} (${b.kind}${b.lag ? `, lag ${b.lag} days` : ''}); it is "${b.status}"${b.task?.deadline ? `, due ${formatDate(b.task.deadline)}${b.task.days < 0 ? ` (${lateText(-b.task.days)} overdue)` : ''}` : ''}${b.task?.owner ? `, owner ${b.task.owner}` : b.task ? ', no owner' : ''}.`),
+            ...t.blocked_by.slice(0, 3).map((b) => `Waits for "${clip(b.title, 60)}" to ${b.kind === 'FS' || b.kind === 'FF' ? 'finish' : 'start'} (${b.kind}${b.lag ? `, lag ${countOf(b.lag, 'day', 'days')}` : ''}); it is "${b.status}"${b.task?.deadline ? `, due ${formatDate(b.task.deadline)}${b.task.days < 0 ? ` (${lateText(-b.task.days)} overdue)` : ''}` : ''}${b.task?.owner ? `, owner ${b.task.owner}` : b.task ? ', no owner' : ''}.`),
             started ? `It was planned to start on ${formatDate(t.start_date)}.` : null,
             t.deadline ? `Its own deadline: ${formatDate(t.deadline)}.` : 'It has no deadline.',
             down.length ? `${plural(down.length, 'more task')} ${down.length === 1 ? 'waits' : 'wait'} behind it.` : null,

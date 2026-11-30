@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal, Repeat, MapPin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal, Repeat, MapPin, CalendarDays } from 'lucide-react';
 import { Page, Btn, Seg, Modal, Loading, Empty, Panel } from '../ui/edge';
 import { MONO, useT } from '../ui/edgeUtils';
 import { useToast } from '../shared/Toast';
@@ -14,6 +14,7 @@ import EventPanel from './EventPanel';
 import { IconBtn, WorkspaceStyle } from './workspaceUi';
 import { SOURCE_ICON, itemColor } from './workspaceTheme';
 import { prefSet } from '../../services/userPrefs';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Calendar. Month, Week, Day and Agenda over one set of items: the person's
@@ -126,7 +127,7 @@ function MonthView({ cursor, today, byDay, onOpen, onNew, onMore, onMove }) {
                         const isToday = d === today;
                         const dt = dayDate(d);
                         return (
-                            <div key={d} role="gridcell" aria-label={dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? `, ${list.length} items` : '')}
+                            <div key={d} role="gridcell" aria-label={dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? `, ${countOf(list.length, 'item', 'items')}` : '')}
                                 onClick={() => onNew({ day: d, allDay: false })}
                                 onDragOver={(e) => { if (e.dataTransfer.types.includes('text/x-ws-event')) { e.preventDefault(); setOver(d); } }}
                                 onDragLeave={() => setOver((o) => (o === d ? null : o))}
@@ -377,7 +378,7 @@ function AgendaView({ from, to, today, byDay, onOpen, onNew }) {
     const days = [];
     for (let d = from; d <= to; d = addDays(d, 1)) if ((byDay.get(d) || []).length) days.push(d);
     if (!days.length) {
-        return <Panel><Empty action={<Btn variant="teal" onClick={() => onNew({ day: from })}>New Event</Btn>}>Nothing in the next thirty days.</Empty></Panel>;
+        return <Panel><Empty icon={CalendarDays} action={<Btn variant="teal" onClick={() => onNew({ day: from })}>New Event</Btn>}>Nothing in the next thirty days.</Empty></Panel>;
     }
     return (
         <div style={{ border: '1px solid ' + t.line, borderRadius: 12, background: t.card, overflow: 'hidden' }}>
@@ -573,7 +574,8 @@ export default function CalendarPage() {
             {/* toolbar */}
             <div className="cal-bar" style={{
                 display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: 10, marginBottom: 12,
-                background: t.card, border: '1px solid ' + t.line, borderRadius: 12, position: 'sticky', top: 0, zIndex: 20,
+                // Scrolls with the page; nothing is pinned over the calendar.
+                background: t.card, border: '1px solid ' + t.line, borderRadius: 12,
             }}>
                 <Btn onClick={() => go({ date: localDay() })} disabled={isNow && cursor === today} title="Go to today (T)">Today</Btn>
                 <div style={{ display: 'flex', gap: 2 }}>
@@ -596,7 +598,7 @@ export default function CalendarPage() {
                 <div className={'cal-wrap' + (filtersOpen ? ' filters-open' : '')}>
                     <aside className="cal-side" aria-label="Calendar options" style={{
                         background: t.card, border: '1px solid ' + t.line, borderRadius: 12, padding: 12, alignSelf: 'start',
-                        display: 'flex', flexDirection: 'column', gap: 16, position: 'sticky', top: 66,
+                        display: 'flex', flexDirection: 'column', gap: 16,
                     }}>
                         <MiniMonth cursor={cursor} today={today} marked={marked} onPick={(d) => go({ date: d })} />
                         <div style={{ height: 1, background: t.lineSoft }} />

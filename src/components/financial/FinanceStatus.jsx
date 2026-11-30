@@ -2,8 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   ChevronLeft, ChevronRight, Eye,
   FileText, FilePlus, FileCheck, Receipt, CheckCircle,
-  Filter, Hourglass, Users, TrendingUp,
-} from 'lucide-react';
+  Filter, Hourglass, Users, TrendingUp, SearchX } from 'lucide-react';
 import {
   BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -491,7 +490,7 @@ export default function FinanceStatus() {
             ]} />
             <Dropdown label="Sort" value={sortBy} onChange={setSortBy} options={SORTS} height={32} />
           </>}
-          empty={filteredDocs.length === 0 ? <Empty>No documents found</Empty> : null}
+          empty={filteredDocs.length === 0 ? <Empty icon={SearchX}>No documents found</Empty> : null}
         >
           {(show) => pageDocs.map((doc) => {
             const cfg = TYPE_CONFIG[doc.type];

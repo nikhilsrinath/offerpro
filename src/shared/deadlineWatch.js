@@ -1,5 +1,6 @@
 import { isIsoDate, formatDate, formatDateShort } from './dates.js';
 import { currencyLocale, recordCurrency } from './currency.js';
+import { countOf } from './plural.js';
 
 /**
  * Compliance and Deadline Agent: the rules, and nothing else.
@@ -261,7 +262,7 @@ export function summarize(findings, today) {
   const overdueTasks = findings.filter((f) => f.type === 'task' && f.days < 0);
   if (overdueTasks.length) {
     const projects = new Set(overdueTasks.map((f) => f.project?.id).filter(Boolean));
-    sentences.push(`${plural(overdueTasks.length, 'task')} ${overdueTasks.length === 1 ? 'is' : 'are'} overdue${projects.size > 1 ? ` across ${projects.size} projects` : projects.size === 1 ? ` on ${overdueTasks.find((f) => f.project)?.project.name}` : ''}.`);
+    sentences.push(`${plural(overdueTasks.length, 'task')} ${overdueTasks.length === 1 ? 'is' : 'are'} overdue${projects.size > 1 ? ` across ${countOf(projects.size, 'project', 'projects')}` : projects.size === 1 ? ` on ${overdueTasks.find((f) => f.project)?.project.name}` : ''}.`);
   }
   const todayTasks = findings.filter((f) => f.type === 'task' && f.days === 0);
   if (todayTasks.length) sentences.push(`${plural(todayTasks.length, 'task')} ${todayTasks.length === 1 ? 'is' : 'are'} due today.`);

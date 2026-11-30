@@ -1,3 +1,4 @@
+import { countOf } from '../utils/plural.js';
 // agreementModel.js: the one description of a Partnership or Custom agreement.
 //
 // AgreementPreview (the live sheet) and pdfService.generateAgreement (the PDF)
@@ -183,7 +184,7 @@ function partnershipClauses(data) {
     ] },
     { heading: 'TERM AND TERMINATION', blocks: [
       para(`This Agreement shall remain in force for a period of ${term} (${numWord(term)}) year${parseInt(term, 10) !== 1 ? 's' : ''} from the Effective Date and may be renewed by mutual written agreement.`),
-      para(`Either Party may terminate this Agreement by giving ${notice} days' written notice to the other Party.`),
+      para(`Either Party may terminate this Agreement by giving ${countOf(notice, 'day', 'days')}' written notice to the other Party.`),
       para('On termination, the assets of the partnership shall be applied first to its debts and liabilities, then to repayment of each Party\'s contribution, and any balance shall be shared in the profit-sharing ratio.'),
     ] },
     { heading: 'DISPUTE RESOLUTION', blocks: [

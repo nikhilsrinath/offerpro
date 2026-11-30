@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Clock, Database, Crosshair } from 'lucide-react';
+import { ArrowUpRight, Clock, Database, Crosshair, MousePointerClick } from 'lucide-react';
 import { useT, MONO, fmtDate } from '../ui/edgeUtils';
 import { Empty, Loading, Muted } from '../ui/edge';
 import { kindLabel, relLabel } from '../../services/brainService';
@@ -26,7 +26,7 @@ export default function BrainInspector({ detail, loading, error, onOpen, onLocat
     }
     if (!node) {
         return (
-            <Empty>
+            <Empty icon={MousePointerClick}>
                 Select anything on the graph. Or in the list, to see what the brain
                 knows about it and what it connects to.
             </Empty>

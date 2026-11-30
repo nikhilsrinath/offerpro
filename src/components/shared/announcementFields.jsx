@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Avatar, Btn, Input, Seg, Select } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
 import { sendAtOf, whenText } from './announcementForm';
+import { countOf } from '../../utils/plural';
 
 /*
  * The Send Date and Audience rows of the announcement editors (company board
@@ -115,7 +116,7 @@ export function AudienceField({ form, setForm, people, departments = null, scope
             {mode === 'members' && (
                 <span style={{ display: 'grid', gap: 6 }}>
                     <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                        <Input type="search" aria-label="Search members" placeholder={`Search ${people.length} members…`}
+                        <Input type="search" aria-label="Search members" placeholder={`Search ${countOf(people.length, 'member', 'members')}…`}
                             value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
                         <Btn size="sm" onClick={allShown ? clearShown : pickShown} disabled={shown.length === 0}>
                             {allShown ? 'Clear' : 'Select All'}

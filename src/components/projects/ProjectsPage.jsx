@@ -8,7 +8,7 @@ import {
 import { useT } from '../ui/edgeUtils';
 import { useAuth } from '../../context/AuthContext';
 import { useOrg } from '../../context/OrgContext';
-import { useSection, money, fmtDate } from '../financial/financeHooks';
+import { useSection, money } from '../financial/financeHooks';
 import {
     PROJECT_STATUSES, statusLabel, groupByStatus, projectProgress, matchProject, isClosed, deliveryLabel,
 } from '../../services/projectAnalytics';
@@ -16,9 +16,10 @@ import { canSeeFinancials, canCreateProjects, portfolio, activeProjectCount } fr
 import { isLimitReached, getPlanConfig } from '../../services/planConfig';
 import { orgStore } from '../../services/orgStore';
 import HealthChip from './HealthChip';
-import { useProjectPins, togglePin, movePin, withPinsFirst } from './projectPins';
-import { Pin, PinOff, ChevronUp, ChevronDown } from 'lucide-react';
+import { useProjectPins, togglePin, movePin, placePin, withPinsFirst, MAX_PINS } from './projectPins';
+import { Pin, PinOff, GripVertical, FolderKanban, SearchX } from 'lucide-react';
 import { projectRef } from './projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Projects.
@@ -27,13 +28,17 @@ import { projectRef } from './projectSlug';
    status for the shape of the pipeline. Money columns appear only for people
    holding Project financials, and they come from project_portfolio(), never
    from sums over cached rows. Each person can pin projects to the top of the
-   list and move the pinned ones up and down (projectPins).
+   list and drag the pinned ones into the order they want (projectPins).
    ══════════════════════════════════════════════════════════════════════════ */
 
 const STATUS_TONE = { active: 'accent', on_hold: 'warn', planned: 'neutral', completed: 'up', cancelled: 'mute' };
 
 // Latest start first; a project with no start date by the day it was entered.
 const startOf = (p) => String(p.start_date || p.created_at || '').slice(0, 10);
+// The list's dates as the rest of the app writes them, with the day in two
+// digits: "01 Apr 2026", "23 Nov 2026".
+const longDate = (d) => new Date(`${String(d).slice(0, 10)}T00:00:00`)
+    .toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 const latestFirst = (a, b) => startOf(b).localeCompare(startOf(a))
     || String(b.created_at || '').localeCompare(String(a.created_at || ''));
 
@@ -59,6 +64,8 @@ export default function ProjectsPage() {
     const [mine, setMine] = useRememberedState('projects.mine', false);
     const [healthFilter, setHealthFilter] = useRememberedState('projects.health', 'all');
     const [money_, setMoney] = useState({});
+    // Where the list puts its Columns button: in the toolbar, beside New Project.
+    const [colSlot, setColSlot] = useState(null);
 
     const fin = canSeeFinancials();
     const plan = orgStore.getProfile().plan || 'free';
@@ -105,6 +112,13 @@ export default function ProjectsPage() {
         return matchProject(p, query, clientName[p.client_id]);
     }).sort(latestFirst), pins), [projects, status, client, manager, healthFilter, money_, mine, myEmployeeId, members, query, clientName, pins]);
     const pinnedShown = filtered.filter((p) => pins.includes(p.id)).map((p) => p.id);
+    // A pinned project being dragged by its handle, and the pinned row it is over.
+    const [drag, setDrag] = useState(null);
+    const dragTo = (target) => setDrag((d) => (d && d.over !== target ? { ...d, over: target } : d));
+    const dropPin = () => {
+        if (drag?.over && drag.over !== drag.id) setPins((x) => placePin(x, drag.id, drag.over));
+        setDrag(null);
+    };
 
     const counts = useMemo(() => {
         const live = projects.filter((p) => !p.archived_at);
@@ -137,7 +151,7 @@ export default function ProjectsPage() {
             <Page>
                 <Toolbar right={newProject} sticky={false} />
                 <Panel>
-                    <Empty action={newProject}>
+                    <Empty icon={FolderKanban} action={newProject}>
                         No projects yet. A project ties together the invoices, bills and expenses
                         of a piece of work, the people on it and its tasks, so you can see whether it pays.
                     </Empty>
@@ -147,10 +161,37 @@ export default function ProjectsPage() {
     }
 
     const totalContract = fin ? filtered.reduce((s, p) => s + (Number(p.contract_value) || 0), 0) : null;
+    // Open projects whose health has slipped.
+    const attention = projects.filter((p) => !p.archived_at && !isClosed(p)
+        && ['at_risk', 'off_track'].includes(money_[p.id]?.health)).length;
 
     return (
         <Page>
-            <Toolbar right={newProject} sticky={false}>
+            {/* The headline numbers first, then the filters right over the list they narrow. */}
+            <StatBand items={[
+                {
+                    label: 'Open projects', value: counts.open,
+                    note: [counts.active && `${counts.active} active`, counts.onHold && `${counts.onHold} on hold`, counts.planned && `${counts.planned} planned`]
+                        .filter(Boolean).join(' · ') || 'None open',
+                },
+                {
+                    label: 'Needing attention', value: attention, tone: attention ? 'down' : undefined,
+                    note: attention ? 'At risk or off track' : 'Every open project on track',
+                },
+                ...(fin ? [
+                    { label: 'Contract value shown', value: money(totalContract), note: `Across ${countOf(filtered.length, 'project', 'projects')}` },
+                    {
+                        label: 'Net margin shown',
+                        value: money(filtered.reduce((s, p) => s + (Number(money_[p.id]?.net_margin) || 0), 0)),
+                        note: 'Invoiced revenue less direct costs and labour',
+                    },
+                ] : []),
+            ]} />
+
+            <Toolbar sticky={false} right={<>
+                {view === 'list' && <span ref={setColSlot} style={{ display: 'inline-flex', alignItems: 'center' }} />}
+                {newProject}
+            </>}>
                 <Seg value={view} onChange={setView} label="View" options={[
                     { id: 'list', label: 'List' }, { id: 'board', label: 'Board' },
                 ]} />
@@ -190,25 +231,13 @@ export default function ProjectsPage() {
                 </Select>
             </Toolbar>
 
-            {fin && (
-                <StatBand items={[
-                    { label: 'Open projects', value: counts.open },
-                    { label: 'Contract value shown', value: money(totalContract) },
-                    {
-                        label: 'Net margin shown',
-                        value: money(filtered.reduce((s, p) => s + (Number(money_[p.id]?.net_margin) || 0), 0)),
-                        note: 'Invoiced revenue less direct costs and labour',
-                    },
-                ]} />
-            )}
-
             {view === 'board' ? (
                 <Board projects={filtered} empById={empById}
                     progressOf={progressOf} onOpen={open} />
             ) : filtered.length === 0 ? (
-                <Panel><Empty>Nothing matches those filters.</Empty></Panel>
+                <Panel><Empty icon={SearchX}>Nothing matches those filters.</Empty></Panel>
             ) : (
-                <Table id="projects" cols={[
+                <Table id="projects" pickerIn={colSlot} cols={[
                     { key: 'sn', label: 'S.No', width: 56, always: true },
                     { key: 'c', label: 'Code', width: 110 },
                     { key: 'n', label: 'Project', always: true },
@@ -227,7 +256,8 @@ export default function ProjectsPage() {
                     { key: 'cr', label: 'Created', def: false },
                     ...(fin ? [
                         { key: 'v', label: 'Contract', align: 'right' },
-                        { key: 'g', label: 'Net margin', align: 'right' },
+                        { key: 'g', label: 'Net Margin', align: 'right' },
+                        { key: 'gp', label: 'Net Margin (%)', align: 'right' },
                         { key: 'inv', label: 'Invoiced', align: 'right', def: false },
                         { key: 'col', label: 'Collected', align: 'right', def: false },
                         { key: 'out', label: 'Outstanding', align: 'right', def: false },
@@ -246,16 +276,17 @@ export default function ProjectsPage() {
                         const dash = <span style={{ color: t.ghost }}>-</span>;
                         const amt = (v) => (v == null ? dash : money(v));
                         return (
-                            <Tr key={p.id} onClick={() => open(p)} label={`Open ${p.name}`}>
+                            <Tr key={p.id} onClick={() => open(p)} label={`Open ${p.name}`}
+                                selected={!!drag && drag.over === p.id && drag.id !== p.id}>
                                 {show('sn') && <Td muted nowrap>{i + 1}</Td>}
                                 {show('c') && <Td muted nowrap>{p.code}</Td>}
                                 {show('n') && (
                                     <Td nowrap>
                                         <span style={{ display: 'block', fontWeight: 500 }}>{p.name}</span>
-                                        <span style={{ display: 'block', fontSize: 11, color: t.faint, marginTop: 2 }}>
-                                            {p.client_id ? 'Client' : 'Internal'}
-                                            {p.archived_at ? ' · archived' : ''}
-                                        </span>
+                                        {/* Client or Internal is the Type of Project column; only an archive is said here. */}
+                                        {p.archived_at && (
+                                            <span style={{ display: 'block', fontSize: 11, color: t.faint, marginTop: 2 }}>Archived</span>
+                                        )}
                                     </Td>
                                 )}
                                 {show('cl') && <Td nowrap>{p.client_id ? 'Client' : 'Internal'}</Td>}
@@ -268,8 +299,8 @@ export default function ProjectsPage() {
                                 )}
                                 {show('s') && <Td nowrap><Status tone={STATUS_TONE[p.status]}>{statusLabel(p.status)}</Status></Td>}
                                 {show('h') && <Td nowrap><HealthChip health={f?.health} reasons={f?.health_reasons || []} /></Td>}
-                                {show('d') && <Td muted nowrap>{p.start_date ? fmtDate(p.start_date) : dash}</Td>}
-                                {show('ed') && <Td muted nowrap>{p.target_end_date ? fmtDate(p.target_end_date) : dash}</Td>}
+                                {show('d') && <Td muted nowrap>{p.start_date ? longDate(p.start_date) : dash}</Td>}
+                                {show('ed') && <Td muted nowrap>{p.target_end_date ? longDate(p.target_end_date) : dash}</Td>}
                                 {show('p') && (
                                     <Td>
                                         {prog == null ? dash : (
@@ -284,16 +315,21 @@ export default function ProjectsPage() {
                                 {show('bt') && <Td nowrap muted>{p.billing_type ? String(p.billing_type).replace(/_/g, ' ') : '-'}</Td>}
                                 {show('cur') && <Td nowrap muted>{p.currency || '-'}</Td>}
                                 {show('tg') && <Td muted>{p.tags?.length ? p.tags.join(', ') : '-'}</Td>}
-                                {show('ae') && <Td muted nowrap>{p.actual_end_date ? fmtDate(p.actual_end_date) : '-'}</Td>}
-                                {show('cr') && <Td muted nowrap>{p.created_at ? fmtDate(p.created_at) : '-'}</Td>}
+                                {show('ae') && <Td muted nowrap>{p.actual_end_date ? longDate(p.actual_end_date) : '-'}</Td>}
+                                {show('cr') && <Td muted nowrap>{p.created_at ? longDate(p.created_at) : '-'}</Td>}
                                 {show('v') && <Td align="right" nowrap>{money(p.contract_value)}</Td>}
                                 {show('g') && (
                                     <Td align="right" nowrap>
                                         {f?.net_margin == null ? dash : (
-                                            <span style={{ color: Number(f.net_margin) < 0 ? t.down : t.text }}>
-                                                {money(f.net_margin)}
-                                                {f.net_margin_pct != null && <span style={{ color: t.faint, fontSize: 11.5 }}> · {Number(f.net_margin_pct).toFixed(2)}%</span>}
-                                            </span>
+                                            <span style={{ color: Number(f.net_margin) < 0 ? t.down : t.text }}>{money(f.net_margin)}</span>
+                                        )}
+                                    </Td>
+                                )}
+                                {/* The margin as a share of revenue, in its own column (it used to trail the amount). */}
+                                {show('gp') && (
+                                    <Td align="right" nowrap>
+                                        {f?.net_margin_pct == null ? dash : (
+                                            <span style={{ color: Number(f.net_margin_pct) < 0 ? t.down : t.text }}>{Number(f.net_margin_pct).toFixed(2)}%</span>
                                         )}
                                     </Td>
                                 )}
@@ -310,10 +346,13 @@ export default function ProjectsPage() {
                                 )}
                                 {show('pin') && (
                                     <Td align="right" nowrap>
-                                        <PinControls name={p.name} pinned={pins.includes(p.id)}
-                                            first={pinnedShown[0] === p.id} last={pinnedShown[pinnedShown.length - 1] === p.id}
+                                        <PinControls id={p.id} name={p.name} pinned={pins.includes(p.id)} full={pins.length >= MAX_PINS}
+                                            canMove={pinnedShown.length > 1} dragging={drag?.id === p.id}
                                             onToggle={() => setPins((x) => togglePin(x, p.id))}
-                                            onMove={(by) => setPins((x) => movePin(x, p.id, by))} />
+                                            onMove={(by) => setPins((x) => movePin(x, p.id, by))}
+                                            onDragStart={() => setDrag({ id: p.id, over: p.id })}
+                                            onDragOver={(target) => dragTo(pinnedShown.includes(target) ? target : null)}
+                                            onDrop={dropPin} onCancel={() => setDrag(null)} />
                                     </Td>
                                 )}
                             </Tr>
@@ -325,8 +364,12 @@ export default function ProjectsPage() {
     );
 }
 
-/** Pin / unpin, and for a pinned project, move it up or down among the pinned. */
-function PinControls({ name, pinned, first, last, onToggle, onMove }) {
+/**
+ * Pin / unpin, and for a pinned project a handle to drag it into place among
+ * the pinned (a grabbing hand while it moves; the row it is over is
+ * highlighted). From the keyboard, the arrow keys on the handle move it.
+ */
+function PinControls({ id, name, pinned, full, canMove, dragging, onToggle, onMove, onDragStart, onDragOver, onDrop, onCancel }) {
     const t = useT();
     // The row opens the project on click; these buttons do their own thing.
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
@@ -339,12 +382,38 @@ function PinControls({ name, pinned, first, last, onToggle, onMove }) {
                 color: disabled ? t.ghost : pressed ? t.accent : t.faint, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1,
             }}>{children}</button>
     );
+    // The pinned row under the pointer: its handle carries the project's id.
+    const rowAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('tr')?.querySelector('[data-pin-id]')?.dataset.pinId || null;
     return (
-        <span style={{ display: 'inline-flex', gap: 3 }}>
-            {btn(pinned ? `Unpin ${name}` : `Pin ${name} to the top`, onToggle,
-                pinned ? <PinOff size={13} aria-hidden="true" /> : <Pin size={13} aria-hidden="true" />, false, pinned)}
-            {pinned && btn(`Move ${name} up`, () => onMove(-1), <ChevronUp size={14} aria-hidden="true" />, first)}
-            {pinned && btn(`Move ${name} down`, () => onMove(1), <ChevronDown size={14} aria-hidden="true" />, last)}
+        <span style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
+            {/* Pinned projects also sit in the side rail: at most MAX_PINS. */}
+            {btn(pinned ? `Unpin ${name}` : full ? `Up to ${countOf(MAX_PINS, 'project', 'projects')} can be pinned. Unpin one first.` : `Pin ${name} to the top and the side bar`, onToggle,
+                pinned ? <PinOff size={13} aria-hidden="true" /> : <Pin size={13} aria-hidden="true" />, !pinned && full, pinned)}
+            {pinned && canMove ? (
+                <button type="button" data-pin-id={id} className="edge-btn"
+                    aria-label={`Drag to reorder ${name}. Arrow keys move it up or down.`} title="Drag to reorder"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); onMove(e.key === 'ArrowUp' ? -1 : 1); }
+                    }}
+                    onPointerDown={(e) => {
+                        if (e.button !== 0) return;
+                        e.stopPropagation();
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                        onDragStart();
+                    }}
+                    onPointerMove={(e) => { if (dragging) onDragOver(rowAt(e)); }}
+                    onPointerUp={(e) => { if (dragging) { e.stopPropagation(); onDrop(); } }}
+                    onPointerCancel={onCancel}
+                    onLostPointerCapture={() => { if (dragging) onCancel(); }}
+                    style={{
+                        width: 28, height: 28, padding: 0, display: 'inline-grid', placeItems: 'center', borderRadius: 8,
+                        border: '1px solid ' + (dragging ? t.accent : t.line), background: dragging ? t.accentSoft : t.panelAlt,
+                        color: dragging ? t.accent : t.faint, cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none',
+                    }}>
+                    <GripVertical size={14} aria-hidden="true" />
+                </button>
+            ) : pinned ? <span data-pin-id={id} style={{ width: 28 }} /> : null}
         </span>
     );
 }

@@ -9,6 +9,7 @@ import { aiUsageService, summariseUsage, runway, AI_SURFACES, surfaceLabel } fro
 import { Columns, RankBars, Legend, EmptyNote, Delta } from './vizKit';
 import { Dashboard, Card, Tile, Figure, FigureRow, More, TileRow, CardGrid, PageGrid, ListRow, Meter } from './dashKit';
 import { mix } from './vizHooks';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Dashboard · Usage: how much of the plan the organisation has used.
@@ -82,7 +83,7 @@ function UsageBody({ t, cat, status, cols, grid, tileCols, orgId, navigate, toda
                 exact={unlimited ? 'unlimited' : `${left} messages left`} tone={!unlimited && left === 0 ? 'down' : null}
                 foot={unlimited ? 'no ceiling' : left === 0 ? 'AI is paused until you upgrade' : `${(100 - pct).toFixed(2)}% of the allowance`} />
             <Tile icon={Timer} label="Runway" value={run === null ? '-' : run.days === 0 ? '0 days' : `~${run.days} d`}
-                exact={run === null ? 'not enough recent use to project' : `about ${run.days} days`}
+                exact={run === null ? 'not enough recent use to project' : `about ${countOf(run.days, 'day', 'days')}`}
                 tone={run && run.days <= 7 ? 'down' : null}
                 foot={unlimited ? 'unlimited plan' : run === null ? 'needs recent use to project' : `at ${perDay.toFixed(1)} a day (30-day pace)`} />
             <Tile icon={CalendarDays} label="Last 7 days" value={history?.available ? String(s.last7) : '-'}

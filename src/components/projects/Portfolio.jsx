@@ -12,7 +12,7 @@ import { portfolio, employeeAllocation, canSeeFinancials } from '../../services/
 import { hasFeature } from '../../services/planConfig';
 import { orgStore } from '../../services/orgStore';
 import HealthChip from './HealthChip';
-import { ChevronUp, ChevronDown } from 'lucide-react';
+import { ChevronUp, ChevronDown, FolderKanban } from 'lucide-react';
 import { projectRef } from './projectSlug';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -114,7 +114,7 @@ export default function Portfolio() {
 
     if (!allowed) {
         return (
-            <Page><Panel><Empty action={<Btn primary onClick={() => navigate('/pricing')}>See plans</Btn>}>
+            <Page><Panel><Empty icon={FolderKanban} action={<Btn primary onClick={() => navigate('/pricing')}>See plans</Btn>}>
                 The portfolio view (every project’s health, margin and team load on one page) is part of Pro and Max.
             </Empty></Panel></Page>
         );
@@ -160,6 +160,19 @@ export default function Portfolio() {
         <TipProvider>
             <Page>
                 <style>{`.edge-sort:hover { color: ${t.text} !important; }`}</style>
+                {/* The headline numbers first, then the filters. */}
+                <StatBand items={[
+                    { label: 'Active projects', value: open.length },
+                    { label: 'At risk or off track', value: open.filter((r) => r.health && r.health !== 'on_track').length,
+                        tone: open.some((r) => r.health === 'off_track') ? 'down' : undefined },
+                    ...(fin ? [
+                        { label: 'Total contract', value: money(sum('contract_value')) },
+                        { label: 'Invoiced', value: money(sum('revenue_invoiced')) },
+                        { label: 'Collected', value: money(sum('revenue_collected')) },
+                        { label: 'Net margin', value: money(sum('net_margin')), tone: sum('net_margin') < 0 ? 'down' : undefined },
+                    ] : []),
+                ]} />
+
                 <Toolbar sticky={false} right={<Btn onClick={exportCsv}>Export CSV</Btn>}>
                     <Select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value)} style={{ width: 190, height: 29 }}>
                         {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -173,18 +186,6 @@ export default function Portfolio() {
                     )}
                     <Muted>Before GST · revenue invoiced, cash collected alongside</Muted>
                 </Toolbar>
-
-                <StatBand items={[
-                    { label: 'Active projects', value: open.length },
-                    { label: 'At risk or off track', value: open.filter((r) => r.health && r.health !== 'on_track').length,
-                        tone: open.some((r) => r.health === 'off_track') ? 'down' : undefined },
-                    ...(fin ? [
-                        { label: 'Total contract', value: money(sum('contract_value')) },
-                        { label: 'Invoiced', value: money(sum('revenue_invoiced')) },
-                        { label: 'Collected', value: money(sum('revenue_collected')) },
-                        { label: 'Net margin', value: money(sum('net_margin')), tone: sum('net_margin') < 0 ? 'down' : undefined },
-                    ] : []),
-                ]} />
 
                 <Grid gap={14} cols="repeat(auto-fit, minmax(300px, 1fr))">
                     {fin && (
@@ -212,7 +213,7 @@ export default function Portfolio() {
                 </Grid>
 
                 <div style={{ height: 14 }} />
-                {sorted.length === 0 ? <Panel><Empty>No projects yet.</Empty></Panel> : (
+                {sorted.length === 0 ? <Panel><Empty icon={FolderKanban}>No projects yet.</Empty></Panel> : (
                     <Table id="portfolio" cols={cols.map((c) => ({
                         ...c,
                         pickLabel: c.label,

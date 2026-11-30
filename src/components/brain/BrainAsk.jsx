@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CornerDownLeft, Database, AlertTriangle } from 'lucide-react';
+import { CornerDownLeft, Database, AlertTriangle, Sparkles } from 'lucide-react';
 import { useT, MONO, fmtDate } from '../ui/edgeUtils';
 import { Btn, Muted, Empty } from '../ui/edge';
 import { ask, kindLabel } from '../../services/brainService';
@@ -86,7 +86,7 @@ export default function BrainAsk({ orgId, stale, syncedAt }) {
 
             <div style={{ minHeight: 180, marginBottom: 16 }}>
                 {turns.length === 0 && !busy && (
-                    <Empty>
+                    <Empty icon={Sparkles}>
                         Ask anything about your company. Neurals answers from your own
                         records and shows you which ones it used.
                     </Empty>

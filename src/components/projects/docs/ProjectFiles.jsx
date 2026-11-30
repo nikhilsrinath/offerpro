@@ -15,11 +15,11 @@ import {
 } from '../../../services/projectWorkspace';
 import { RowMenu } from '../pm/pmUi';
 import { useSetup, useUserNames } from '../parties/partyData';
-import { SetupGate, Bar } from '../parties/partyUi';
+import { SetupGate } from '../parties/partyUi';
 import {
-    Folder, File as FileIcon, FileText, FileImage, FileSpreadsheet, FileArchive, FileType2, Presentation,
-} from 'lucide-react';
+    Folder, File as FileIcon, FileText, FileImage, FileSpreadsheet, FileArchive, FileType2, Presentation, SearchX } from 'lucide-react';
 import { prefSet } from '../../../services/userPrefs';
+import { countOf } from '../../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Documents Management › Project Documents. Every file the project holds.
@@ -205,11 +205,12 @@ function FilesView({ project }) {
                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDrag(false); }}
                 onDrop={onDrop}
                 style={{
-                    border: '1px solid ' + (drag ? t.text : t.line), borderRadius: 10, background: t.panel, overflow: 'hidden',
-                    outline: drag ? `2px dashed ${t.text}` : 'none', outlineOffset: -6,
+                    display: 'grid', gap: 12, minWidth: 0, borderRadius: 12,
+                    outline: drag ? `2px dashed ${t.text}` : 'none', outlineOffset: 4,
                 }}>
-                {/*: where you are, and what you can do there, */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '10px 13px', borderBottom: '1px solid ' + t.lineSoft }}>
+                {/*: where you are (inside a folder), and what you can do there, on a card of their own; */}
+                <div style={{ border: '1px solid ' + t.line, borderRadius: 12, background: t.card, minWidth: 0 }}>
+                {at && <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '10px 13px', borderBottom: '1px solid ' + t.lineSoft }}>
                     <nav aria-label="Folder path" style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', flex: '1 1 240px', minWidth: 0, fontSize: 13 }}>
                         <Crumb onClick={() => setAt(null)} current={!at && !searching}>All documents</Crumb>
                         {at === LINKED && <><Sep /><Crumb current>Attached elsewhere</Crumb></>}
@@ -217,20 +218,9 @@ function FilesView({ project }) {
                             <React.Fragment key={c.id}><Sep /><Crumb onClick={() => setAt(c.id)} current={i === crumbs.length - 1}>{c.name}</Crumb></React.Fragment>
                         ))}
                     </nav>
-                    <Seg size="sm" value={view} onChange={setView} label="Layout" options={[{ id: 'list', label: 'List' }, { id: 'grid', label: 'Grid' }]} />
-                    {can.create && at !== LINKED && <Btn size="sm" onClick={() => setDialog({ kind: 'folder', target: null })}>New folder</Btn>}
-                    {can.create && at !== LINKED && (
-                        <>
-                            <input ref={input} type="file" multiple hidden aria-label="Upload files" onChange={(e) => upload([...(e.target.files || [])])} />
-                            <input ref={dirInput} type="file" multiple hidden aria-label="Upload folder" webkitdirectory="" directory=""
-                                onChange={(e) => upload([...(e.target.files || [])])} />
-                            <Btn size="sm" disabled={busy === 'upload'} onClick={() => dirInput.current?.click()}>Upload folder</Btn>
-                            <Btn size="sm" primary disabled={busy === 'upload'} onClick={() => input.current?.click()}>{busy === 'upload' ? 'Uploading…' : 'Upload'}</Btn>
-                        </>
-                    )}
-                </div>
+                </div>}
 
-                <Bar>
+                <div style={{ padding: '10px 13px' }}><Row gap={8} wrap>
                     <Search value={query} onChange={setQuery} placeholder="Search names and tags" width={210} />
                     {tags.length > 0 && (
                         <Select aria-label="Tag" value={tag} onChange={(e) => setTag(e.target.value)} style={{ width: 130, height: 29 }}>
@@ -251,19 +241,33 @@ function FilesView({ project }) {
                     <Input type="date" aria-label="Modified from" value={from} onChange={(e) => setFrom(e.target.value)} style={{ width: 140, height: 29 }} />
                     <Input type="date" aria-label="Modified to" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} style={{ width: 140, height: 29 }} />
                     {searching && <Btn size="sm" onClick={() => { setQuery(''); setTag(''); setKind(''); setUploader(''); setFrom(''); setTo(''); }}>Clear</Btn>}
-                </Bar>
+                    {/* The layout and the actions share the filters' line, on the right. */}
+                    <span style={{ flex: 1 }} />
+                    <Seg size="sm" value={view} onChange={setView} label="Layout" options={[{ id: 'list', label: 'List' }, { id: 'grid', label: 'Grid' }]} />
+                    {can.create && at !== LINKED && <Btn size="sm" onClick={() => setDialog({ kind: 'folder', target: null })}>New folder</Btn>}
+                    {can.create && at !== LINKED && (
+                        <>
+                            <input ref={input} type="file" multiple hidden aria-label="Upload files" onChange={(e) => upload([...(e.target.files || [])])} />
+                            <input ref={dirInput} type="file" multiple hidden aria-label="Upload folder" webkitdirectory="" directory=""
+                                onChange={(e) => upload([...(e.target.files || [])])} />
+                            <Btn size="sm" disabled={busy === 'upload'} onClick={() => dirInput.current?.click()}>Upload folder</Btn>
+                            <Btn size="sm" primary disabled={busy === 'upload'} onClick={() => input.current?.click()}>{busy === 'upload' ? 'Uploading…' : 'Upload'}</Btn>
+                        </>
+                    )}
+                </Row></div>
+                </div>
 
-                {searching && <div style={{ padding: '8px 13px 0', fontSize: 12, color: t.faint }}>{sortedFiles.length} file{sortedFiles.length === 1 ? '' : 's'} across every folder</div>}
+                {searching && <div style={{ padding: '0 2px', fontSize: 12, color: t.faint }}>{sortedFiles.length} file{sortedFiles.length === 1 ? '' : 's'} across every folder</div>}
 
                 {/*: the listing, */}
                 {!searching && !at && linkedCount > 0 && (
-                    <div style={{ padding: '10px 13px 0' }}>
+                    <div>
                         <FolderTile name="Attached elsewhere" note={`${linkedCount} file${linkedCount === 1 ? '' : 's'} from communications, approvals, invoices, vendors…`}
                             view="list" onOpen={() => setAt(LINKED)} />
                     </div>
                 )}
                 {empty ? (
-                    <Empty action={!searching && can.create && at !== LINKED && (
+                    <div style={{ border: '1px solid ' + t.line, borderRadius: 12, background: t.card }}><Empty icon={SearchX} action={!searching && can.create && at !== LINKED && (
                         <Row gap={8} style={{ justifyContent: 'center' }} wrap>
                             <Btn primary onClick={() => input.current?.click()}>Upload files</Btn>
                             <Btn onClick={() => dirInput.current?.click()}>Upload folder</Btn>
@@ -271,10 +275,10 @@ function FilesView({ project }) {
                         </Row>
                     )}>
                         {searching ? 'No file matches.' : at ? 'This folder is empty. Drop files or folders here, or upload them.'
-                            : 'No documents yet. Drop files or folders anywhere on this panel, or upload them, and organise them into folders.'}
-                    </Empty>
+                            : 'No documents yet. Drop files or folders anywhere on this page, or upload them, and organise them into folders.'}
+                    </Empty></div>
                 ) : view === 'grid' ? (
-                    <div style={{ display: 'grid', gap: 10, padding: 13, gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }}>
+                    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }}>
                         {pageFolders.map((f) => (
                             <FolderTile key={f.id} name={f.name} restricted={!!f.visible_roles} view="grid" onOpen={() => setAt(f.id)}
                                 menu={<RowMenu label={`Actions for folder ${f.name}`} items={folderMenu(f)}>⋯</RowMenu>} />
@@ -285,7 +289,7 @@ function FilesView({ project }) {
                         ))}
                     </div>
                 ) : (
-                    <div style={{ padding: 13 }}>
+                    <div style={{ minWidth: 0 }}>
                         <Table cols={[
                             { key: 'sno', label: 'S.No', width: 60 }, { key: 'n', label: 'Name' }, { key: 't', label: 'Type' }, { key: 's', label: 'Size', align: 'right' }, { key: 'u', label: 'Uploaded by' },
                             { key: 'c', label: 'Uploaded' }, { key: 'm', label: 'Last modified' }, { key: 'v', label: 'Version', align: 'right' },
@@ -302,7 +306,7 @@ function FilesView({ project }) {
                                         </button>
                                     </Td>
                                     <Td muted nowrap>Folder</Td>
-                                    <Td align="right" muted>{files.filter((x) => x.folder_id === f.id).length} files</Td>
+                                    <Td align="right" muted>{countOf(files.filter((x) => x.folder_id === f.id).length, 'file', 'files')}</Td>
                                     <Td muted>{nameOf(f.created_by)}</Td>
                                     <Td muted nowrap>{fmtDate(f.created_at)}</Td>
                                     <Td muted nowrap>{fmtDate(f.updated_at)}</Td>
@@ -339,7 +343,7 @@ function FilesView({ project }) {
                     </div>
                 )}
                 {!empty && pageCount > 1 && (
-                    <nav aria-label="Document pages" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '0 13px 12px' }}>
+                    <nav aria-label="Document pages" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '0 2px' }}>
                         <span style={{ fontSize: 12.5, color: t.faint }} aria-live="polite">
                             Showing {start + 1}–{Math.min(start + PAGE_SIZE, total)} of {total}
                         </span>
@@ -351,7 +355,7 @@ function FilesView({ project }) {
                     </nav>
                 )}
                 {can.create && at !== LINKED && !empty && (
-                    <div style={{ padding: '0 13px 12px', fontSize: 11.5, color: t.faint }}>
+                    <div style={{ padding: '0 2px', fontSize: 11.5, color: t.faint }}>
                         Drop files or folders anywhere here to upload. A file with the same name becomes a new version.
                     </div>
                 )}
@@ -497,7 +501,7 @@ function FileDialog({ file, tags: known, onClose }) {
     return (
         <Modal open onClose={onClose} width={460} title="Rename & tag"
             footer={<><Btn onClick={onClose}>Cancel</Btn><Btn primary onClick={save}>Save</Btn></>}>
-            <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
                 <Field required label="Name"><Input value={name} maxLength={255} onChange={(e) => setName(e.target.value)} /></Field>
                 <Field label="Tags" hint={known.length ? `Separate with commas. In use: ${known.slice(0, 8).join(', ')}` : 'Separate with commas, e.g. contract, signed'}>
                     <Input value={tags} onChange={(e) => setTags(e.target.value)} />

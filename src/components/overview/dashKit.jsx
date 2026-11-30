@@ -269,8 +269,9 @@ function DashboardBody({ children, orgId, periodic, snapshotNote }) {
                                 <button key={p.id} type="button" aria-pressed={on} aria-label={p.note} title={p.note} onClick={() => setPeriodId(p.id)}
                                     className="ov-seg" style={{
                                         minHeight: 24, padding: '0 10px', borderRadius: 6, border: 'none', cursor: 'pointer',
-                                        fontFamily: MONO, fontSize: 12, fontWeight: on ? 500 : 400, background: on ? (t.isDark ? t.raised : t.card) : 'transparent',
-                                        boxShadow: on ? (t.isDark ? t.highlight + ', inset 0 0 0 1px ' + t.lineStrong : '0 1px 2px rgba(16,24,40,.08), inset 0 0 0 1px ' + t.line) : 'none', color: on ? t.text : t.dim,
+                                        // The chosen period in the kit Seg's light-blue tint, navy text.
+                                        fontFamily: MONO, fontSize: 12, fontWeight: on ? 600 : 400, background: on ? t.soft : 'transparent',
+                                        boxShadow: 'none', color: on ? t.softText : t.dim,
                                     }}>{p.label}</button>
                             );
                         })}
@@ -479,10 +480,15 @@ export function Tile({ icon: Icon, label, value, exact, delta, foot, spark, spar
                 <span style={{ fontSize: 12.5, fontWeight: 500, color: t.dim, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{titleCase(label)}</span>
                 {delta && !arrange && <span className="ov-pill" style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 99, background: t.panelAlt, border: '1px solid ' + t.line, flexShrink: 0 }}>{delta}</span>}
             </span>
-            <span style={{
-                fontSize: hero ? 26 : big ? 22 : 20, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1,
-                color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
-            }}>{value}</span>
+            {value == null || value === '' || value === '-' ? (
+                // No figure: said in words at the figure's height, not a lone dash.
+                <span style={{ fontSize: 14, fontWeight: 600, color: t.dim, lineHeight: hero ? '26px' : big ? '22px' : '20px', whiteSpace: 'nowrap' }}>No data yet</span>
+            ) : (
+                <span style={{
+                    fontSize: hero ? 26 : big ? 22 : 20, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1,
+                    color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
+                }}>{value}</span>
+            )}
             {spark && (
                 <span style={{ display: 'block', marginTop: big ? 'auto' : undefined }}>
                     <Spark values={spark} color={color} bars={sparkBars} height={hero ? 96 : big ? 56 : 28} />
@@ -502,7 +508,9 @@ export function Figure({ label, value, tone, big }) {
     const t = useT();
     return (
         <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-            <span style={{ fontSize: big ? 18 : 14, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text }}>{value}</span>
+            {value == null || value === '' || value === '-'
+                ? <span style={{ fontSize: big ? 14 : 12.5, fontWeight: 600, whiteSpace: 'nowrap', color: t.dim, lineHeight: big ? '22px' : '17px' }}>No data yet</span>
+                : <span style={{ fontSize: big ? 18 : 14, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: tone === 'down' ? t.down : tone === 'up' ? t.up : t.text }}>{value}</span>}
             <span style={{ fontSize: 11.5, color: t.faint, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sentence(label)}</span>
         </span>
     );
@@ -513,7 +521,7 @@ export function FigureRow({ children, style }) {
     const t = useT();
     const items = React.Children.toArray(children).filter(Boolean);
     return (
-        <div style={{ display: 'grid', gap: 8, gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, marginBottom: 14, ...style }}>
+        <div style={{ display: 'grid', gap: 8, gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, marginBottom: 12, ...style }}>
             {items.map((c, i) => (
                 <div key={i} style={{ padding: '9px 11px', borderRadius: 8, background: t.panelAlt, border: '1px solid ' + t.line, minWidth: 0, display: 'flex' }}>{c}</div>
             ))}
@@ -558,8 +566,9 @@ export function MiniSeg({ value, onChange, options, label }) {
                 return (
                     <button key={o.id} type="button" onClick={() => onChange(o.id)} aria-pressed={on} className="ov-seg" style={{
                         minHeight: 24, padding: '0 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontFamily: MONO, fontSize: 12,
-                        fontWeight: on ? 500 : 400, background: on ? t.raised : 'transparent', color: on ? t.text : t.dim,
-                        boxShadow: on ? t.highlight + ', inset 0 0 0 1px ' + t.lineStrong : 'none',
+                        // The chosen option in the kit Seg's light-blue tint, navy text.
+                        fontWeight: on ? 600 : 400, background: on ? t.soft : 'transparent', color: on ? t.softText : t.dim,
+                        boxShadow: 'none',
                     }}>{o.label}</button>
                 );
             })}

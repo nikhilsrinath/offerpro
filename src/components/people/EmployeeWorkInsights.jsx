@@ -9,7 +9,7 @@
 // Everything is read through the admin's own permissions: without `attendance`
 // or `leave` view the queries come back empty and the panels say so, rather
 // than the sheet failing to open.
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarCheck, Plane } from 'lucide-react';
 import { Panel, Btn, Bar, Breakdown, Empty } from '../ui/edge';
 import { useT } from '../ui/edgeUtils';
 import { currentMonthKey, formatDuration } from '../../services/attendanceService';
@@ -17,6 +17,7 @@ import { LEAVE_STATUSES } from '../../services/leaveService';
 import { Kpi, SectionLabel } from '../portal/me/portalKit';
 import { HoursPerDayChart, MonthsWorkedChart, CheckInChart } from '../portal/me/WorkCharts';
 import { shiftMonth, monthLabel, minutesToClock, hoursLabel, fmtLongDay } from '../portal/me/portalUtils';
+import { countOf } from '../../utils/plural';
 
 /* ── today ─────────────────────────────────────────────────────────────────── */
 
@@ -48,7 +49,7 @@ export function TodayStrip({ work }) {
 export function AttendanceSection({ work, narrow }) {
   const { monthKey, setMonthKey, ins, rows, series, checkIns, months, statusRows } = work;
   return (
-    <div style={{ display: 'grid', gap: 14, minWidth: 0 }}>
+    <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
       <div>
         <SectionLabel right={
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -66,7 +67,7 @@ export function AttendanceSection({ work, narrow }) {
             value={ins.rate == null ? '-' : `${Number(ins.rate * 100).toFixed(2)}%`}
             note={`${ins.daysWorked} of ${ins.expected} working days`}
           />
-          <Kpi label="Hours Logged" value={hoursLabel(ins.minutes)} note={`${Object.keys(rows).length} days on record`} />
+          <Kpi label="Hours Logged" value={hoursLabel(ins.minutes)} note={`${countOf(Object.keys(rows).length, 'day', 'days')} on record`} />
           <Kpi label="Avg Day" value={ins.avgMinutes ? formatDuration(Math.round(ins.avgMinutes)) : '-'} note="Check-in to check-out" />
           <Kpi label="Avg Check-In" value={minutesToClock(ins.avgCheckIn)} note={checkIns.length ? `${checkIns.length} check-ins` : 'None this month'} />
         </div>
@@ -76,7 +77,7 @@ export function AttendanceSection({ work, narrow }) {
         <HoursPerDayChart series={series} height={190} empty={`No completed days in ${monthLabel(monthKey)}.`} />
       </Panel>
 
-      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: narrow ? '1fr' : 'repeat(2, minmax(0, 1fr))' }}>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'repeat(2, minmax(0, 1fr))' }}>
         <Panel title="Days worked" note="last 6 months">
           <MonthsWorkedChart months={months} currentKey={monthKey} height={170} empty="No attendance on record yet." />
         </Panel>
@@ -88,7 +89,7 @@ export function AttendanceSection({ work, narrow }) {
       <Panel title="Month breakdown" pad={14}>
         {statusRows.length
           ? <Breakdown rows={statusRows} />
-          : <Empty>Nothing marked in {monthLabel(monthKey)}.</Empty>}
+          : <Empty icon={CalendarCheck}>Nothing marked in {monthLabel(monthKey)}.</Empty>}
       </Panel>
     </div>
   );
@@ -98,7 +99,7 @@ export function AttendanceSection({ work, narrow }) {
 
 function Balances({ balances }) {
   const t = useT();
-  if (!balances.length) return <Empty>No leave types configured.</Empty>;
+  if (!balances.length) return <Empty icon={Plane}>No leave types configured.</Empty>;
   return (
     <div style={{ padding: 14, display: 'grid', gap: 11 }}>
       {balances.map((b) => {
@@ -120,7 +121,7 @@ function Balances({ balances }) {
 
 function Requests({ requests, typeName, limit }) {
   const t = useT();
-  if (!requests.length) return <Empty>No leave requested.</Empty>;
+  if (!requests.length) return <Empty icon={Plane}>No leave requested.</Empty>;
   return (limit ? requests.slice(0, limit) : requests).map((r, i) => {
     const s = LEAVE_STATUSES[r.status] || {};
     return (
@@ -145,7 +146,7 @@ function Requests({ requests, typeName, limit }) {
 export function LeaveSection({ work, narrow }) {
   const { balances, requests, pending, typeName } = work;
   return (
-    <div style={{ display: 'grid', gap: 14, gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 2fr) minmax(0, 3fr)', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 2fr) minmax(0, 3fr)', alignItems: 'start' }}>
       <Panel title="Leave balance" note={pending.length ? `${pending.length} pending` : undefined}>
         <Balances balances={balances} />
       </Panel>
@@ -160,7 +161,7 @@ export function LeaveSection({ work, narrow }) {
 export function LeaveSummary({ work, narrow }) {
   const { balances, requests, pending, typeName } = work;
   return (
-    <div style={{ display: 'grid', gap: 14, gridTemplateColumns: narrow ? '1fr' : 'repeat(2, minmax(0, 1fr))', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: narrow ? '1fr' : 'repeat(2, minmax(0, 1fr))', alignItems: 'start' }}>
       <Panel title="Leave balance" note={pending.length ? `${pending.length} pending` : undefined}>
         <Balances balances={balances} />
       </Panel>

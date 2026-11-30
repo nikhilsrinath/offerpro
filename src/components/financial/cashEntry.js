@@ -7,6 +7,34 @@ export const SECTION = { in: 'income_entries', out: 'expenses' };
 // offers, so the two sides of the ledger present the same choices.
 export const GST_RATES = [0, 5, 12, 18, 28];
 
+// TDS a client withholds from what it pays (0124), at the usual rates:
+// 1% / 2% contracts (194C), 2% technical services, 5%, 10% professional fees (194J).
+export const TDS_RATES = [0, 1, 2, 5, 10];
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+/**
+ * The TDS on a receipt of `cash`, at `rate` percent of what was paid: the cash
+ * is what is left after it, so ₹2,45,000 at 2% is ₹5,000 (of ₹2,50,000).
+ */
+export const tdsOnCash = (cash, rate) => {
+  const c = Number(cash) || 0;
+  const r = Number(rate) || 0;
+  return c > 0 && r > 0 && r < 100 ? round2((c * r) / (100 - r)) : 0;
+};
+
+/**
+ * The TDS on paying an invoice's `open` balance, at `rate` percent of its value
+ * before GST (the base TDS is worked out on), at the share of the invoice open.
+ */
+export const tdsOnInvoice = (invoice, open, rate) => {
+  const total = Number(invoice?.grand_total) || 0;
+  const taxable = Number(invoice?.taxable_amount) || total;
+  const r = Number(rate) || 0;
+  if (!(total > 0) || !(r > 0)) return 0;
+  return round2((taxable * (Math.min(Number(open) || 0, total) / total) * r) / 100);
+};
+
 // Enough to cover what a small exporter is paid in. The rate is always entered
 // by hand: Opstead has no rate feed, and a stale automatic rate is worse than a
 // deliberate one.
@@ -94,6 +122,12 @@ export function spreadVendorPayment(bills, amount) {
 }
 
 // Money paid to a vendor before their bill (0093).
+/**
+ * Who a debit with no vendor was paid to (0117), offered at the top of
+ * "Paid to" on the Vendor ledger. Listed there, never counted against payables.
+ */
+export const PAID_TO = { misc: 'Miscellaneous', internal: 'Internal Purpose' };
+
 export const ADVANCE = 'vendor_advance';
 
 // A debit to a vendor: a payment or an advance. It is one entry, never laid

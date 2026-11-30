@@ -47,6 +47,7 @@ import { daysUntil, alertsDue } from './deadlineWatch.js';
 import { baseCurrency, currencyLocale, recordCurrency } from './currency.js';
 import { money, localDay, resolvePeriod, comparisonPeriod } from './bizIntel.js';
 import { isHiringFast, growthText } from './apollo.js';
+import { countOf } from './plural.js';
 
 export const AGENT_ID = 'deal_intelligence';
 export const AGENT_NAME = 'Deal Intelligence Agent';
@@ -100,7 +101,7 @@ const n = (v) => Number(v) || 0;
 const r2 = (v) => Math.round(n(v) * 100) / 100;
 const hasValue = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
 const plural = (k, one, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
-const ago = (days) => (days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`);
+const ago = (days) => (days === 0 ? 'today' : days === 1 ? 'yesterday' : `${countOf(days, 'day', 'days')} ago`);
 const clip = (s, k = 140) => {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim();
   return t.length > k ? `${t.slice(0, k - 1)}…` : t;
@@ -454,7 +455,7 @@ export function ruleText(id, config) {
     overdue_follow_up: `An open task on a project linked to the deal is past its deadline (critical when ${c.critical_after_days}+ days late or marked important).`,
     changes_requested: 'A quotation or approval for this client has the status "changes requested", so the next move is ours.',
     quote_lapsed: 'A quotation is still waiting for an answer but its "valid until" date has passed.',
-    quote_expiring: `A quotation waiting for an answer stops being valid within ${c.quote_expiry_warn_days} days.`,
+    quote_expiring: `A quotation waiting for an answer stops being valid within ${countOf(c.quote_expiry_warn_days, 'day', 'days')}.`,
     quote_unanswered: `A sent quotation has had no response recorded for ${c.quote_wait_days}+ days (high at ${c.quote_wait_days * 3}+).`,
     approval_waiting: `Something sent to the client for approval has been pending for ${c.approval_wait_days}+ days.`,
     status_conflict: 'The CRM stage disagrees with the deal\'s own records (an accepted quotation on an open deal, or a live quotation on a lost one).',
@@ -673,7 +674,7 @@ export function prioritize(collected, findings) {
     if (has('approval_waiting').length) add(SCORING.approval_waiting, 'An approval is pending with the client');
     if (has('status_conflict').length) add(SCORING.status_conflict, 'Its CRM stage disagrees with its records');
     const due = d.tasks.find((t) => !t.overdue && t.days !== null && t.days <= config.horizon_days);
-    if (due) add(SCORING.next_step_due, `Next step "${clip(due.title, 50)}" is due ${due.days === 0 ? 'today' : due.days === 1 ? 'tomorrow' : `in ${due.days} days`}`);
+    if (due) add(SCORING.next_step_due, `Next step "${clip(due.title, 50)}" is due ${due.days === 0 ? 'today' : due.days === 1 ? 'tomorrow' : `in ${countOf(due.days, 'day', 'days')}`}`);
     if (d.open && d.days_inactive !== null && d.days_inactive >= config.stale_days) {
       add(Math.min(SCORING.inactive_max, 5 + d.days_inactive - config.stale_days), `No recorded activity for ${plural(d.days_inactive, 'day')}`);
     }

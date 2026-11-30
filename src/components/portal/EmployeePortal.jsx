@@ -14,8 +14,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, CalendarDays, Plane, Megaphone, UserRound, LogIn, LogOut, Sun, Moon,
-  ArrowLeft, UserCircle, FolderKanban, Clock,
-} from 'lucide-react';
+  ArrowLeft, UserCircle, FolderKanban, Clock, CalendarCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useOrg } from '../../context/OrgContext';
@@ -199,7 +198,7 @@ export default function EmployeePortal() {
         <div style={{ maxWidth: 420, border: '1px solid ' + t.line, borderRadius: 12, padding: 24, textAlign: 'center' }}>
           <UserCircle size={28} style={{ color: t.faint }} />
           <div style={{ fontSize: 15.5, margin: '10px 0 8px' }}>Your employee record isn&rsquo;t linked yet</div>
-          <Empty>
+          <Empty icon={CalendarCheck}>
             Your sign-in works, but no employee record in {orgName} is connected to it, so there is no
             attendance or leave to show. Ask an admin to link your record from the Employees page.
           </Empty>
@@ -321,7 +320,7 @@ export default function EmployeePortal() {
             flex: 1, minHeight: 0, overflowY: 'auto', background: t.shell,
             padding: mobile ? '14px 12px 84px' : '22px 24px 40px',
           }}>
-            <div style={{ maxWidth: 1240, margin: '0 auto', display: 'grid', gap: 16 }}>
+            <div style={{ maxWidth: 1240, margin: '0 auto', display: 'grid', gap: 12 }}>
               {/* Above every tab, not inside one: a person still on a password
                   their admin generated should meet this first. */}
               {me.portal_must_change_password && (

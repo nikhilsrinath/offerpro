@@ -13,6 +13,7 @@ import { useViz } from './vizHooks';
 import { Columns, Area, RankBars, SplitBar, Legend, EmptyNote, Delta } from './vizKit';
 import { titleCaseNode } from '../../utils/titleCase';
 import { currencySymbol } from '../../shared/currency.js';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    The drill-down sheet. Every chart on the Overview opens one of these views;
@@ -377,7 +378,7 @@ function BucketView({ model, index, push }) {
                     { label: 'Amount', align: 'right', render: (e) => fmtInr(e.amount) },
                 ]} />
             </Section>
-            <div style={{ fontSize: 11.5, color: t.faint }}>{d.docs.length} documents of all kinds dated in this bucket.</div>
+            <div style={{ fontSize: 11.5, color: t.faint }}>{countOf(d.docs.length, 'document', 'documents')} of all kinds dated in this bucket.</div>
         </>
     );
 }
@@ -484,7 +485,7 @@ function AgingView({ model, focus, push }) {
         <>
             <Stats items={[
                 { label: 'Outstanding', value: fmtShort(k.value) },
-                { label: 'Overdue', value: fmtShort(k.overdue), tone: k.overdue > 0 ? 'down' : undefined, note: `${k.overdueCount} invoices` },
+                { label: 'Overdue', value: fmtShort(k.overdue), tone: k.overdue > 0 ? 'down' : undefined, note: `${countOf(k.overdueCount, 'invoice', 'invoices')}` },
                 { label: 'Share overdue', value: k.value > 0 ? `${((k.overdue / k.value) * 100).toFixed(2)}%` : '-' },
                 { label: 'Oldest', value: rows[0] ? `${rows.reduce((m, r) => Math.max(m, r.days), 0)}d` : '-', note: 'days past due' },
             ]} />
@@ -564,7 +565,7 @@ function PipelineView({ model, focus }) {
     return (
         <>
             <Stats items={[
-                { label: 'Open value', value: fmtShort(stages[0].value + stages[1].value), note: `${stages[0].count + stages[1].count} leads` },
+                { label: 'Open value', value: fmtShort(stages[0].value + stages[1].value), note: `${countOf(stages[0].count + stages[1].count, 'lead', 'leads')}` },
                 { label: 'Won', value: String(stages[2].count), note: fmtShort(stages[2].value) },
                 { label: 'Lost', value: String(stages[3].count), note: fmtShort(stages[3].value) },
                 { label: 'Win rate', value: closed ? `${((stages[2].count / closed) * 100).toFixed(2)}%` : '-', note: 'won ÷ closed' },

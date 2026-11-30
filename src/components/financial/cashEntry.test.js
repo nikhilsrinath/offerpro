@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-    settleVendor, spreadVendorPayment, vendorCredit, vendorPaid,
+    settleVendor, spreadVendorPayment, vendorCredit, vendorPaid, tdsOnCash, tdsOnInvoice,
 } from './cashEntry';
 
 const bill = (bill_number, bill_date, total, amount_paid = 0, status = 'unpaid') => ({ bill_number, bill_date, total, amount_paid, status });
@@ -62,4 +62,20 @@ describe('vendor totals', () => {
         ];
         expect(settleVendor(bills, 80)).toEqual({ bv: 0, b1: 60, b2: 20 });
     });
+});
+
+describe('TDS on money coming in', () => {
+  it('works out the TDS from the cash received', () => {
+    expect(tdsOnCash(245000, 2)).toBe(5000);
+    expect(tdsOnCash(90000, 10)).toBe(10000);
+    expect(tdsOnCash(100000, 0)).toBe(0);
+    expect(tdsOnCash('', 2)).toBe(0);
+  });
+  it('works out the TDS on an invoice from its value before GST', () => {
+    const inv = { grand_total: 295000, taxable_amount: 250000 };
+    expect(tdsOnInvoice(inv, 295000, 2)).toBe(5000);
+    expect(tdsOnInvoice(inv, 147500, 2)).toBe(2500);
+    expect(tdsOnInvoice({ grand_total: 250000 }, 250000, 2)).toBe(5000);
+    expect(tdsOnInvoice(inv, 295000, 0)).toBe(0);
+  });
 });

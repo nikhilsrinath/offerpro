@@ -5,6 +5,7 @@ import { docNumber } from '../../services/documentStore';
 import { advanceOf, DEFAULT_ADVANCE_PERCENT } from '../../services/proformaAdvance';
 import { recommendTarget, DUE_DAYS } from '../../services/documentConversion';
 import { currencySymbol, currencyLocale } from '../../shared/currency.js';
+import { countOf } from '../../utils/plural';
 
 const money = (n) => currencySymbol() + (Number(n) || 0).toLocaleString(currencyLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -123,7 +124,7 @@ function ConvertSheet({ source, docs, busy, onClose, onConvert }) {
         </div>
       ) : (
         <p style={{ margin: '12px 0 0', fontSize: 12.5, color: t.dim }}>
-          Dated today, due in {DUE_DAYS.invoice} days.
+          Dated today, due in {countOf(DUE_DAYS.invoice, 'day', 'days')}.
         </p>
       )}
 

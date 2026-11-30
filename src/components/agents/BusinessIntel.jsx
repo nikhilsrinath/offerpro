@@ -20,6 +20,7 @@ const BI_NUMBERS = [['repeat_days', 'Remind Again After', 'days (0 = once)', 60]
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 import './agents.css';
 import { projectRef } from '../projects/projectSlug';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Business Intelligence: the second agent.
@@ -266,7 +267,7 @@ export default function BusinessIntel({ onBack, theme = 'dark' }) {
                                     {data.work?.tasks && <Count label="Overdue Tasks" value={data.work.tasks.overdue} tone={data.work.tasks.overdue ? 'neg' : ''} sub={data.work.tasks.by_owner.find((o) => o.overdue)?.owner ? `Most: ${data.work.tasks.by_owner.find((o) => o.overdue).owner}` : 'None late'} />}
                                     {data.work?.projects && <Count label="Live Projects" value={data.work.projects.live} tone={data.work.projects.flagged.length ? 'warn' : ''} sub={data.work.projects.health_known ? `${data.work.projects.flagged.length} at risk or off track` : 'Health not available'} />}
                                     {data.work?.milestones && <Count label="Overdue Milestones" value={data.work.milestones.overdue} tone={data.work.milestones.overdue ? 'neg' : ''} sub="Past due, still open" />}
-                                    {data.people?.leave && <Count label="Leave Awaiting" value={data.people.leave.pending} tone={data.people.leave.pending ? 'warn' : ''} sub={data.people.leave.pending ? `Oldest ${data.people.leave.pending_oldest_days} days` : 'All decided'} />}
+                                    {data.people?.leave && <Count label="Leave Awaiting" value={data.people.leave.pending} tone={data.people.leave.pending ? 'warn' : ''} sub={data.people.leave.pending ? `Oldest ${countOf(data.people.leave.pending_oldest_days, 'day', 'days')}` : 'All decided'} />}
                                 </div>
                             </>
                         )}

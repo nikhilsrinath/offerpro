@@ -2,8 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
     Star, Plus, ListTodo, Briefcase, ChevronDown, ChevronRight, GripVertical, CalendarDays, Pencil,
-    Trash2, ArrowRightLeft, ListPlus, CornerDownRight, AlignLeft,
-} from 'lucide-react';
+    Trash2, ArrowRightLeft, ListPlus, CornerDownRight, AlignLeft, CircleCheck, SearchX, Users } from 'lucide-react';
 import { Page, Btn, Seg, Search, Input, Modal, Loading, Empty, RowMenu, Field } from '../ui/edge';
 import { MONO, useT } from '../ui/edgeUtils';
 import { useToast } from '../shared/Toast';
@@ -396,9 +395,9 @@ export default function MyTasksPage() {
 
                         {isWork ? (
                             !myEmployeeId ? (
-                                <Empty>Work is assigned to employees. Ask an owner to link your login to your employee record (Company › Employees), and the tasks given to you will show here.</Empty>
+                                <Empty icon={Users}>Work is assigned to employees. Ask an owner to link your login to your employee record (Company › Employees), and the tasks given to you will show here.</Empty>
                             ) : work.length === 0 ? (
-                                <Empty>Nothing is assigned to you right now.</Empty>
+                                <Empty icon={CircleCheck} done>Nothing is assigned to you right now.</Empty>
                             ) : (
                                 <div>
                                     {work.map((x) => {
@@ -456,7 +455,7 @@ export default function MyTasksPage() {
                                 </form>
 
                                 {empty ? (
-                                    <Empty>{query ? 'No task matches that search.' : list === STARRED ? 'Star a task to keep it here.' : 'No tasks yet. Add one above: it is only visible to you.'}</Empty>
+                                    <Empty icon={SearchX}>{query ? 'No task matches that search.' : list === STARRED ? 'Star a task to keep it here.' : 'No tasks yet. Add one above: it is only visible to you.'}</Empty>
                                 ) : (
                                     <div>
                                         {view.groups.map((g) => (
@@ -512,7 +511,7 @@ export default function MyTasksPage() {
             )}
 
             <style>{`
-                .mt-wrap { display: grid; gap: 12px; grid-template-columns: 236px minmax(0, 1fr); align-items: start; max-width: 1180px; }
+                .mt-wrap { display: grid; gap: 12px; grid-template-columns: 236px minmax(0, 1fr); align-items: start; }
                 .mt-phone-pick { display: none; }
                 @media (max-width: 860px) {
                     .mt-wrap { grid-template-columns: minmax(0, 1fr); }

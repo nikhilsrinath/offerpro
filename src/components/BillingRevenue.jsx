@@ -19,6 +19,7 @@ import { categoryLabel, countsAsIncome, groupOf, loadFinanceCategories } from '.
 import { confirmDialog } from '../services/confirm';
 import { RowMenu } from './ui/edge';
 import { currencySymbol, currencyLocale, compactNumber } from '../shared/currency.js';
+import { countOf } from '../utils/plural';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const chartStyles = () => ({
@@ -226,7 +227,7 @@ export default function BillingRevenue() {
             </div>
           </div>
           <div className="pro-stat-value" style={{ color: '#ef4444' }}>{currencySymbol()}{stats.totalExpenses.toLocaleString(currencyLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-          <div className="pro-stat-label">Expenses · {expenses.length} entries</div>
+          <div className="pro-stat-label">Expenses · {countOf(expenses.length, 'entry', 'entries')}</div>
         </div>
 
         <div className="pro-stat-card">

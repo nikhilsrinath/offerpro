@@ -1,3 +1,4 @@
+import { Building2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Panel, Grid, StatBand, Breakdown, Table, Td, Tr, Empty, Loading, Btn } from '../ui/edge';
@@ -84,7 +85,7 @@ export default function AdminOverview({ data, orgs, loading, error }) {
             { key: 'out', label: 'Outstanding', align: 'right', width: 122 },
             { key: 'seen', label: 'Last seen', align: 'right', width: 96 },
           ]}
-          empty={top.length ? null : <Empty>No organisations yet.</Empty>}
+          empty={top.length ? null : <Empty icon={Building2}>No organisations yet.</Empty>}
         >
           {top.map((o) => (
             <Tr key={o.id} label={o.name} onClick={() => navigate(`/admin/orgs?open=${o.id}`)}>

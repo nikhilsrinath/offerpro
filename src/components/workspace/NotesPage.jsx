@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Pin, PinOff, Archive, ArchiveRestore, Trash2, Copy, ListChecks, Lock, Tag, FolderKanban, Handshake, StickyNote,
-} from 'lucide-react';
+    Pin, PinOff, Archive, ArchiveRestore, Trash2, Copy, ListChecks, Lock, Tag, FolderKanban, Handshake, StickyNote, SearchX } from 'lucide-react';
 import { Page, Btn, Seg, Search, Loading, Empty, Panel, RowMenu } from '../ui/edge';
 import { MONO, useT } from '../ui/edgeUtils';
 import { useToast } from '../shared/Toast';
@@ -258,7 +257,7 @@ export default function NotesPage() {
             {ws.missing ? <MissingTables what="Notes" /> : (
                 <>
                     <div style={{
-                        display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: 10, marginBottom: 14,
+                        display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: 10, marginBottom: 12,
                         background: t.card, border: '1px solid ' + t.line, borderRadius: 12, position: 'sticky', top: 0, zIndex: 20,
                     }}>
                         <Seg value={archived ? 'archive' : 'notes'} onChange={(v) => setParam('view', v === 'archive' ? 'archive' : '')} label="Notes or archive" options={[
@@ -289,7 +288,7 @@ export default function NotesPage() {
 
                     {nothing ? (
                         <Panel>
-                            <Empty>
+                            <Empty icon={SearchX}>
                                 <StickyNote aria-hidden="true" size={26} style={{ color: t.ghost, display: 'block', margin: '0 auto 10px' }} />
                                 {query || label ? 'No note matches.' : archived ? 'Archived notes show here.' : 'Notes you add appear here. Pin the ones you need most.'}
                             </Empty>

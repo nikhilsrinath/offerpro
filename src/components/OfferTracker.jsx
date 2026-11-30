@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { documentStore, docNumber } from '../services/documentStore';
 import { orgStore } from '../services/orgStore';
@@ -446,6 +447,9 @@ export default function OfferTracker() {
 
     return (
         <Page>
+            {/* The headline numbers first, then the filters right over the list they narrow. */}
+            <Pipeline docs={pool} />
+
             <Toolbar right={
                 tab === 'offers'
                     ? <Btn primary onClick={() => setShowCreate(true)}>New offer</Btn>
@@ -461,11 +465,9 @@ export default function OfferTracker() {
                 </Select>
             </Toolbar>
 
-            <Pipeline docs={pool} />
-
             {list.length === 0 ? (
                 <Panel>
-                    <Empty action={tab === 'offers' && pool.length === 0
+                    <Empty icon={FileText} action={tab === 'offers' && pool.length === 0
                         ? <Btn primary onClick={() => setShowCreate(true)}>Create the first offer</Btn> : undefined}>
                         {pool.length === 0
                             ? (tab === 'offers'

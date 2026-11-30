@@ -14,6 +14,8 @@ import { previewHubData } from '../hub/previewData';
 import WidgetBoard from '../hub/WidgetBoard';
 import '../../theme/surface.css';
 import '../hub/hub.css';
+import { inrShort } from '../hub/format';
+import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Dashboard → Overview: the workspace's first page. What used to be the hub,
@@ -131,6 +133,7 @@ export default function OverviewPage() {
                         letterSpacing: '-0.02em', color: t.text, lineHeight: 1.15,
                         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>{orgName}</h2>
+                    {d.ready && <TodayLine d={d} t={t} />}
                 </div>
                 {!isMobile && (
                     <span style={{
@@ -180,5 +183,28 @@ export default function OverviewPage() {
                 .nm-nav:hover { color: ${t.text} !important; background: ${t.panelAlt}; }
             `}</style>
         </div>
+    );
+}
+
+/** Under the company's name: what is owed, what is late, what is due today. */
+function TodayLine({ d, t }) {
+    const m = d.money || {};
+    const tasks = d.team?.tasks || {};
+    const late = m.overdue?.length || 0;
+    const bold = (x) => <b style={{ color: t.text, fontWeight: 600 }}>{x}</b>;
+    const parts = [
+        m.receivable > 0 ? <>{bold(inrShort(m.receivable))} to collect</> : 'Nothing to collect',
+        late ? <>{bold(countOf(late, 'invoice', 'invoices'))} overdue</> : 'No overdue invoices',
+        tasks.today ? <>{bold(countOf(tasks.today, 'task', 'tasks'))} due today</> : 'No tasks due today',
+    ];
+    return (
+        <p style={{ margin: '5px 0 0', fontSize: 13, color: t.dim, display: 'flex', flexWrap: 'wrap', columnGap: 8, rowGap: 2 }}>
+            {parts.map((x, i) => (
+                <React.Fragment key={i}>
+                    {i > 0 && <span aria-hidden="true" style={{ color: t.ghost }}>·</span>}
+                    <span>{x}</span>
+                </React.Fragment>
+            ))}
+        </p>
     );
 }

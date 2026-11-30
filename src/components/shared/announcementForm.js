@@ -3,6 +3,7 @@
 // audience is put in words on its card.
 
 import { audienceOf, isScheduled } from '../../services/announcementService';
+import { countOf } from '../../utils/plural.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const localDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -56,7 +57,7 @@ export function audienceText(a, { nameOf, deptName = {}, scope = 'Whole team' })
     const ids = audienceOf(a);
     if (ids.length) {
         const names = ids.map((id) => nameOf(id)).filter(Boolean);
-        const label = ids.length === 1 ? (names[0] || '1 member') : `${ids.length} members`;
+        const label = ids.length === 1 ? (names[0] || '1 member') : `${countOf(ids.length, 'member', 'members')}`;
         return { label, names: names.join(', ') };
     }
     if (a.department_id) return { label: `${deptName[a.department_id] || 'Department'} only`, names: '' };

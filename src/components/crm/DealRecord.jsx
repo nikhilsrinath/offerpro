@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     Target, Star, X, Pencil, Copy, Trash2, UserCog, Printer, CheckSquare, CalendarPlus, StickyNote,
     FilePlus, FolderKanban, ChevronDown, ChevronRight, Mail, Phone, Building2, Link2, Users, FileText,
-    Calendar, MessageSquare, PhoneCall, Video, Flag, ArrowRightLeft, Sparkles, ExternalLink, UserPlus,
-} from 'lucide-react';
+    Calendar, MessageSquare, PhoneCall, Video, Flag, ArrowRightLeft, Sparkles, ExternalLink, UserPlus, History } from 'lucide-react';
 import { Btn, Seg, RowMenu, Status, Select, Textarea, Muted, Empty } from '../ui/edge';
 import { useT, fmtDate } from '../ui/edgeUtils';
 import { titleCaseNode } from '../../utils/titleCase';
@@ -20,6 +19,7 @@ import {
     STATES, PIPELINE_NAME, stageLabel, stateOf, probabilityOf, relatedCounts, stageChange, stateChange, cloneDeal,
 } from './dealModel';
 import { ContactForm, ActivityForm, LinkQuoteForm, OwnerForm, ReasonForm } from './DealForms';
+import { countOf } from '../../utils/plural';
 
 const money = (v, cur) => (v == null || v === '' ? '-' : formatCurrency(v, { currency: cur || baseCurrency() }));
 const fmtWhen = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
@@ -132,7 +132,7 @@ export default function DealRecord({
         { label: 'Probability Of Winning', value: `${probabilityOf(deal).toFixed(2)}%` },
         { label: 'Owner', value: owner ? owner.full_name || owner.name : 'Unassigned' },
         { label: deal.state === 'open' ? 'Age' : 'Closed', value: deal.state === 'open'
-            ? `${daysSince(deal.created_at)} days` : fmtDate(deal.closed_on || deal.state_changed_at) },
+            ? `${countOf(daysSince(deal.created_at), 'day', 'days')}` : fmtDate(deal.closed_on || deal.state_changed_at) },
     ];
 
     return (
@@ -571,7 +571,7 @@ function Activity({ deal, mine, editable, t }) {
                 <Seg size="sm" value={filter} onChange={setFilter} label="Show"
                     options={[{ id: 'all', label: 'Everything' }, { id: 'manual', label: 'Logged' }, { id: 'system', label: 'Changes' }]} />
             </div>
-            {list.length === 0 ? <Empty>Nothing on the timeline yet.</Empty> : (
+            {list.length === 0 ? <Empty icon={History}>Nothing on the timeline yet.</Empty> : (
                 <ol style={{ listStyle: 'none', margin: 0, padding: 0, position: 'relative' }}>
                     {list.map((a, i) => {
                         const K = KIND[a.kind] || KIND.note;

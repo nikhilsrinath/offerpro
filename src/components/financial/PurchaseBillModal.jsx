@@ -168,6 +168,7 @@ export default function PurchaseBillModal({ bill, projectId = null, party = null
             <LedgerTypeField direction="in" value={ledgerTypes('in').find((x) => x.kind === 'bill')?.label || ''}
               onChange={(label) => onConvert(label, editing)} />
           )}
+          <h3 className="form-section">Vendor and Dates</h3>
           <div className="prod-field full">
             <label className="req" htmlFor="pi-vendor">Vendor</label>
             <VendorSelect id="pi-vendor" vendors={editing.id ? vendors : activeVendors} value={editing.vendor_id}
@@ -203,6 +204,7 @@ export default function PurchaseBillModal({ bill, projectId = null, party = null
               {pastDescriptions.map((d) => <option key={d} value={d} />)}
             </datalist>
           </div>
+          <h3 className="form-section">What and How Much</h3>
           {/* What was bought: optional. Listed, their sum is the amount before tax. */}
           <div className="prod-field full">
             <label>Items</label>
@@ -349,6 +351,7 @@ export default function PurchaseBillModal({ bill, projectId = null, party = null
               net={f.beforeTax}
             />
           )}
+          <h3 className="form-section">Proof and Notes</h3>
           <div className="prod-field full">
             <label>Receipt / bill copy</label>
             <ReceiptField path={editing.receipt_path} kind="purchases" onChange={(p) => set('receipt_path', p)} />
