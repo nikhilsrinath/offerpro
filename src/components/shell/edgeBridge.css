@@ -1487,5 +1487,19 @@
 
   /* The ledger's Record buttons one under the other. */
   .edge-shell main .gl-record > div > div:first-child { grid-template-columns: minmax(0, 1fr) !important; flex-basis: 100% !important; }
+
+  /* A page's way-of-working tabs (Single / Bulk): the line saying what the
+     tab does goes under them, whole, instead of running off the edge. */
+  .edge-shell main .section-tabs-bar { flex-wrap: wrap; row-gap: 6px !important; }
+  .edge-shell main .section-tabs-note { flex: 1 1 100%; white-space: normal !important; }
+
+  /* The certificate's "Click anything…" hint at the top of the canvas, clear
+     of the zoom bar that takes the bottom on a narrow screen. */
+  .edge-shell main .cert-stage-hint { top: 12px; bottom: auto; }
+
+  /* The offer letter's Internship / Full-Time / Collaboration choice: one
+     line, as on a wider screen, not three tall rows. */
+  .edge-shell main .easy-toggle-bar { flex-direction: row; margin-bottom: 12px; }
+  .edge-shell main .easy-toggle-btn { padding: 0.6rem 0.35rem; font-size: 0.8125rem; min-width: 0; }
 }
 
