@@ -6,6 +6,11 @@
    Everything sits inside .op-landing and uses its tokens (landing.css).
    ══════════════════════════════════════════════════════════════ */
 
+/* ── Back to the home page: left edge of the content, level with the page's label ── */
+.op-sub { position: relative; }
+.op-backrow { position: absolute; top: 130px; left: 0; right: 0; z-index: 5; pointer-events: none; }
+.op-backrow .op-back { pointer-events: auto; }
+
 /* ── Product page hero ── */
 .op-subhero { padding-bottom: 0; }
 .op-subhero .op-sky { inset: 0 0 30% 0; }
@@ -132,6 +137,9 @@
   .op-points, .op-landing .sp-features-grid, .op-landing .sp-contact-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
+  .op-backrow { top: 114px; }
+  .op-sub:has(.pr) .op-backrow { top: 72px; }
+  .op-sub .pr-top { padding-top: 124px; }
   .op-points, .op-landing .sp-features-grid, .op-landing .sp-contact-grid { grid-template-columns: 1fr; }
   .op-landing .sp-contact-grid + .eos-section-header { margin-top: 48px !important; }
   .op-sub-screen { margin-top: 36px; }

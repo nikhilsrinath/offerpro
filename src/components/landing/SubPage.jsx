@@ -1,7 +1,8 @@
 // Frame for every public page linked from the home page's footer: the same
 // header, footer, fonts and colours as the home page (landing.css, site.css).
 import React, { useEffect, useLayoutEffect, Suspense } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import SiteHeader from './site/SiteHeader';
 import SiteFooter from './site/SiteFooter';
 import './home/landing.css';
@@ -19,8 +20,14 @@ const SubPage = ({ children }) => {
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   return (
-    <div className="op-landing">
+    <div className="op-landing op-sub">
       <SiteHeader />
+      {/* Back to the home page, at the left edge of the content, level with the page's label. */}
+      <div className="op-wrap op-backrow">
+        <Link to="/" className="op-back" aria-label="Back to the home page" title="Back to the home page">
+          <ArrowLeft size={18} />
+        </Link>
+      </div>
       <Suspense fallback={<div className="op-sub-loading" style={{ minHeight: '70vh' }} />}>
         <main>{children}</main>
       </Suspense>

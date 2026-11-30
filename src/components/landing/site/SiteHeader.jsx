@@ -3,7 +3,7 @@
 // screen between them.
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X, ArrowLeft } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { NAV, navHref } from './siteLinks';
 
 export default function SiteHeader({ onHome = false, onSignIn }) {
@@ -29,14 +29,7 @@ export default function SiteHeader({ onHome = false, onSignIn }) {
     return (
         <header className={`op-nav ${scrolled ? 'is-scrolled' : ''}`}>
             <div className="op-nav-inner">
-                <div className="op-nav-brand">
-                    {!onHome && (
-                        <Link to="/" className="op-back" aria-label="Back to the home page" title="Back to the home page">
-                            <ArrowLeft size={18} />
-                        </Link>
-                    )}
-                    <Link to="/" className="op-logo" aria-label="Opstead home"><img src="/opstead-logo.png" alt="Opstead" /></Link>
-                </div>
+                <Link to="/" className="op-logo" aria-label="Opstead home"><img src="/opstead-logo.png" alt="Opstead" /></Link>
                 <nav className="op-nav-links" aria-label="Main">
                     {NAV.map((n) => navLink(n))}
                 </nav>

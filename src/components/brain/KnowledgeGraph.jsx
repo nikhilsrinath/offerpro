@@ -3,6 +3,7 @@ import React, {
     forwardRef, useImperativeHandle,
 } from 'react';
 import { useT, MONO } from '../ui/edgeUtils';
+import { DOMAIN_COLORS_DARK } from './domainColors';
 import { domainOf, DOMAINS, kindLabel } from '../../services/brainService';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -163,6 +164,10 @@ const KnowledgeGraph = forwardRef(function KnowledgeGraph({
     matchFn = null, wheelZoom = true,
     // camEase: fraction of the gap the camera closes per frame (lower = slower glide).
     camEase = 0.24,
+    // For embeds that bring their own backdrop (the landing): 'transparent'
+    // skips the canvas fill; labelHalo outlines labels so they read over nodes.
+    // labelMinDeg: links a node needs before its name always shows (fewer names, less overlap).
+    canvasFill = null, labelHalo = false, labelMinDeg = 6,
 }, ref) {
     const t = useT();
     const wrapRef = useRef(null);
@@ -197,11 +202,7 @@ const KnowledgeGraph = forwardRef(function KnowledgeGraph({
 
     // A luminous node needs a hue that still means something. Domain identity is
     // the one thing colour is spent on here; everything else is grey.
-    const domainColor = useMemo(() => (t.isDark ? {
-        organization: '#e8e8ea', people: '#7dd3fc', clients: '#a78bfa',
-        finance: '#4ade80', products: '#fbbf24', spend: '#f87171',
-        documents: '#22d3ee', operations: '#f0abfc',
-    } : {
+    const domainColor = useMemo(() => (t.isDark ? DOMAIN_COLORS_DARK : {
         organization: '#0e1011', people: '#0369a1', clients: '#6d28d9',
         finance: '#15803d', products: '#b45309', spend: '#b91c1c',
         documents: '#0e7490', operations: '#a21caf',
@@ -223,6 +224,8 @@ const KnowledgeGraph = forwardRef(function KnowledgeGraph({
     const hoverRef = useRef(null);
     const themeRef = useRef({ t, domainColor });
     themeRef.current = { t, domainColor };
+    const paintRef = useRef({ canvasFill, labelHalo, labelMinDeg });
+    paintRef.current = { canvasFill, labelHalo, labelMinDeg };
     const viewCbRef = useRef(onViewChange);
     viewCbRef.current = onViewChange;
     const fitRef = useRef(() => {});
@@ -451,8 +454,11 @@ const KnowledgeGraph = forwardRef(function KnowledgeGraph({
             // Canvas and its grid. The grid is drawn in screen space at a
             // spacing that follows the zoom, so it reads as depth rather than
             // as a pattern stuck to the content.
-            ctx.fillStyle = th.isDark ? '#08080a' : '#f4f6f7';
-            ctx.fillRect(0, 0, w, h);
+            const fill = paintRef.current.canvasFill;
+            if (fill !== 'transparent') {
+                ctx.fillStyle = fill || (th.isDark ? '#08080a' : '#f4f6f7');
+                ctx.fillRect(0, 0, w, h);
+            }
 
             // Two grids an octave apart, the finer one fading in as it earns the
             // room. Without the fade, the grid pops into existence at a zoom
@@ -569,7 +575,7 @@ const KnowledgeGraph = forwardRef(function KnowledgeGraph({
                 // matters: a label on every node at every zoom is the clutter
                 // this is meant to avoid, and a label that snaps on at a
                 // threshold is the flicker.
-                const always = n.deg > 6 || isMatch || n.id === focusId;
+                const always = n.deg > paintRef.current.labelMinDeg || isMatch || n.id === focusId;
                 const zoomAlpha = Math.min(1, Math.max(0, (cam.k - 0.75) / 0.45));
                 const la = dim ? 0 : always ? 1 : zoomAlpha;
                 if (la > 0.03 && n.label) {
@@ -578,6 +584,12 @@ const KnowledgeGraph = forwardRef(function KnowledgeGraph({
                     ctx.fillStyle = th.isDark ? 'rgba(242,242,243,0.92)' : 'rgba(14,16,17,0.92)';
                     ctx.textAlign = 'center';
                     const label = n.label.length > 26 ? `${n.label.slice(0, 25)}…` : n.label;
+                    if (paintRef.current.labelHalo) {
+                        ctx.lineJoin = 'round';
+                        ctx.lineWidth = 3.5 / cam.k;
+                        ctx.strokeStyle = th.isDark ? 'rgba(10,24,38,0.9)' : 'rgba(255,255,255,0.9)';
+                        ctx.strokeText(label, n.x, n.y + r + 13 / cam.k);
+                    }
                     ctx.fillText(label, n.x, n.y + r + 13 / cam.k);
                 }
                 ctx.globalAlpha = 1;
