@@ -65,7 +65,7 @@
 .op-ws-dots { list-style: none; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .op-ws-dots li { opacity: calc(.45 + .55 * var(--a, 0)); }
 .op-ws-dot-bar { display: block; height: 3px; border-radius: 3px; background: rgba(20,41,62,.12); overflow: hidden; }
-.op-ws-dot-bar i { display: block; height: 100%; background: var(--op-ink); transform-origin: left; }
+.op-ws-dot-bar i { display: block; height: 100%; background: var(--op-red); transform-origin: left; }
 .op-ws-dots small { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--op-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* reduced motion */

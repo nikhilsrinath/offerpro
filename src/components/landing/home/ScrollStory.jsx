@@ -169,7 +169,7 @@ export function WhyStory() {
                     {TOOLS.map((t) => <ToolChip key={t.label} tool={t} p={p} />)}
                     <motion.span className="op-ws-ring" style={{ scale: ringScale, opacity: ringOpacity }} />
                     <motion.span className="op-ws-core" style={{ scale: coreScale, opacity: coreOpacity }}>
-                        <img src="/opstead-logo-white.png" alt="" />
+                        <img src="/opstead-logo.png" alt="" />
                     </motion.span>
                 </div>
 
