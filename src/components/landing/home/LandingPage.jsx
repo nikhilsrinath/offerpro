@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Receipt, FileText, ArrowRight, Wallet, Users, Sparkles, Plus, Globe,
-    PieChart, FolderKanban, Handshake, ArrowUp, ShieldCheck, Lock,
+    PieChart, FolderKanban, Handshake, ArrowUp, ShieldCheck, Lock, CalendarClock,
+    QrCode, MessageCircle, KeyRound, PlugZap, Mail, FileDown,
 } from 'lucide-react';
 import {
     Scaled, AppWindow, Chip, Avatar,
@@ -15,6 +16,8 @@ import NeuralsSection from './NeuralsSection';
 import { WhyStory, StepsStory } from './ScrollStory';
 import SiteHeader from '../site/SiteHeader';
 import SiteFooter from '../site/SiteFooter';
+import { demoLink } from '../site/siteLinks';
+import { useSiteMeta } from '../site/useSiteMeta';
 import './landing.css';
 
 const SCREENS = [
@@ -132,6 +135,17 @@ const FACTS = [
     ['0', 'Spreadsheets To Reconcile', 'Each entry posts everywhere it belongs'],
 ];
 
+// Things Opstead works with today (each one is in the app).
+const WORKS_WITH = [
+    { icon: ShieldCheck, label: 'GST And TDS' },
+    { icon: QrCode, label: 'UPI Payments' },
+    { icon: MessageCircle, label: 'WhatsApp Sharing' },
+    { icon: KeyRound, label: 'Google Sign-In' },
+    { icon: PlugZap, label: 'Apollo.io' },
+    { icon: Mail, label: 'Email' },
+    { icon: FileDown, label: 'PDF And CSV Export' },
+];
+
 // Real customer quotes only: the section stays hidden while this is empty.
 // Each entry: { quote, name, role, company }.
 const QUOTES = [];
@@ -155,6 +169,35 @@ function ToTop() {
     );
 }
 
+/* ─────────────── Phone sign-up bar ─────────────── */
+
+// On phones, once the hero is behind you, Start Free stays within reach.
+function PhoneCta({ onStart }) {
+    const [show, setShow] = useState(false);
+    useEffect(() => {
+        const onScroll = () => {
+            const hero = document.querySelector('.op-hero');
+            const cta = document.querySelector('.op-cta');
+            const pastHero = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
+            const atCta = cta ? cta.getBoundingClientRect().top < window.innerHeight : false;
+            setShow(pastHero && !atCta);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    useEffect(() => {
+        document.documentElement.classList.toggle('op-phone-cta-on', show);
+        return () => document.documentElement.classList.remove('op-phone-cta-on');
+    }, [show]);
+    return (
+        <div className={`op-phone-cta ${show ? 'is-on' : ''}`} aria-hidden={!show}>
+            <span><b>Run your company on Opstead</b><small>Free to start, no card needed</small></span>
+            <button type="button" className="op-btn op-btn-red" onClick={onStart} tabIndex={show ? 0 : -1}>Start Free</button>
+        </div>
+    );
+}
+
 /* ─────────────── Page ─────────────── */
 
 const FAQ = [
@@ -168,6 +211,7 @@ const FAQ = [
 export default function LandingPage({ onEnter }) {
     const navigate = useNavigate();
     const { hash } = useLocation();
+    useSiteMeta('/');
     const signIn = () => (onEnter ? onEnter() : navigate('/login'));
     const getStarted = () => navigate('/signup');
 
@@ -233,6 +277,12 @@ export default function LandingPage({ onEnter }) {
                         ))}
                     </div>
                     <p className="op-band-for">Built for teams that bill by the project: design studios, architects, consultancies, agencies and engineering firms.</p>
+                    <div className="op-works">
+                        <span className="op-works-label">Works with what you already use</span>
+                        <ul>
+                            {WORKS_WITH.map(({ icon: Icon, label }) => <li key={label}><Icon size={15} /> {label}</li>)}
+                        </ul>
+                    </div>
                 </div>
             </section>
 
@@ -303,7 +353,7 @@ export default function LandingPage({ onEnter }) {
                     </div>
                     <div className="op-cta-actions">
                         <button type="button" className="op-btn op-btn-red op-btn-lg" onClick={getStarted}>Create Your Workspace <ArrowRight size={16} /></button>
-                        <button type="button" className="op-btn op-btn-ghost-light op-btn-lg" onClick={signIn}>Sign In</button>
+                        <a {...demoLink} className="op-btn op-btn-ghost-light op-btn-lg"><CalendarClock size={16} /> Book a Demo</a>
                     </div>
                     <div className="op-cta-icons" aria-hidden="true">
                         {[Wallet, Users, Receipt, FileText, Sparkles, Globe].map((Icon, i) => <span key={i}><Icon size={18} /></span>)}
@@ -313,6 +363,7 @@ export default function LandingPage({ onEnter }) {
 
             <SiteFooter />
             <ToTop />
+            <PhoneCta onStart={getStarted} />
         </div>
     );
 }

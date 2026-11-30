@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import SiteHeader from './site/SiteHeader';
 import SiteFooter from './site/SiteFooter';
+import { useSiteMeta } from './site/useSiteMeta';
 import './home/landing.css';
 import './site/site.css';
 
@@ -17,6 +18,7 @@ const SubPage = ({ children }) => {
 
   // React keeps this frame between footer pages, so start each new page at its top.
   const { pathname } = useLocation();
+  useSiteMeta(pathname);
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   return (

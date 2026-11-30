@@ -3,9 +3,9 @@
 // connects to the rest of Opstead, and the closing call to action.
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CalendarClock } from 'lucide-react';
 import { Scaled } from '../home/ProductScreens';
-import { PRODUCT_LINKS } from './siteLinks';
+import { PRODUCT_LINKS, demoLink } from './siteLinks';
 
 export default function ModulePage({ page }) {
     const navigate = useNavigate();
@@ -90,7 +90,7 @@ export default function ModulePage({ page }) {
                     </div>
                     <div className="op-cta-actions">
                         <button type="button" className="op-btn op-btn-red op-btn-lg" onClick={getStarted}>Create Your Workspace <ArrowRight size={16} /></button>
-                        <button type="button" className="op-btn op-btn-ghost-light op-btn-lg" onClick={() => navigate('/login')}>Sign In</button>
+                        <a {...demoLink} className="op-btn op-btn-ghost-light op-btn-lg"><CalendarClock size={16} /> Book a Demo</a>
                     </div>
                 </div>
             </section>

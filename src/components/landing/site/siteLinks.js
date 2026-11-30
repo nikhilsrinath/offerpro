@@ -1,9 +1,11 @@
 // The public site's navigation, shared by the home page and every page linked
 // from its footer, so the header and footer read the same everywhere.
 
+import { FolderKanban, Handshake, Building2, Users, FileText, Sparkles } from 'lucide-react';
+
 // Header links. Section anchors live on the home page; elsewhere they lead back to it.
+// Product is a menu of the product pages (PRODUCT_MENU), not a plain link.
 export const NAV = [
-    { section: 'product', label: 'Product' },
     { section: 'features', label: 'Features' },
     { section: 'ai', label: 'AI' },
     { section: 'why', label: 'Why Opstead' },
@@ -11,6 +13,16 @@ export const NAV = [
 ];
 
 export const navHref = (item, onHome) => item.href || (onHome ? `#${item.section}` : `/#${item.section}`);
+
+// The header's Product menu: one entry per product page.
+export const PRODUCT_MENU = [
+    { href: '/product/projects', label: 'Projects', desc: 'Plan, track and see which projects pay', icon: FolderKanban },
+    { href: '/product/clients-and-billing', label: 'Clients & Billing', desc: 'CRM, quotations and GST invoices', icon: Handshake },
+    { href: '/product/vendors-and-bills', label: 'Vendors & Bills', desc: 'Bills, payments and what you owe', icon: Building2 },
+    { href: '/product/people-and-payroll', label: 'People & Payroll', desc: 'Team, attendance, leave and salaries', icon: Users },
+    { href: '/product/documents', label: 'Documents', desc: 'Offer letters, agreements, certificates', icon: FileText },
+    { href: '/product/ai', label: 'Opstead AI', desc: 'Answers and agents from your own books', icon: Sparkles },
+];
 
 // One page per part of the app (src/components/landing/product).
 export const PRODUCT_LINKS = [
@@ -41,6 +53,30 @@ export const FOOTER = [
 ];
 
 export const CONTACT_EMAIL = 'info@agentrive.com';
+
+// Book a Demo: a Gmail draft in a new tab, as the Pricing page does; hold Alt
+// (Option) to use the computer's own mail app instead.
+const DEMO_SUBJECT = 'Opstead demo';
+const DEMO_BODY = `Hi Opstead team,
+
+I'd like a short demo of Opstead for my team.
+
+Company:
+Team size:
+A good time to talk:
+
+Thanks,
+`;
+export const demoLink = {
+    href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(DEMO_SUBJECT)}&body=${encodeURIComponent(DEMO_BODY)}`,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    onClick: (e) => {
+        if (!e.altKey) return;
+        e.preventDefault();
+        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(DEMO_SUBJECT)}&body=${encodeURIComponent(DEMO_BODY)}`;
+    },
+};
 
 // The public site's addresses. Their loading screens stay light whatever theme
 // the app is set to (index.html keeps its own copy of this list).

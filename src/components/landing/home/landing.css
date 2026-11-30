@@ -64,6 +64,8 @@
 .op-btn-text:hover { background: rgba(20,41,62,.06); }
 .op-btn-ghost-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
 .op-btn-ghost-light:hover { border-color: #fff; background: rgba(255,255,255,.08); }
+.op-landing a.op-btn-ghost-light { color: #fff; }
+.op-landing a.op-btn-outline { color: var(--op-ink); }
 
 /* ── Nav ── */
 .op-nav { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background-color .2s ease, box-shadow .2s ease; }
@@ -73,6 +75,35 @@
 .op-nav-links { display: flex; gap: 4px; margin: 0 auto; }
 .op-nav-links a { padding: 7px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--op-text); }
 .op-nav-links a:hover { background: rgba(20,41,62,.06); color: var(--op-ink); }
+/* The section in view: the app's light-blue selection. */
+.op-nav-links a.is-current, .op-menu-trigger.is-current { background: var(--op-sky); color: var(--op-ink); font-weight: 600; }
+
+/* Product menu */
+.op-menu { position: relative; }
+.op-menu-trigger {
+  display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px 7px 12px; border: 0; border-radius: 999px;
+  background: transparent; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--op-text); cursor: pointer;
+}
+.op-menu-trigger:hover, .op-menu-trigger[aria-expanded="true"] { background: rgba(20,41,62,.06); color: var(--op-ink); }
+.op-menu-trigger svg { transition: transform .2s ease; }
+.op-menu-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.op-menu-panel {
+  position: absolute; top: 100%; left: -12px; margin-top: 8px; width: 560px; padding: 10px; border-radius: 18px;
+  background: #fff; border: 1px solid var(--op-line); box-shadow: 0 30px 60px -24px rgba(20,41,62,.35);
+  animation: op-fade .15s ease both;
+}
+.op-menu-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+.op-menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.op-menu-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 12px; }
+.op-menu-item:hover { background: var(--op-mist); }
+.op-menu-item b { display: block; font-family: var(--op-display); font-size: 14px; font-weight: 600; color: var(--op-ink); }
+.op-menu-item small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--op-muted); line-height: 1.4; }
+.op-menu-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--op-sky); color: var(--op-ink); }
+.op-menu-foot {
+  display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 12px 10px 4px; border-top: 1px solid var(--op-line);
+  font-size: 13px; font-weight: 600; color: var(--op-ink);
+}
+.op-menu-foot:hover { text-decoration: underline; text-underline-offset: 3px; }
 .op-nav-actions { display: flex; align-items: center; gap: 6px; }
 .op-menu-btn { display: none; background: none; border: 0; color: var(--op-ink); padding: 8px; cursor: pointer; border-radius: 8px; }
 .op-mobile-menu { display: none; }
@@ -147,6 +178,18 @@
 .op-fact span { font-family: var(--op-display); font-weight: 600; color: var(--op-ink); font-size: 14.5px; margin-top: 6px; }
 .op-fact small { color: var(--op-muted); font-size: 13px; }
 .op-band-for { margin: 18px auto 0; text-align: center; color: var(--op-muted); font-size: 13.5px; max-width: 640px; }
+/* Works with */
+.op-works { margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.op-works-label { font-family: var(--op-display); font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--op-muted); }
+.op-works ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.op-works li {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--op-line); background: #fff; font-family: var(--op-display); font-weight: 600; font-size: 13.5px; color: var(--op-ink);
+}
+.op-works li svg { color: var(--op-teal); }
+
+/* Phone sign-up bar (phones only) */
+.op-phone-cta { display: none; }
 
 /* ── Sections ── */
 .op-section { padding: 88px 0; scroll-margin-top: 40px; }
@@ -530,6 +573,7 @@
   opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease, background-color .15s ease;
 }
 .op-totop.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.op-cta-actions .op-btn svg { flex: none; }
 .op-totop:hover { background: var(--op-sky); }
 
 /* ── Customer quotes (shown once real ones are added) ── */
@@ -566,6 +610,10 @@
   }
   .op-mobile-menu a { padding: 12px 8px; font-weight: 600; color: var(--op-ink); border-radius: 10px; }
   .op-mobile-menu .op-btn { margin-top: 8px; }
+  .op-mobile-label { padding: 8px 8px 2px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--op-muted); }
+  .op-mobile-products { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding-bottom: 6px; border-bottom: 1px solid var(--op-line); margin-bottom: 4px; }
+  .op-mobile-menu .op-mobile-products a { display: flex; align-items: center; gap: 8px; padding: 10px 8px; font-size: 14px; }
+  .op-mobile-products svg { color: var(--op-teal); flex: none; }
   .op-nav:has(.op-mobile-menu) { background: #fff; }
 
   .op-bento { grid-template-columns: 1fr 1fr; }
@@ -587,6 +635,18 @@
   .op-wrap, .op-nav-inner { padding: 0 16px; }
   .op-nav-actions .op-btn-text { display: none; }
   .op-totop { right: 16px; bottom: 16px; }
+  .op-phone-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 45; padding: 10px 10px 10px 16px; border-radius: 18px;
+    background: rgba(20,41,62,.96); backdrop-filter: blur(10px); color: #fff; box-shadow: 0 18px 40px -16px rgba(0,0,0,.5);
+    transform: translateY(140%); transition: transform .3s cubic-bezier(.2,.7,.2,1);
+  }
+  .op-phone-cta.is-on { transform: none; }
+  .op-phone-cta b { display: block; font-family: var(--op-display); font-size: 14px; }
+  .op-phone-cta small { display: block; font-size: 12px; color: #A9BBCC; }
+  .op-phone-cta .op-btn { flex: none; height: 40px; }
+  .op-phone-cta-on .op-totop { bottom: 88px; }
+  .op-works li { height: 32px; padding: 0 12px; font-size: 12.5px; }
   .op-graph { height: 360px; }
   .op-neurals { padding: 10px; border-radius: 20px; }
   .op-logo img { height: 23px; }
