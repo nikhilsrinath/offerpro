@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import SubPage from './components/landing/SubPage';
 import subPages from './components/landing/subPageData';
-import { SITE_REDIRECTS } from './components/landing/site/siteLinks';
+import { SITE_REDIRECTS, isSitePath } from './components/landing/site/siteLinks';
 
 import OfferForm from './components/OfferForm';
 import InternRecords from './components/InternRecords';
@@ -520,7 +520,7 @@ function AppContent() {
   const prefsReady = usePrefsReady(user?.id);
   if (loading) {
     return (
-      <div className="app-loading">
+      <div className={'app-loading' + (isSitePath(location.pathname) ? ' app-loading-site' : '')}>
         <div style={{ textAlign: 'center' }}>
           <img className="app-loading-mark" src="/opstead-mark-192.png" alt="" width="44" height="44" />
           <span className="app-loading-text">Loading Opstead...</span>

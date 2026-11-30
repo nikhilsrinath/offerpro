@@ -158,7 +158,7 @@ const Cell = ({ value }) => {
 };
 
 const PricingPage = () => {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
 
   return (
     <div className="pr">

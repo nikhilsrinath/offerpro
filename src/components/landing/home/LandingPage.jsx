@@ -1,10 +1,10 @@
 // The public home page at "/". Product screens are static replicas from
 // ProductScreens.jsx; nothing here reads tenant data.
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Receipt, FileText, ArrowRight, Wallet, Users, Sparkles, Plus, Globe,
-    PieChart, FolderKanban, Handshake,
+    PieChart, FolderKanban, Handshake, ArrowUp,
 } from 'lucide-react';
 import {
     Scaled, AppWindow, Chip, Avatar,
@@ -117,6 +117,25 @@ const STEPS = [
     { title: 'Run The Day From Today', body: 'Open Opstead each morning to the cash, tasks and deadlines that need you, then act on them in place.', Screen: TodayStep },
 ];
 
+/* ─────────────── Back to top ─────────────── */
+
+function ToTop() {
+    const [show, setShow] = useState(false);
+    useEffect(() => {
+        const onScroll = () => setShow(window.scrollY > 700);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    const up = () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    return (
+        <button type="button" className={`op-totop ${show ? 'is-on' : ''}`} onClick={up}
+            aria-label="Back to the top" title="Back to the top" tabIndex={show ? 0 : -1}>
+            <ArrowUp size={18} />
+        </button>
+    );
+}
+
 /* ─────────────── Page ─────────────── */
 
 const FAQ = [
@@ -129,6 +148,7 @@ const FAQ = [
 
 export default function LandingPage({ onEnter }) {
     const navigate = useNavigate();
+    const { hash } = useLocation();
     const signIn = () => (onEnter ? onEnter() : navigate('/login'));
     const getStarted = () => navigate('/signup');
 
@@ -138,6 +158,13 @@ export default function LandingPage({ onEnter }) {
         root.setAttribute('data-theme', 'light');
         return () => root.setAttribute('data-theme', prev || 'light');
     }, []);
+
+    // Arriving from another page's menu (/#features): go to that section, else the top.
+    useEffect(() => {
+        const el = hash ? document.getElementById(hash.slice(1)) : null;
+        if (el) el.scrollIntoView();
+        else window.scrollTo(0, 0);
+    }, [hash]);
 
     return (
         <div className="op-landing">
@@ -192,7 +219,7 @@ export default function LandingPage({ onEnter }) {
                 <div className="op-wrap op-faq-grid">
                     <div className="op-section-head op-left">
                         <h2>Questions Teams Ask First</h2>
-                        <p>Something else on your mind? <a href="/support">Talk to us</a>.</p>
+                        <p>Something else on your mind? <Link to="/support">Talk to us</Link>.</p>
                     </div>
                     <div className="op-faq">
                         {FAQ.map(([q, a]) => (
@@ -222,6 +249,7 @@ export default function LandingPage({ onEnter }) {
             </section>
 
             <SiteFooter />
+            <ToTop />
         </div>
     );
 }

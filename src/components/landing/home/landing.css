@@ -481,6 +481,23 @@
 .opm-switch i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .2s ease; }
 .opm-switch.is-on { background: #259E95; } .opm-switch.is-on i { left: 14px; }
 
+/* ── Back arrow (footer pages) and back to top (home) ── */
+.op-nav-brand { display: flex; align-items: center; gap: 10px; }
+.op-back {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  color: var(--op-ink); background: rgba(255,255,255,.75); border: 1px solid rgba(20,41,62,.12);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.op-back:hover { background: #fff; border-color: var(--op-ink); }
+.op-totop {
+  position: fixed; right: 24px; bottom: 24px; z-index: 40; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--op-ink); background: #fff;
+  border: 1px solid var(--op-line); box-shadow: 0 10px 24px -8px rgba(20,41,62,.45);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease, background-color .15s ease;
+}
+.op-totop.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.op-totop:hover { background: var(--op-sky); }
+
 /* ── Motion ── */
 @keyframes op-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes op-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -514,6 +531,9 @@
 @media (max-width: 640px) {
   .op-wrap, .op-nav-inner { padding: 0 16px; }
   .op-nav-actions .op-btn-text { display: none; }
+  .op-totop { right: 16px; bottom: 16px; }
+  .op-back { width: 32px; height: 32px; }
+  .op-logo img { height: 23px; }
   .op-hero { padding-top: 116px; }
   .op-hero-copy p { font-size: 15px; }
   .op-tour { margin-top: 40px; }

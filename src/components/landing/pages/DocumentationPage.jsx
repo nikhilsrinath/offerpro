@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   BookOpen, Zap, FileText, Receipt, Award, Scale,
   Users, Settings, CreditCard, ArrowRight, ChevronRight,
@@ -384,8 +385,8 @@ const DocumentationPage = () => (
           <h2 className="sp-cta-title">Can't find what you're looking for?</h2>
           <p className="sp-cta-subtitle">Our support team is ready to help you with any questions about Opstead.</p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-            <a href="/support" className="eos-btn eos-btn-primary">Contact Support <ArrowRight size={16} /></a>
-            <a href="/" className="eos-btn eos-btn-secondary">Back to Home <ChevronRight size={16} /></a>
+            <Link to="/support" className="eos-btn eos-btn-primary">Contact Support <ArrowRight size={16} /></Link>
+            <Link to="/" className="eos-btn eos-btn-secondary">Back to Home <ChevronRight size={16} /></Link>
           </div>
         </div>
       </div>

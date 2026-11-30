@@ -2,7 +2,7 @@
 // page: sky hero with a product screen, what it does, a closer look, how it
 // connects to the rest of Opstead, and the closing call to action.
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Scaled } from '../home/ProductScreens';
 import { PRODUCT_LINKS } from './siteLinks';
@@ -23,7 +23,7 @@ export default function ModulePage({ page }) {
                     <p>{lead}</p>
                     <div className="op-hero-ctas">
                         <button type="button" className="op-btn op-btn-red op-btn-lg" onClick={getStarted}>Start Free</button>
-                        <a href="/pricing" className="op-btn op-btn-outline op-btn-lg">See Pricing</a>
+                        <Link to="/pricing" className="op-btn op-btn-outline op-btn-lg">See Pricing</Link>
                     </div>
                 </div>
                 <div className="op-wrap op-wrap-wide">
@@ -76,7 +76,7 @@ export default function ModulePage({ page }) {
                     </div>
                     <div className="op-module-links">
                         {others.map((l) => (
-                            <a key={l.href} href={l.href} className="op-module-link">{l.label} <ArrowRight size={14} /></a>
+                            <Link key={l.href} to={l.href} className="op-module-link">{l.label} <ArrowRight size={14} /></Link>
                         ))}
                     </div>
                 </div>

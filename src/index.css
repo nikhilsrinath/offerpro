@@ -2659,6 +2659,9 @@ h3 {
   background: var(--background);
   color: var(--text-primary);
 }
+/* On the public site the loading screen stays light, as the site itself is. */
+.app-loading.app-loading-site { background: #fff; color: #14293E; }
+.app-loading.app-loading-site .app-loading-text { color: #5A6A7C; }
 
 /* The loading screen: the Opstead mark, breathing gently. */
 .app-loading-mark {

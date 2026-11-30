@@ -16,7 +16,7 @@ const TermsPage = () => (
 
     <div className="eos-container">
       <div className="sp-prose">
-        <p className="sp-prose-updated">Last updated: April 1, 2026</p>
+        <p className="sp-prose-updated">Last updated: 30 November 2026</p>
 
         <h2>1. Acceptance of Terms</h2>
         <p>

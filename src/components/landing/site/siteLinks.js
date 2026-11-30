@@ -42,6 +42,11 @@ export const FOOTER = [
 
 export const CONTACT_EMAIL = 'info@agentrive.com';
 
+// The public site's addresses. Their loading screens stay light whatever theme
+// the app is set to (index.html keeps its own copy of this list).
+const SITE_PATHS = new Set(['/', '/login', '/signup', '/pricing', '/documentation', '/support', '/privacy', '/terms', '/security']);
+export const isSitePath = (pathname) => SITE_PATHS.has(pathname) || pathname.startsWith('/product/');
+
 // Older public addresses, kept working: each now lands on the page that covers it.
 export const SITE_REDIRECTS = {
     '/invoicing': '/product/clients-and-billing',

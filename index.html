@@ -26,9 +26,19 @@
     .boot img { display: block; width: 44px; height: 44px; margin: 0 auto 1.25rem; animation: boot-breathe 1.6s ease-in-out infinite; }
     .boot span { font-size: 14px; color: #6b7280; font-weight: 500; }
     @keyframes boot-breathe { 0%, 100% { transform: scale(0.9); opacity: 0.55; } 50% { transform: scale(1.04); opacity: 1; } }
-    @media (prefers-color-scheme: dark) { .boot { background: #0b1220; } .boot span { color: #94a3b8; } }
+    @media (prefers-color-scheme: dark) { html:not(.site) .boot { background: #0b1220; } html:not(.site) .boot span { color: #94a3b8; } }
+    html.site .boot { background: #fff; }
     @media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }
   </style>
+  <script>
+    // The public site (home, footer pages, sign in) loads on white, whatever the device theme.
+    (function () {
+      var p = location.pathname;
+      if (/^\/(|login|signup|pricing|documentation|support|privacy|terms|security)$/.test(p) || p.indexOf('/product/') === 0) {
+        document.documentElement.className += ' site';
+      }
+    })();
+  </script>
 </head>
 
 <body>
@@ -36,4 +46,4 @@
   <script type="module" src="/src/main.jsx"></script>
 </body>
 
-</html>
+</html>
