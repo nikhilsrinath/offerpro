@@ -151,7 +151,7 @@
 .op-st-lede { margin: 14px 0 0; color: var(--op-muted); font-size: 15px; max-width: 40ch; }
 .op-st-list-wrap { position: relative; margin-top: 34px; }
 .op-st-rail { position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: rgba(20,41,62,.1); border-radius: 2px; }
-.op-st-rail i { display: block; height: 100%; background: var(--op-teal); transform-origin: top; border-radius: 2px; }
+.op-st-rail i { display: block; height: 100%; background: var(--op-red); transform-origin: top; border-radius: 2px; }
 .op-st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
 .op-st-item {
   position: relative; display: flex; gap: 18px; align-items: flex-start;
