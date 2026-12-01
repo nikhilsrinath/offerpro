@@ -47,7 +47,6 @@ const PLANS = [
     ],
     limits: [
       'Up to 2 projects',
-      '10 invoices & quotations',
     ],
     cta: 'Get Started',
   },
@@ -115,13 +114,20 @@ const COMPARE = [
   { label: 'Support', v: ['Email', 'Priority', 'Dedicated manager'] },
   { group: 'Limits' },
   { label: 'Projects', v: ['2', '10', 'Unlimited'] },
-  { label: 'Invoices & quotations', v: ['10', '25', 'Unlimited'] },
 ];
 
 const FAQS = [
   {
     q: 'What is Opstead?',
     a: 'Opstead is one operating system for your business: projects, clients, vendors, finance, documents and team in a single workspace, with AI agents that work on top of your real data.',
+  },
+  {
+    q: 'Is the Basic plan really free?',
+    a: 'Yes. Basic is free to use, and signing up does not ask for a card. Upgrade only when you need more projects or the background agents.',
+  },
+  {
+    q: 'When can I get the Growth plan?',
+    a: 'Growth is rolling out and goes live in the next few days. Start on Basic today and move to Growth when it opens; your projects, documents and ledgers stay exactly where they are.',
   },
   {
     q: 'What is the difference between conversational and background agents?',
