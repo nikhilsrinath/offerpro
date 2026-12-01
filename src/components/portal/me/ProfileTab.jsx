@@ -13,6 +13,7 @@ import { meService } from '../../../services/meService';
 import { PhotoAvatar } from './portalKit';
 import { fmtLongDay, profileCompleteness } from './portalUtils';
 import { confirmDialog } from '../../../services/confirm';
+import { MIN_PASSWORD_LENGTH } from '../../../lib/passwordPolicy';
 
 const TYPE_LABEL = { fulltime: 'Full-time', parttime: 'Part-time', intern: 'Intern', contract: 'Contract' };
 const EDITABLE = ['full_name', 'phone', 'date_of_birth', 'address', 'bio', 'emergency_contact_name', 'emergency_contact_phone'];
@@ -184,7 +185,7 @@ export function ChangePassword({ mustChange = false, onDone }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (pw.length < 8) { setError('Use at least 8 characters.'); return; }
+    if (pw.length < MIN_PASSWORD_LENGTH) { setError(`Use at least ${MIN_PASSWORD_LENGTH} characters.`); return; }
     if (pw !== confirm) { setError('The two passwords do not match.'); return; }
     setBusy(true);
     setError('');
@@ -211,7 +212,7 @@ export function ChangePassword({ mustChange = false, onDone }) {
           </div>
         )}
         <Field required label="New password">
-          <Input type="password" autoComplete="new-password" value={pw} placeholder="At least 8 characters" onChange={(e) => setPw(e.target.value)} />
+          <Input type="password" autoComplete="new-password" value={pw} placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`} onChange={(e) => setPw(e.target.value)} />
         </Field>
         <Field required label="Confirm it">
           <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />

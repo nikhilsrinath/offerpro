@@ -46,7 +46,7 @@
 
 /* horizontal track */
 .op-ws-track-wrap { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; padding: 92px 0 32px; }
-.op-ws-eyebrow { font-family: var(--op-display); font-weight: 700; color: var(--op-teal); font-size: 14px; letter-spacing: -0.01em; }
+.op-ws-eyebrow { font-family: var(--op-display); font-weight: 700; color: var(--op-ink); font-size: 14px; letter-spacing: -0.01em; }
 .op-ws-track { flex: 1; display: flex; min-height: 0; will-change: transform; }
 .op-ws-panel { flex: 0 0 25%; display: flex; align-items: center; min-width: 0; }
 .op-ws-panel-inner > * { min-width: 0; }
@@ -58,6 +58,7 @@
   display: block; font-family: var(--op-display); font-weight: 800; color: var(--op-ink);
   font-size: clamp(120px, 17vw, 240px); line-height: .82; letter-spacing: -0.07em; font-variant-numeric: tabular-nums;
 }
+.op-ws-num span { transition: color .35s ease; }
 .op-ws-copy h3 { margin-top: 18px; font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -0.03em; }
 .op-ws-copy p { margin: 10px 0 0; color: var(--op-muted); font-size: 15.5px; max-width: 40ch; }
 .op-ws-viz { display: flex; justify-content: center; }
@@ -65,7 +66,7 @@
 .op-ws-dots { list-style: none; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .op-ws-dots li { opacity: calc(.45 + .55 * var(--a, 0)); }
 .op-ws-dot-bar { display: block; height: 3px; border-radius: 3px; background: rgba(20,41,62,.12); overflow: hidden; }
-.op-ws-dot-bar i { display: block; height: 100%; background: var(--op-ink); transform-origin: left; }
+.op-ws-dot-bar i { display: block; height: 100%; background: var(--op-red); transform-origin: left; }
 .op-ws-dots small { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--op-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* reduced motion */
@@ -150,7 +151,7 @@
 .op-st-lede { margin: 14px 0 0; color: var(--op-muted); font-size: 15px; max-width: 40ch; }
 .op-st-list-wrap { position: relative; margin-top: 34px; }
 .op-st-rail { position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: rgba(20,41,62,.1); border-radius: 2px; }
-.op-st-rail i { display: block; height: 100%; background: var(--op-teal); transform-origin: top; border-radius: 2px; }
+.op-st-rail i { display: block; height: 100%; background: var(--op-red); transform-origin: top; border-radius: 2px; }
 .op-st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
 .op-st-item {
   position: relative; display: flex; gap: 18px; align-items: flex-start;

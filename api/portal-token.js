@@ -1,6 +1,7 @@
 import { supabaseAdmin } from './_lib/supabaseAdmin.js';
 import { requireUser, requireOrgRole, sendError, methodIs, readJsonBody, HttpError } from './_lib/auth.js';
 import { buildToken, assertPortalSecret } from './_lib/portalToken.js';
+import { userClient, bearerToken } from './_lib/agent/db.js';
 
 /**
  * POST /api/portal-token
@@ -11,6 +12,12 @@ import { buildToken, assertPortalSecret } from './_lib/portalToken.js';
  * minted here, by a member of the owning org, against a document that actually
  * belongs to it. That is the whole point: the old link was a document id plus a
  * random string nothing ever checked.
+ *
+ * The document is looked up AS THE CALLER (their own token, so RLS and the
+ * org's permission matrix apply), not with the service role. A link is a way
+ * to read the document, so minting one for a document the caller's role may
+ * not view would hand them, through the portal, exactly what RLS withholds
+ * from them in the app: an invoice with the org's bank details, an HR letter.
  */
 
 const DEFAULT_TTL_DAYS = 30;
@@ -32,7 +39,7 @@ export default async function handler(req, res) {
     if (!documentId) throw new HttpError(400, 'Missing document_id');
     if (scope !== 'view' && scope !== 'sign') throw new HttpError(400, 'scope must be view or sign');
 
-    const target = await locateDocument(orgId, documentId);
+    const target = await locateDocument(userClient(bearerToken(req)), orgId, documentId);
 
     const ttlDays = Math.min(Math.max(Number(body?.ttl_days) || DEFAULT_TTL_DAYS, 1), MAX_TTL_DAYS);
     const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000).toISOString();
@@ -71,11 +78,13 @@ export default async function handler(req, res) {
 /**
  * Documents live in two tables and the caller does not know which. The same
  * ambiguity documentStore.getById() resolves on the client.
+ *
+ * `db` is the caller's own client, so a row their role may not view is simply
+ * not returned and the caller gets the same 404 as for a document that does not
+ * exist: no confirmation that the id is real.
  */
-async function locateDocument(orgId, documentId) {
-  const admin = supabaseAdmin();
-
-  const { data: record } = await admin
+export async function locateDocument(db, orgId, documentId) {
+  const { data: record } = await db
     .from('records')
     .select('id, recipient_email')
     .eq('id', documentId)
@@ -86,7 +95,7 @@ async function locateDocument(orgId, documentId) {
     return { record_id: record.id, financial_doc_id: null, recipient_email: record.recipient_email };
   }
 
-  const { data: findoc } = await admin
+  const { data: findoc } = await db
     .from('financial_documents')
     .select('id, bill_to_email')
     .eq('id', documentId)

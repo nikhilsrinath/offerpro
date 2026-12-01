@@ -521,7 +521,7 @@ export function FigureRow({ children, style }) {
     const t = useT();
     const items = React.Children.toArray(children).filter(Boolean);
     return (
-        <div style={{ display: 'grid', gap: 8, gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, marginBottom: 12, ...style }}>
+        <div className="ov-figrow" style={{ display: 'grid', gap: 8, gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, marginBottom: 12, ...style }}>
             {items.map((c, i) => (
                 <div key={i} style={{ padding: '9px 11px', borderRadius: 8, background: t.panelAlt, border: '1px solid ' + t.line, minWidth: 0, display: 'flex' }}>{c}</div>
             ))}

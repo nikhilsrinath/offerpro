@@ -27,12 +27,9 @@ import { requireUser, requireOrgRole, HttpError } from './_lib/auth.js';
 import { supabaseAdmin } from './_lib/supabaseAdmin.js';
 import { logAiUsage } from './_lib/aiUsage.js';
 import { geminiChat, hasAiKey, AI_MODEL } from './_lib/llm.js';
+import { aiLimitFor } from './_lib/aiLimits.js';
 
-// Mirrors `limits.aiMessages` in src/services/planConfig.js. Duplicated rather
-// than imported for the same reason api/_lib/docShape.js duplicates the row
-// mappers: src/ is browser code and pulls in import.meta.env, which does not
-// exist in a serverless function. Keep the two in step.
-const AI_MESSAGE_LIMITS = { free: 10, pro: 50, max: Infinity };
+// Plan allowances come from src/services/planConfig.js (see _lib/aiLimits.js).
 
 // The largest completion any caller may ask for, whatever the request says.
 const MAX_TOKENS_CEILING = 2048;
@@ -173,5 +170,5 @@ async function limitFor(orgId) {
   const { data } = await supabaseAdmin()
     .from('subscriptions').select('plan').eq('org_id', orgId).maybeSingle();
   const plan = data?.plan || 'free';
-  return AI_MESSAGE_LIMITS[plan] ?? AI_MESSAGE_LIMITS.free;
+  return aiLimitFor(plan);
 }

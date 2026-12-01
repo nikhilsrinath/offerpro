@@ -7,7 +7,7 @@ const TermsPage = () => (
       <div className="sp-hero-glow" />
       <div className="eos-container">
         <div className="sp-hero-badge"><FileText size={12} /> Legal</div>
-        <h1 className="sp-hero-title"><em>Terms</em> of Service.</h1>
+        <h1 className="sp-hero-title">Terms Of Service</h1>
         <p className="sp-hero-subtitle">
           The terms and conditions governing your use of Opstead.
         </p>
@@ -16,7 +16,7 @@ const TermsPage = () => (
 
     <div className="eos-container">
       <div className="sp-prose">
-        <p className="sp-prose-updated">Last updated: April 1, 2026</p>
+        <p className="sp-prose-updated">Last updated: 30 November 2026</p>
 
         <h2>1. Acceptance of Terms</h2>
         <p>
@@ -61,7 +61,7 @@ const TermsPage = () => (
 
         <h2>8. Data & Privacy</h2>
         <p>
-          Your use of Opstead is also governed by our <a href="/privacy" style={{ color: '#fff', textDecoration: 'underline' }}>Privacy Policy</a>. By using the Service, you consent to the collection and use of information as described in the Privacy Policy.
+          Your use of Opstead is also governed by our <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a>. By using the Service, you consent to the collection and use of information as described in the Privacy Policy.
         </p>
 
         <h2>9. Service Availability</h2>
@@ -91,7 +91,7 @@ const TermsPage = () => (
 
         <h2>14. Contact</h2>
         <p>
-          For questions about these Terms, contact us at <a href="mailto:legal@edgeos.app" style={{ color: '#fff', textDecoration: 'underline' }}>legal@edgeos.app</a>.
+          For questions about these Terms, contact us at <a href="mailto:info@agentrive.com" style={{ color: 'inherit', textDecoration: 'underline' }}>info@agentrive.com</a>.
         </p>
       </div>
     </div>

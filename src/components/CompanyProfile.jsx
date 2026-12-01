@@ -19,6 +19,7 @@ import { CURRENCY_OPTIONS } from '../shared/currency.js';
 import StampPreview from './StampPreview';
 import PortalJoinCode from './settings/PortalJoinCode';
 import ImageEditor from './ImageEditor';
+import { MIN_PASSWORD_LENGTH } from '../lib/passwordPolicy';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Company profile, in the hub's terminal theme.
@@ -436,7 +437,7 @@ export default function CompanyProfile() {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     const fail = (msg) => setPw((p) => ({ ...p, error: msg, success: '' }));
-    if (pw.next.length < 6) return fail('The new password must be at least 6 characters.');
+    if (pw.next.length < MIN_PASSWORD_LENGTH) return fail(`The new password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
     if (pw.next !== pw.confirm) return fail('The two new passwords do not match.');
     setPw((p) => ({ ...p, busy: true, error: '', success: '' }));
     try {
@@ -779,12 +780,12 @@ export default function CompanyProfile() {
                               value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
                           </FormField>
                           <FormField t={t} label="New password" htmlFor="cp-pw-next">
-                            <TextInput t={t} id="cp-pw-next" type="password" autoComplete="new-password" required minLength={6}
+                            <TextInput t={t} id="cp-pw-next" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH}
                               value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} />
                           </FormField>
                           <FormField t={t} label="Repeat new password" htmlFor="cp-pw-confirm"
                             warn={pw.confirm && pw.next !== pw.confirm ? 'Does not match yet.' : ''}>
-                            <TextInput t={t} id="cp-pw-confirm" type="password" autoComplete="new-password" required minLength={6}
+                            <TextInput t={t} id="cp-pw-confirm" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH}
                               value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
                           </FormField>
                         </Fields>
@@ -1077,7 +1078,7 @@ function SubHead({ t, icon, children }) {
   );
 }
 
-function ActionRow({ t, title, note, action, children }) {
+function ActionRow({ t, title, action, children }) {
   return (
     <div style={{ border: '1px solid ' + t.lineSoft, borderRadius: 10, padding: '12px 14px', background: t.panelAlt }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

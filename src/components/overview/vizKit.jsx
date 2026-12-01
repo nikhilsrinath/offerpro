@@ -348,7 +348,9 @@ export function RankBars({ rows, format, total, max = 6, color, onSelect, sub, e
     const sum = total ?? rows.reduce((s, r) => s + r.value, 0);
     if (!top.length) return <EmptyNote>{empty}</EmptyNote>;
     return (
-        <div style={{ display: 'grid', gap: 2 }}>
+        // One column no wider than the card, so a long name is cut short with
+        // an ellipsis instead of pushing the figures past the card's edge.
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
             {top.map((r, i) => {
                 const on = hover === i;
                 const share = sum > 0 ? (r.value / sum) * 100 : null;

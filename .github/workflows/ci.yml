@@ -1,0 +1,60 @@
+# Continuous integration: every pull request and every push to main.
+#
+#   app       lint, unit tests (vitest), production build
+#   database  applies every migration to a throwaway Postgres 15 and runs the
+#             tenant-isolation / RLS suite in supabase/tests (scripts/run-db-tests.sh)
+#
+# Neither job needs a secret: the database job runs against a local container,
+# never against the Supabase project.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Reported, not yet blocking. Two failures predate this workflow (Nov 2026):
+    #   03/04  purchase_invoices: a foreign/viewer INSERT is refused by the vendor
+    #          guard trigger (23503) before RLS, which the tests treat as a leak
+    #   29     a project member's first INSERT into project_whiteboards is
+    #          refused by RLS
+    # Make this job blocking once both are resolved.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Postgres 15
+        run: |
+          docker run -d --name edgeos-pg -e POSTGRES_PASSWORD=pg postgres:15
+          for i in $(seq 1 30); do
+            docker exec edgeos-pg pg_isready -U postgres -q && exit 0
+            sleep 2
+          done
+          echo "::error::Postgres did not become ready"; exit 1
+      - name: Migrations and RLS tests
+        run: bash scripts/run-db-tests.sh

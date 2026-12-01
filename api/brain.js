@@ -25,11 +25,10 @@ import {
 } from './_lib/brainRetrieval.js';
 import { wbsContext, WBS_SYSTEM_PROMPT, parseSuggestion } from './_lib/wbsSuggest.js';
 import { geminiChat, hasAiKey, AI_MODEL as MODEL } from './_lib/llm.js';
+import { aiLimitFor } from './_lib/aiLimits.js';
 
-// Mirrors AI_MESSAGE_LIMITS in api/nvidia.js and limits.aiMessages in
-// planConfig.js. A brain question costs the same upstream as a co-founder
-// message, so it is metered against the same counter.
-const AI_MESSAGE_LIMITS = { free: 10, pro: 50, max: Infinity };
+// A brain question costs the same upstream as a co-founder message, so it is
+// metered against the same counter and the same plan allowance (_lib/aiLimits.js).
 
 // Source tables probed to tell whether the brain has fallen behind Postgres.
 // Deliberately a handful of the ones that actually move, not all twenty: this
@@ -505,5 +504,5 @@ async function meterMessage(orgId) {
 async function limitFor(orgId) {
   const { data } = await supabaseAdmin()
     .from('subscriptions').select('plan').eq('org_id', orgId).maybeSingle();
-  return AI_MESSAGE_LIMITS[data?.plan || 'free'] ?? AI_MESSAGE_LIMITS.free;
+  return aiLimitFor(data?.plan || 'free');
 }

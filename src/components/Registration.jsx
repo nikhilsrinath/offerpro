@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { createOrganization } from '../services/orgProvisioning';
 import { authErrorMessage } from '../lib/authErrors';
 import { displayNameOf } from '../lib/user';
+import { MIN_PASSWORD_LENGTH } from '../lib/passwordPolicy';
 
 // The wizard asks for the six things an organization cannot exist without:
 // credentials, who the company is, who signs for it, and the one line of
@@ -15,7 +16,7 @@ import { displayNameOf } from '../lib/user';
 const QUESTIONS = [
     { id: 'welcome', type: 'welcome', category: 'Welcome' },
     { id: 'company_email', type: 'email', label: "What is your work email?", subtitle: "This becomes your sign-in and your organization's identity.", category: 'Work email' },
-    { id: 'password', type: 'password', label: "Create a password.", subtitle: "Minimum 6 characters.", category: 'Password' },
+    { id: 'password', type: 'password', label: "Create a password.", subtitle: `Minimum ${MIN_PASSWORD_LENGTH} characters.`, category: 'Password' },
     { id: 'company_name', type: 'text', label: "What is your organization / company called?", subtitle: "The name that appears on everything you issue.", category: 'Company name', required: true },
     { id: 'owner_full_name', type: 'text', label: "What is your full name / profile name?", subtitle: "As the primary account administrator.", category: 'Your name', required: true },
     { id: 'owner_role', type: 'select', label: "What is your role?", options: ['Founder', 'HR', 'Admin', 'Manager', 'Other'], category: 'Your role' },
@@ -62,7 +63,9 @@ export default function Registration({ onBack, isGoogleUser }) {
         const saved = localStorage.getItem('offerpro_reg_data');
         if (saved) {
             try {
-                return { ...defaults, ...JSON.parse(saved) };
+                // Never a password: older builds saved it here in plain text.
+                const { password: _dropped, ...rest } = JSON.parse(saved) || {};
+                return { ...defaults, ...rest };
             } catch {
                 console.error('Error parsing local storage data');
             }
@@ -71,7 +74,11 @@ export default function Registration({ onBack, isGoogleUser }) {
     });
 
     useEffect(() => {
-        localStorage.setItem('offerpro_reg_data', JSON.stringify(formData));
+        // The answers survive a reload; the password does not. It would sit in
+        // this browser in plain text for anyone who uses it after an abandoned
+        // or failed sign-up.
+        const { password: _omitted, ...rest } = formData;
+        localStorage.setItem('offerpro_reg_data', JSON.stringify(rest));
     }, [formData]);
 
     useEffect(() => {
@@ -105,8 +112,8 @@ export default function Registration({ onBack, isGoogleUser }) {
             }
         }
 
-        if (currentQ.id === 'password' && formData.password.length < 6) {
-            setError('Password must be at least 6 characters.');
+        if (currentQ.id === 'password' && formData.password.length < MIN_PASSWORD_LENGTH) {
+            setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
             return;
         }
 

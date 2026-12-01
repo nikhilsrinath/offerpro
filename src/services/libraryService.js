@@ -40,7 +40,7 @@ export const collectionOf = (id) => COLLECTIONS.find((c) => c.id === id) || COLL
 
 /** What the reader can and cannot do with a file, for the upload hint. */
 export const READABLE_HINT =
-  'PDF, Word, PowerPoint, Excel/CSV, OpenDocument, text, Markdown, HTML and images are read by EdgeBrain. ' +
+  'PDF, Word, PowerPoint, Excel/CSV, OpenDocument, text, Markdown, HTML and images are read by Neurals. ' +
   'Anything else is stored but not searchable.';
 
 const BASE_COLUMNS =

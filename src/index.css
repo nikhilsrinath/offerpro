@@ -2659,6 +2659,9 @@ h3 {
   background: var(--background);
   color: var(--text-primary);
 }
+/* On the public site the loading screen stays light, as the site itself is. */
+.app-loading.app-loading-site { background: #fff; color: #14293E; }
+.app-loading.app-loading-site .app-loading-text { color: #5A6A7C; }
 
 /* The loading screen: the Opstead mark, breathing gently. */
 .app-loading-mark {
@@ -5652,9 +5655,9 @@ label {
 }
 
 .easy-toggle-btn.active {
-  background: var(--btn-accent-bg);
-  color: var(--btn-accent-text);
-  box-shadow: var(--shadow-sm);
+  background: var(--edge-soft, #DBECF6);
+  color: var(--edge-soft-text, #14293E);
+  box-shadow: none;
 }
 
 /* Each form section */
@@ -5807,7 +5810,7 @@ label {
   color: var(--text-secondary); font: inherit; font-size: 0.78rem; font-weight: 500; cursor: pointer;
 }
 .cert-seg button:hover { color: var(--text-primary); }
-.cert-seg button.active { background: var(--blue-fill); border-color: var(--blue-fill); color: var(--on-blue); }
+.cert-seg button.active { background: var(--edge-soft, #DBECF6); border-color: var(--edge-soft, #DBECF6); color: var(--edge-soft-text, #14293E); }
 .cert-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; min-height: 2.4rem; }
 .cert-swatch { width: 24px; height: 24px; padding: 0; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.18); cursor: pointer; }
 .cert-swatch.active { box-shadow: 0 0 0 2px var(--bg-base, #fff), 0 0 0 4px var(--blue); }
@@ -10934,6 +10937,11 @@ label {
   margin: 0;
 }
 
+/* On a phone the "Document Unavailable" message keeps off the screen's edges. */
+@media (max-width: 759px) {
+  .rp-loading-inner { padding: 0 20px; }
+}
+
 /* ── Header ── */
 .rp-header {
   background: #fff;
@@ -13834,8 +13842,9 @@ label {
   --cb-text: var(--edge-text, var(--text-primary));
   --cb-dim: var(--edge-dim, var(--text-secondary));
   --cb-faint: var(--edge-faint, var(--text-muted));
-  --cb-sel-bg: var(--edge-sel-bg, var(--btn-accent-bg));
-  --cb-sel-text: var(--edge-sel-text, var(--btn-accent-text));
+  /* A chosen option is the light-blue tint with navy text; navy fill is for actions. */
+  --cb-sel-bg: var(--edge-soft, #DBECF6);
+  --cb-sel-text: var(--edge-soft-text, #14293E);
   padding: 1.5rem 1.75rem;
 }
 .cb-form .prod-form-grid { gap: 1.1rem 1.25rem; }

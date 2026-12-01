@@ -714,7 +714,7 @@ export function prioritize(collected, findings) {
 /* ── the pipeline in figures ──────────────────────────────────────────────── */
 
 export const DEFINITIONS = {
-  pipeline: 'Open deals are clients at Lead or Contacted on the CRM board, archived ones left out. Pipeline value is the sum of the value recorded on them, the same figure as EdgeBrain\'s pipeline and the Sales dashboard\'s Pipeline tile. A deal with no value recorded adds nothing and is counted separately.',
+  pipeline: 'Open deals are clients at Lead or Contacted on the CRM board, archived ones left out. Pipeline value is the sum of the value recorded on them, the same figure as the pipeline in Neurals and the Sales dashboard\'s Pipeline tile. A deal with no value recorded adds nothing and is counted separately.',
   quotations: 'Quotations awaiting a response are those sent, viewed or pending; amounts include GST and are totalled per currency.',
   flow: 'Deals created, won and lost in a period, from each client\'s creation date and the date its stage last changed. A client added directly as won (for example by its first invoice) is not counted as won from the pipeline. Opstead keeps no stage history, so the pipeline value on a past date cannot be rebuilt.',
   activity: 'Activity is what Opstead has recorded: the deal being added, stage changes, dated notes, quotations issued and the client\'s responses to them, client communications and approvals. A plain edit to the card is not activity.',

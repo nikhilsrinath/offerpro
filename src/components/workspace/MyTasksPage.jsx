@@ -455,7 +455,7 @@ export default function MyTasksPage() {
                                 </form>
 
                                 {empty ? (
-                                    <Empty icon={SearchX}>{query ? 'No task matches that search.' : list === STARRED ? 'Star a task to keep it here.' : 'No tasks yet. Add one above: it is only visible to you.'}</Empty>
+                                    <Empty icon={query ? SearchX : list === STARRED ? Star : ListTodo}>{query ? 'No task matches that search.' : list === STARRED ? 'Star a task to keep it here.' : 'No tasks yet. Add one above: it is only visible to you.'}</Empty>
                                 ) : (
                                     <div>
                                         {view.groups.map((g) => (

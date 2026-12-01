@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import SubPage from './components/landing/SubPage';
 import subPages from './components/landing/subPageData';
+import { SITE_REDIRECTS, isSitePath } from './components/landing/site/siteLinks';
 
 import OfferForm from './components/OfferForm';
 import InternRecords from './components/InternRecords';
@@ -68,6 +69,7 @@ import CalendarPage from './components/workspace/CalendarPage';
 import MyTasksPage from './components/workspace/MyTasksPage';
 import NotesPage from './components/workspace/NotesPage';
 import { HOME } from './components/shell/modules';
+import ErrorBoundary from './components/shared/ErrorBoundary';
 import { useTaskDeadlineMonitor } from './hooks/useTaskDeadlineMonitor';
 import { useTheme } from './hooks/useTheme';
 import { usePrefsReady } from './services/userPrefs';
@@ -509,7 +511,10 @@ function AppContent() {
   const [myRole, setMyRole] = useState(undefined);
   useEffect(() => {
     let cancelled = false;
-    Promise.resolve(user && activeOrg?.id ? meService.getMyRole(activeOrg.id) : null)
+    // orgStore.load already read this membership's role for the active org;
+    // asking again only delayed the first screen by another round trip.
+    const known = activeOrg?.id && orgStore.getOrgId() === activeOrg.id ? orgStore.getRole() : null;
+    Promise.resolve(known || (user && activeOrg?.id ? meService.getMyRole(activeOrg.id) : null))
       .then((r) => { if (!cancelled) setMyRole(r); })
       .catch(() => { if (!cancelled) setMyRole(null); });
     return () => { cancelled = true; };
@@ -519,7 +524,7 @@ function AppContent() {
   const prefsReady = usePrefsReady(user?.id);
   if (loading) {
     return (
-      <div className="app-loading">
+      <div className={'app-loading' + (isSitePath(location.pathname) ? ' app-loading-site' : '')}>
         <div style={{ textAlign: 'center' }}>
           <img className="app-loading-mark" src="/opstead-mark-192.png" alt="" width="44" height="44" />
           <span className="app-loading-text">Loading Opstead...</span>
@@ -647,6 +652,9 @@ function AppContent() {
             guide={openProject ? null : <PageGuide id={activePage === 'ai' ? `ai/${location.pathname.split('/')[2] || 'ask'}` : activePage} />}
             onToggleTheme={toggleTheme} onLogout={askLogout}
           >
+          {/* A page that throws shows a reload screen in its own area; the
+              rail and top bar stay usable, and moving to another page retries. */}
+          <ErrorBoundary resetKey={location.pathname}>
           <Routes>
             <Route index element={<Navigate to={HOME} replace />} />
             <Route path="dashboard" element={<Navigate to={HOME} replace />} />
@@ -744,6 +752,7 @@ function AppContent() {
             ))}
             <Route path="*" element={<Navigate to={HOME} replace />} />
           </Routes>
+          </ErrorBoundary>
           </ShellFrame>
         </div>
       </div>
@@ -871,9 +880,9 @@ function Moved({ to }) {
   return <Navigate to={path + location.search + location.hash} replace state={location.state} />;
 }
 
-// The marketing site has pages at two of the app's paths (/offer-letters,
-// /certificates): a signed-in visitor gets the app's page, anyone else the
-// marketing one.
+// Two older marketing addresses are also app paths (/offer-letters,
+// /certificates): a signed-in visitor gets the app's page, anyone else is sent
+// on to the marketing page that now covers it (SITE_REDIRECTS).
 const APP_PATHS = new Set(['/offer-letters', '/certificates']);
 
 // Wraps a module's pages in the shell. The hub and the self-framed employee
@@ -946,7 +955,10 @@ function AppRoutes() {
                 every tenant rather than one, and it gates on its own operator
                 sign-in rather than the workspace session. */}
             <Route path="/admin/*" element={<AdminApp />} />
-            {Object.keys(subPages).filter((path) => !(signedIn && APP_PATHS.has(path))).map(path => {
+            {Object.entries(SITE_REDIRECTS).filter(([path]) => !(signedIn && APP_PATHS.has(path))).map(([path, to]) => (
+              <Route key={path} path={path} element={<Navigate to={to} replace />} />
+            ))}
+            {Object.keys(subPages).map(path => {
               const SubPageComponent = subPages[path];
               return (
                 <Route key={path} path={path} element={<SubPage><SubPageComponent /></SubPage>} />

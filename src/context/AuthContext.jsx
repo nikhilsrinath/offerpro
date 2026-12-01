@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { supabase } from '../lib/supabase';
+import { forgetLocalOrgData } from '../services/orgStore';
 
 export const AuthContext = createContext({});
 
@@ -52,7 +53,10 @@ export const AuthProvider = ({ children }) => {
       applySession(session);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // Signed out here, in another tab, or by the session ending: the cached
+      // company data goes with it.
+      if (event === 'SIGNED_OUT') forgetLocalOrgData();
       // During email signup, skip, signup() owns the state transition so that
       // the organization exists before the app re-renders around the new user.
       if (cancelled || signupInProgressRef.current) return;
@@ -120,6 +124,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    // Erased first, so a failed network sign-out still leaves nothing behind.
+    forgetLocalOrgData();
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   };

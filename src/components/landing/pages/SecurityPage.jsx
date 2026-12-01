@@ -2,12 +2,12 @@ import React from 'react';
 import { Lock, Shield, Server, Key, Eye, RefreshCw, ArrowRight } from 'lucide-react';
 
 const features = [
-  { icon: Lock, title: 'Encryption at Rest & Transit', desc: 'All data is encrypted using AES-256 at rest and TLS 1.3 in transit. Your documents and credentials are never stored in plaintext.' },
-  { icon: Shield, title: 'Firebase Security Rules', desc: 'Granular security rules ensure users can only access their own organization\'s data. Cross-tenant access is impossible by design.' },
-  { icon: Key, title: 'Authentication & SSO', desc: 'Secure authentication via Firebase Auth with Google SSO support. Passwords are hashed using industry-standard algorithms.' },
-  { icon: Server, title: 'Cloud Infrastructure', desc: 'Hosted on Google Cloud Platform with automatic scaling, DDoS protection, and geographic redundancy for high availability.' },
-  { icon: Eye, title: 'Audit Logging', desc: 'Every document generation, access, and modification is logged with timestamps, user IDs, and IP addresses for full auditability.' },
-  { icon: RefreshCw, title: 'Automatic Backups', desc: 'Data is backed up automatically with point-in-time recovery. Your documents are safe even in the event of infrastructure failures.' },
+  { icon: Lock, title: 'Encrypted At Rest And In Transit', desc: 'Your data is stored encrypted, and every connection to Opstead runs over TLS. Keys for connectors such as Apollo are stored encrypted and never shown again.' },
+  { icon: Shield, title: 'Row-Level Security', desc: "Every table is guarded by Postgres row-level security, so people only ever reach their own organisation's data. Roles decide what each person can see or change." },
+  { icon: Key, title: 'Sign-In', desc: 'Sign in with Google or with an email and password, through Supabase Auth. Opstead never stores passwords itself.' },
+  { icon: Server, title: 'Managed Infrastructure', desc: "The app runs on Vercel and your data lives in Supabase's managed Postgres database." },
+  { icon: Eye, title: 'Audit Log', desc: 'Changes to important records are written to an append-only audit log: who changed what, and when.' },
+  { icon: RefreshCw, title: 'Private Files', desc: 'Receipts and uploaded documents are stored privately. Download links are signed and expire after a few minutes.' },
 ];
 
 const SecurityPage = () => (
@@ -16,9 +16,9 @@ const SecurityPage = () => (
       <div className="sp-hero-glow" />
       <div className="eos-container">
         <div className="sp-hero-badge"><Shield size={12} /> Security</div>
-        <h1 className="sp-hero-title">Enterprise-grade<br /><em>security</em>.</h1>
+        <h1 className="sp-hero-title">Security At Opstead</h1>
         <p className="sp-hero-subtitle">
-          Your data security is our top priority. Opstead is built on a foundation of encryption, access controls, and continuous monitoring.
+          How your company's data is stored, who can reach it, and how changes are recorded.
         </p>
       </div>
     </section>
@@ -42,8 +42,8 @@ const SecurityPage = () => (
         <div className="sp-cta-box eos-parallax">
           <h2 className="sp-cta-title">Have security questions?</h2>
           <p className="sp-cta-subtitle">Our team is happy to discuss our security practices in detail.</p>
-          <a href="mailto:security@edgeos.app" className="eos-btn eos-btn-primary" style={{ textDecoration: 'none' }}>
-            Contact Security Team <ArrowRight size={16} />
+          <a href="mailto:info@agentrive.com" className="eos-btn eos-btn-primary" style={{ textDecoration: 'none' }}>
+            Email Us <ArrowRight size={16} />
           </a>
         </div>
       </div>

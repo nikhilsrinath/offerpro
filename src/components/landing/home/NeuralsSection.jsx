@@ -12,6 +12,7 @@ import { DOMAINS, domainOf, kindLabel } from '../../../services/brainService';
 import { AiAnswer } from './ProductScreens';
 import { AGENTS } from './landingData';
 import { buildMockBrain } from './brainMock';
+import { DOMAIN_COLORS_DARK } from '../../brain/domainColors';
 
 const ABOUT = {
     organization: { icon: Building2, learns: 'The company itself, its plan, and the memory Opstead keeps about how you work.' },
@@ -92,50 +93,33 @@ export default function NeuralsSection() {
         <section className="op-ai" id="ai" ref={sectionRef}>
             <div className="op-wrap">
                 <div className="op-section-head op-ai-head">
-                    <h2>Meet Neurals, The Brain<br />Behind Opstead AI</h2>
+                    <h2>Meet Neurals, The Brain <br />Behind Opstead AI</h2>
                     <p>Neurals turns your company's records into one connected map. Opstead AI thinks with it, so every answer starts from what actually happened.</p>
                 </div>
 
                 <div className="op-neurals">
-                    <div className="op-brain-col">
-                        <div className="op-graph" onPointerDown={stop}>
-                            <EdgeThemeContext.Provider value="dark">
-                                <KnowledgeGraph
-                                    ref={graphRef} bare wheelZoom={false} camEase={0.045}
-                                    nodes={brain.nodes} edges={brain.edges}
-                                    matchFn={match} selectedId={picked?.id || null}
-                                    onSelect={(n) => { stop(); setPicked(n); }}
-                                    onClear={() => setPicked(null)}
-                                />
-                            </EdgeThemeContext.Provider>
-                            <span className="op-graph-stats">{brain.nodes.length} records, {brain.edges.length} links</span>
-                            {auto ? (
-                                <span className="op-graph-hint"><MousePointerClick size={12} /> Drag to explore, click a node</span>
-                            ) : (
-                                <button type="button" className="op-graph-hint op-graph-resume" onPointerDown={(e) => e.stopPropagation()} onClick={() => { setPicked(null); setAuto(true); }}>
-                                    <Play size={11} /> Resume Tour
-                                </button>
-                            )}
-                        </div>
-                        <div className="op-domains" role="group" aria-label="Parts of the brain">
-                            {[{ id: 'all', label: 'Whole Brain' }, ...DOMAINS].map((d, idx) => {
-                                const k = idx - 1;
-                                const Icon = k === -1 ? WHOLE.icon : ABOUT[d.id].icon;
-                                const on = !picked && k === i;
-                                return (
-                                    <button
-                                        key={d.id} type="button" aria-pressed={on}
-                                        className={`op-domain ${on ? 'is-active' : ''}`}
-                                        onClick={() => goTo(k)}
-                                    >
-                                        <Icon size={13} /> {d.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                    <div className="op-graph" onPointerDown={stop}>
+                        <EdgeThemeContext.Provider value="dark">
+                            <KnowledgeGraph
+                                ref={graphRef} bare wheelZoom={false} camEase={0.045}
+                                canvasFill="transparent" labelHalo labelMinDeg={16}
+                                nodes={brain.nodes} edges={brain.edges}
+                                matchFn={match} selectedId={picked?.id || null}
+                                onSelect={(n) => { stop(); setPicked(n); }}
+                                onClear={() => setPicked(null)}
+                            />
+                        </EdgeThemeContext.Provider>
+                        <span className="op-graph-stats">{brain.nodes.length} records, {brain.edges.length} links</span>
+                        {auto ? (
+                            <span className="op-graph-hint"><MousePointerClick size={12} /> Drag to explore, click a node</span>
+                        ) : (
+                            <button type="button" className="op-graph-hint op-graph-resume" onPointerDown={(e) => e.stopPropagation()} onClick={() => { setPicked(null); setAuto(true); }}>
+                                <Play size={11} /> Resume Tour
+                            </button>
+                        )}
                     </div>
 
-                    <div className="op-neurals-copy">
+                    <aside className="op-brain-side">
                         <div className="op-domain-card" aria-live="polite">
                             <span className="op-domain-icon"><CardIcon size={18} /></span>
                             {picked ? (
@@ -145,21 +129,43 @@ export default function NeuralsSection() {
                                 </div>
                             ) : (
                                 <div>
-                                    <h3>{domain ? domain.label : 'Whole Brain'} <small>{domain ? counts[domain.id] || 0 : brain.nodes.length} records</small></h3>
+                                    <h3>{domain ? domain.label : 'Whole Brain'}</h3>
                                     <p>{about.learns}</p>
                                 </div>
                             )}
                         </div>
-                        <ol className="op-flow">
-                            {FLOW.map(({ icon: Icon, title, body }, k) => (
-                                <li key={title}>
-                                    <span className="op-flow-no">{k + 1}</span>
-                                    <div><h4><Icon size={14} /> {title}</h4><p>{body}</p></div>
-                                </li>
-                            ))}
-                        </ol>
-                    </div>
+                        <div className="op-domains" role="group" aria-label="Parts of the brain">
+                            {[{ id: 'all', label: 'Whole Brain' }, ...DOMAINS].map((d, idx) => {
+                                const k = idx - 1;
+                                const on = !picked && k === i;
+                                const n = k === -1 ? brain.nodes.length : counts[d.id] || 0;
+                                return (
+                                    <button
+                                        key={d.id} type="button" aria-pressed={on}
+                                        className={`op-domain ${on ? 'is-active' : ''}`}
+                                        onClick={() => goTo(k)}
+                                    >
+                                        {k === -1
+                                            ? <span className="op-domain-dot op-domain-dot-all" aria-hidden="true" />
+                                            : <span className="op-domain-dot" aria-hidden="true" style={{ background: DOMAIN_COLORS_DARK[d.id], color: DOMAIN_COLORS_DARK[d.id] }} />}
+                                        <span className="op-domain-name">{d.label}</span>
+                                        <span className="op-domain-n">{n}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </aside>
                 </div>
+
+                <ol className="op-flow">
+                    {FLOW.map(({ icon: Icon, title, body }, k) => (
+                        <li key={title}>
+                            <span className="op-flow-no">{String(k + 1).padStart(2, '0')}</span>
+                            <h4><Icon size={15} /> {title}</h4>
+                            <p>{body}</p>
+                        </li>
+                    ))}
+                </ol>
 
                 <div className="op-powers">
                     <article className="op-power">

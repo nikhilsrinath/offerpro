@@ -19,6 +19,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
   <title>Opstead | Agentic Operating System for Businesses</title>
   <meta name="description" content="Opstead: projects, clients, ledgers, payroll and documents in one workspace, with AI that answers from your own data." />
+  <!-- Link previews (WhatsApp, LinkedIn, Slack, X). The image is public/og-image.png. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Opstead" />
+  <meta property="og:url" content="https://www.opstead.in/" />
+  <meta property="og:title" content="Opstead | Agentic Operating System for Businesses" />
+  <meta property="og:description" content="Projects, clients, ledgers, payroll and documents in one workspace, with AI that answers from your own data." />
+  <meta property="og:image" content="https://www.opstead.in/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Opstead: An Agentic Operating System For Businesses" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Opstead | Agentic Operating System for Businesses" />
+  <meta name="twitter:description" content="Projects, clients, ledgers, payroll and documents in one workspace, with AI that answers from your own data." />
+  <meta name="twitter:image" content="https://www.opstead.in/og-image.png" />
   <style>
     /* Shown until the app's code arrives (React replaces it), the same as the app's own loading screen. */
     body { margin: 0; }
@@ -26,9 +40,19 @@
     .boot img { display: block; width: 44px; height: 44px; margin: 0 auto 1.25rem; animation: boot-breathe 1.6s ease-in-out infinite; }
     .boot span { font-size: 14px; color: #6b7280; font-weight: 500; }
     @keyframes boot-breathe { 0%, 100% { transform: scale(0.9); opacity: 0.55; } 50% { transform: scale(1.04); opacity: 1; } }
-    @media (prefers-color-scheme: dark) { .boot { background: #0b1220; } .boot span { color: #94a3b8; } }
+    @media (prefers-color-scheme: dark) { html:not(.site) .boot { background: #0b1220; } html:not(.site) .boot span { color: #94a3b8; } }
+    html.site .boot { background: #fff; }
     @media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }
   </style>
+  <script>
+    // The public site (home, footer pages, sign in) loads on white, whatever the device theme.
+    (function () {
+      var p = location.pathname;
+      if (/^\/(|login|signup|pricing|documentation|support|privacy|terms|security|industries)$/.test(p) || p.indexOf('/product/') === 0) {
+        document.documentElement.className += ' site';
+      }
+    })();
+  </script>
 </head>
 
 <body>
@@ -37,3 +61,4 @@
 </body>
 
 </html>
+

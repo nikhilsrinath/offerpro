@@ -63,25 +63,33 @@ export const OrgProvider = ({ children }) => {
         return;
       }
 
-      const orgs = [];
-      for (const orgId of organizationIds) {
-        await orgStore.load(orgId);
-        const profile = orgStore.getProfile();
-        if (profile && Object.keys(profile).length > 0) {
-          orgs.push({
-            id: orgId,
-            name: profile.company_name || 'Untitled Organization',
-            ...profile,
-          });
-        }
+      // Only the active (first) organization is loaded in full. Every org used
+      // to be loaded in full here, one after another, and then the first one
+      // again: a single-company login fetched everything twice and each extra
+      // company added another full load before the first screen. The others
+      // need only their own row (RLS hides soft-deleted ones and non-members).
+      const { data: rows, error: rowsError } = await supabase
+        .from('organizations').select('*').in('id', organizationIds);
+      if (rowsError) throw rowsError;
+      const byId = new Map((rows || []).map((r) => [r.id, r]));
+      const visible = organizationIds.filter((id) => byId.has(id));
+
+      // The first org in membership order that loads becomes active; one that
+      // cannot be loaded is skipped, as before.
+      const asOrg = (id, p) => ({ id, name: p.company_name || 'Untitled Organization', ...p });
+      let active = null;
+      const skipped = new Set();
+      for (const orgId of visible) {
+        const profile = await orgStore.load(orgId);
+        if (profile && Object.keys(profile).length > 0) { active = asOrg(orgId, profile); break; }
+        skipped.add(orgId);
       }
+      const orgs = active
+        ? [active, ...visible.filter((id) => id !== active.id && !skipped.has(id)).map((id) => asOrg(id, byId.get(id)))]
+        : [];
 
       setOrganizations(orgs);
-      if (orgs.length > 0) {
-        setActiveOrg(orgs[0]);
-        // Leave orgStore pointed at the active org, not the last one loaded.
-        await orgStore.load(orgs[0].id);
-      }
+      if (orgs.length > 0) setActiveOrg(orgs[0]);
     } catch (err) {
       console.warn('Could not fetch organizations:', err);
       setOrganizations([]);

@@ -299,16 +299,16 @@ export default function Customers() {
   // Where the table puts its Columns button: in this toolbar, beside Add Client.
   const [colSlot, setColSlot] = useState(null);
 
-  useEffect(() => {
-    if (activeOrg?.id) loadCustomers();
-  }, [activeOrg?.id]);
-
   const loadCustomers = async () => {
     setLoading(true);
     const data = await customerService.getAll(activeOrg?.id);
     setCustomers(data);
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (activeOrg?.id) loadCustomers();
+  }, [activeOrg?.id]);
 
   const filtered = useMemo(() => {
     const byStatus = customers.filter((c) => {

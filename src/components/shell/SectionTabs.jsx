@@ -63,14 +63,14 @@ export default function SectionTabs({ tabs, label, base }) {
 
     return (
         <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-            <div className="edge-scroll" style={{
+            <div className="edge-scroll section-tabs-bar" style={{
                 display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0,
                 padding: '10px clamp(12px, 2vw, 20px)', overflowX: 'auto',
                 borderBottom: '1px solid ' + t.line, background: t.panel,
             }}>
                 {switcher}
                 {active.note && (
-                    <span style={{ fontSize: 12, color: t.faint, whiteSpace: 'nowrap' }}>{active.note}</span>
+                    <span className="section-tabs-note" style={{ fontSize: 12, color: t.faint, whiteSpace: 'nowrap' }}>{active.note}</span>
                 )}
             </div>
             <div

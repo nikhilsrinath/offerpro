@@ -1,28 +1,27 @@
 // The public home page at "/". Product screens are static replicas from
 // ProductScreens.jsx; nothing here reads tenant data.
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Menu, X, Check, Receipt, Landmark, FileSignature, FileText, Award, ScrollText,
-    CalendarDays, Sun, ArrowRight, Wallet, Users, Sparkles, Plus, Upload, Globe,
-    PieChart, FolderKanban, Handshake,
+    Receipt, FileText, ArrowRight, Wallet, Users, Sparkles, Plus, Globe,
+    PieChart, FolderKanban, Handshake, ArrowUp, ShieldCheck, Lock, CalendarClock,
+    QrCode, MessageCircle, KeyRound, PlugZap, Mail, FileDown,
 } from 'lucide-react';
 import {
     Scaled, AppWindow, Chip, Avatar,
     DashboardScreen, ProjectsScreen, CrmScreen, FinancialsScreen, AiScreen,
 } from './ProductScreens';
-import { money } from './landingData';
+import { InvoicesMini, BillMini, PayrollMini, TodayMini, DocumentsMini, CalendarMini } from './featureMinis';
 import NeuralsSection from './NeuralsSection';
+import IndustriesSection from './IndustriesSection';
+import { SystemSection } from '../site/LayersDiagram';
+import { CatalogueSection } from '../site/Catalogue';
 import { WhyStory, StepsStory } from './ScrollStory';
+import SiteHeader from '../site/SiteHeader';
+import SiteFooter from '../site/SiteFooter';
+import { demoLink } from '../site/siteLinks';
+import { useSiteMeta } from '../site/useSiteMeta';
 import './landing.css';
-
-const NAV = [
-    { href: '#product', label: 'Product' },
-    { href: '#features', label: 'Features' },
-    { href: '#ai', label: 'AI' },
-    { href: '#why', label: 'Why Opstead' },
-    { href: '/pricing', label: 'Pricing' },
-];
 
 const SCREENS = [
     { id: 'dashboard', label: 'Dashboard', icon: PieChart, Component: DashboardScreen },
@@ -70,147 +69,12 @@ function ProductTour() {
     );
 }
 
-/* ─────────────── Feature mini UIs ─────────────── */
-
-function InvoicesMini() {
-    const rows = [
-        ['INV-044', 'Larkspur Hotels', 236000, 'Paid'],
-        ['INV-043', 'Harbor Developers', 412500, 'Paid'],
-        ['INV-042', 'Larkspur Hotels', 184000, 'Sent'],
-        ['INV-041', 'Verdant Foods', 95000, 'Sent'],
-    ];
-    return (
-        <div className="op-mini op-mini-invoices">
-            <div className="op-mini-head"><b>Client Invoices</b><span className="opm-btn opm-btn-dark"><Plus size={11} /> Create Invoice</span></div>
-            {rows.map(([no, who, amt, st]) => (
-                <div key={no} className="op-inv-row">
-                    <span className="opm-code">{no}</span><b>{who}</b>
-                    <span className="num">{money(amt)}</span>
-                    <Chip tone={st === 'Paid' ? 'green' : 'blue'}>{st}</Chip>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function BillMini() {
-    return (
-        <div className="op-mini op-mini-bill">
-            <div className="op-mini-head"><b>Arcline Prints</b><Chip tone="soft">Vendor</Chip></div>
-            <div className="op-bill">
-                <span><small>Bill BL-2219</small><b>{money(104300)}</b></span>
-                <div className="op-bill-bar"><i style={{ width: '60%' }} /></div>
-                <small>{money(62580)} paid, {money(41720)} due</small>
-            </div>
-            <div className="op-bill-lines">
-                <span><Upload size={12} /> Bill uploaded with GST and round off</span>
-                <span><Landmark size={12} /> Payments settle oldest bills first</span>
-            </div>
-        </div>
-    );
-}
-
-function PayrollMini() {
-    const rows = [['AR', 'Aarav Rao', 'Design Lead', 95000, true], ['MK', 'Meera Kapoor', 'Architect', 82000, true], ['SP', 'Sahil Pillai', 'Site Engineer', 64000, false]];
-    return (
-        <div className="op-mini">
-            <div className="op-mini-head"><b>Salaries, November</b></div>
-            {rows.map(([i, name, role, sal, paid]) => (
-                <div key={i} className="op-pay-row">
-                    <Avatar who={i} size={26} />
-                    <span><b>{name}</b><small>{role}</small></span>
-                    <span className="num">{money(sal)}</span>
-                    {paid ? <Chip tone="green">Paid</Chip> : <span className="opm-btn opm-btn-dark">Pay</span>}
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function TodayMini() {
-    return (
-        <div className="op-mini op-mini-today">
-            <div className="op-mini-head"><b><Sun size={14} /> Good Morning, Aarav</b><small>Monday, 16 November</small></div>
-            <div className="op-today-grid">
-                <div className="opm-stat"><span>Cash In This Week</span><b>{money(743500)}</b></div>
-                <div className="opm-stat"><span>Tasks Due Today</span><b>6</b></div>
-                <div className="opm-stat"><span>Deals To Follow Up</span><b>3</b></div>
-            </div>
-            <ul className="opm-list">
-                <li><Receipt size={14} className="t-blue" /><span><b>Send reminder for INV-031</b><small>Pinecrest Bank, 47 days open</small></span></li>
-                <li><CalendarDays size={14} className="t-teal" /><span><b>Client walkthrough at 3:00 PM</b><small>Harbor Residences, site office</small></span></li>
-            </ul>
-        </div>
-    );
-}
-
-function DocumentsMini() {
-    const docs = [
-        { icon: FileSignature, name: 'Offer Letter', sub: 'Signed by Meera Kapoor', tone: 'green', active: true },
-        { icon: ScrollText, name: 'Non-Disclosure Agreement', sub: 'Sent to Orbit Fintech', tone: 'blue' },
-        { icon: FileText, name: 'Quotation QT-018', sub: 'Draft for Quarry Coffee', tone: 'amber' },
-        { icon: Award, name: 'Internship Certificate', sub: 'Issued to Riya Thomas', tone: 'teal' },
-    ];
-    return (
-        <div className="op-mini op-docs">
-            <div className="op-docs-list">
-                <div className="op-mini-head"><b>Document Library</b></div>
-                {docs.map(({ icon: Icon, name, sub, tone, active }) => (
-                    <div key={name} className={`op-doc-row ${active ? 'is-active' : ''}`}>
-                        <span className="op-doc-icon"><Icon size={13} /></span>
-                        <span className="op-doc-meta"><b>{name}</b><small>{sub}</small></span>
-                        <i className={`op-doc-dot op-doc-dot-${tone}`} />
-                    </div>
-                ))}
-            </div>
-            <div className="op-page">
-                <div className="op-page-head">
-                    <span className="opm-org-mark">K</span>
-                    <span><b>Kestrel Studio</b><small>12 Lavelle Road, Bengaluru 560001</small></span>
-                    <small className="op-page-ref">KS/HR/2026/014</small>
-                </div>
-                <b className="op-page-title">Offer Of Employment</b>
-                <p className="op-page-to">Dear Meera Kapoor,</p>
-                <span className="op-page-line" /><span className="op-page-line" /><span className="op-page-line short" />
-                <div className="op-page-terms">
-                    <span><small>Role</small><b>Architect</b></span>
-                    <span><small>Start Date</small><b>01 Dec 2026</b></span>
-                    <span><small>Annual CTC</small><b>{money(984000)}</b></span>
-                </div>
-                <div className="op-page-sign">
-                    <span><i className="op-sig">A. Rao</i><small>Aarav Rao, Director</small></span>
-                    <span className="op-page-signed"><Check size={11} /> Signed 12 Nov 2026</span>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function CalendarMini() {
-    const days = Array.from({ length: 30 }, (_, i) => i + 1);
-    const marks = { 4: 'teal', 11: 'navy', 16: 'red', 19: 'teal', 20: 'amber', 26: 'navy' };
-    return (
-        <div className="op-mini op-cal">
-            <div className="op-mini-head"><b>November 2026</b><small>My Tasks, Notes</small></div>
-            <div className="op-cal-grid">
-                {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="op-cal-dow">{d}</span>)}
-                {Array.from({ length: 6 }, (_, i) => <span key={`b${i}`} />)}
-                {days.map((d) => (
-                    <span key={d} className={`op-cal-day ${d === 16 ? 'is-today' : ''}`}>
-                        {d}{marks[d] && d !== 16 && <i className={`op-dot op-dot-${marks[d]}`} />}
-                    </span>
-                ))}
-            </div>
-        </div>
-    );
-}
-
 const FEATURES = [
-    { title: 'Clients And Billing', body: 'GST invoices, quotations and receipts. A receipt settles the oldest invoices first, so balances are never worked out by hand.', Mini: InvoicesMini, span: 2 },
-    { title: 'Vendors And Bills', body: 'Upload a bill, record a payment, and see what each vendor is owed across every project.', Mini: BillMini },
-    { title: 'People And Payroll', body: 'Employee registry, attendance and one-click salary pay that posts straight to the ledger.', Mini: PayrollMini },
-    { title: 'Today', body: 'One page each morning with the cash, tasks, deadlines and deals that need you.', Mini: TodayMini, span: 2 },
-    { title: 'Documents', body: 'Offer letters, NDAs, MoUs, quotations and certificates on your letterhead, ready to sign.', Mini: DocumentsMini, span: 2 },
+    { title: 'Clients And Billing', body: 'GST invoices, quotations and receipts. A receipt settles the oldest invoices first, so balances are never worked out by hand.', Mini: InvoicesMini, span: 2, href: '/product/clients-and-billing' },
+    { title: 'Vendors And Bills', body: 'Upload a bill, record a payment, and see what each vendor is owed across every project.', Mini: BillMini, href: '/product/vendors-and-bills' },
+    { title: 'People And Payroll', body: 'Employee registry, attendance and one-click salary pay that posts straight to the ledger.', Mini: PayrollMini, href: '/product/people-and-payroll' },
+    { title: 'Today', body: 'One page each morning with the cash, tasks, deadlines and deals that need you.', Mini: TodayMini, span: 2, href: '/product/ai' },
+    { title: 'Documents', body: 'Offer letters, NDAs, MoUs, quotations and certificates on your letterhead, ready to sign.', Mini: DocumentsMini, span: 2, href: '/product/documents' },
     { title: 'Workspace', body: 'A private calendar, task list and notes for every person on the team.', Mini: CalendarMini },
 ];
 
@@ -259,6 +123,84 @@ const STEPS = [
     { title: 'Run The Day From Today', body: 'Open Opstead each morning to the cash, tasks and deadlines that need you, then act on them in place.', Screen: TodayStep },
 ];
 
+/* ─────────────── Hero trust line, facts, customer quotes ─────────────── */
+
+const TRUST = [
+    { icon: ShieldCheck, label: 'GST And TDS Ready' },
+    { icon: Lock, label: 'Role-Based Access' },
+    { icon: Sparkles, label: 'AI That Shows Its Sources' },
+];
+
+const FACTS = [
+    ['9', 'Connected Modules', 'Projects to payroll, one login'],
+    ['5', 'AI Agents', 'Watching deadlines, cash and deals'],
+    ['1', 'Workspace', 'For the whole company'],
+    ['0', 'Spreadsheets To Reconcile', 'Each entry posts everywhere it belongs'],
+];
+
+// Things Opstead works with today (each one is in the app).
+const WORKS_WITH = [
+    { icon: ShieldCheck, label: 'GST And TDS' },
+    { icon: QrCode, label: 'UPI Payments' },
+    { icon: MessageCircle, label: 'WhatsApp Sharing' },
+    { icon: KeyRound, label: 'Google Sign-In' },
+    { icon: PlugZap, label: 'Apollo.io' },
+    { icon: Mail, label: 'Email' },
+    { icon: FileDown, label: 'PDF And CSV Export' },
+];
+
+// Real customer quotes only: the section stays hidden while this is empty.
+// Each entry: { quote, name, role, company }.
+const QUOTES = [];
+
+/* ─────────────── Back to top ─────────────── */
+
+function ToTop() {
+    const [show, setShow] = useState(false);
+    useEffect(() => {
+        const onScroll = () => setShow(window.scrollY > 700);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    const up = () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    return (
+        <button type="button" className={`op-totop ${show ? 'is-on' : ''}`} onClick={up}
+            aria-label="Back to the top" title="Back to the top" tabIndex={show ? 0 : -1}>
+            <ArrowUp size={18} />
+        </button>
+    );
+}
+
+/* ─────────────── Phone sign-up bar ─────────────── */
+
+// On phones, once the hero is behind you, Start Free stays within reach.
+function PhoneCta({ onStart }) {
+    const [show, setShow] = useState(false);
+    useEffect(() => {
+        const onScroll = () => {
+            const hero = document.querySelector('.op-hero');
+            const cta = document.querySelector('.op-cta');
+            const pastHero = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
+            const atCta = cta ? cta.getBoundingClientRect().top < window.innerHeight : false;
+            setShow(pastHero && !atCta);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    useEffect(() => {
+        document.documentElement.classList.toggle('op-phone-cta-on', show);
+        return () => document.documentElement.classList.remove('op-phone-cta-on');
+    }, [show]);
+    return (
+        <div className={`op-phone-cta ${show ? 'is-on' : ''}`} aria-hidden={!show}>
+            <span><b>Run your company on Opstead</b><small>Free to start, no card needed</small></span>
+            <button type="button" className="op-btn op-btn-red" onClick={onStart} tabIndex={show ? 0 : -1}>Start Free</button>
+        </div>
+    );
+}
+
 /* ─────────────── Page ─────────────── */
 
 const FAQ = [
@@ -271,8 +213,8 @@ const FAQ = [
 
 export default function LandingPage({ onEnter }) {
     const navigate = useNavigate();
-    const [menuOpen, setMenuOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
+    const { hash } = useLocation();
+    useSiteMeta('/');
     const signIn = () => (onEnter ? onEnter() : navigate('/login'));
     const getStarted = () => navigate('/signup');
 
@@ -280,71 +222,88 @@ export default function LandingPage({ onEnter }) {
         const root = document.documentElement;
         const prev = root.getAttribute('data-theme');
         root.setAttribute('data-theme', 'light');
-        const onScroll = () => setScrolled(window.scrollY > 24);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            root.setAttribute('data-theme', prev || 'light');
-        };
+        return () => root.setAttribute('data-theme', prev || 'light');
     }, []);
+
+    // Sections rise in as they come into view. Without JS, or with reduced
+    // motion, nothing is hidden: the hidden state needs .op-reveal-on on the root.
+    useEffect(() => {
+        if (reducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
+        const root = document.querySelector('.op-landing');
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+        document.querySelectorAll('.op-reveal').forEach((el) => {
+            if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in');
+            else io.observe(el);
+        });
+        root?.classList.add('op-reveal-on');
+        return () => io.disconnect();
+    }, []);
+
+    // Arriving from another page's menu (/#features): go to that section, else the top.
+    useEffect(() => {
+        const el = hash ? document.getElementById(hash.slice(1)) : null;
+        if (el) el.scrollIntoView();
+        else window.scrollTo(0, 0);
+    }, [hash]);
 
     return (
         <div className="op-landing">
-            <header className={`op-nav ${scrolled ? 'is-scrolled' : ''}`}>
-                <div className="op-nav-inner">
-                    <a href="/" className="op-logo" aria-label="Opstead home"><img src="/opstead-logo.png" alt="Opstead" /></a>
-                    <nav className="op-nav-links" aria-label="Main">
-                        {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
-                    </nav>
-                    <div className="op-nav-actions">
-                        <button type="button" className="op-btn op-btn-text" onClick={signIn}>Sign In</button>
-                        <button type="button" className="op-btn op-btn-ink" onClick={getStarted}>Get Started</button>
-                        <button type="button" className="op-menu-btn" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-                            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-                        </button>
-                    </div>
-                </div>
-                {menuOpen && (
-                    <div className="op-mobile-menu">
-                        {NAV.map((n) => <a key={n.href} href={n.href} onClick={() => setMenuOpen(false)}>{n.label}</a>)}
-                        <button type="button" className="op-btn op-btn-outline" onClick={signIn}>Sign In</button>
-                    </div>
-                )}
-            </header>
+            <SiteHeader onHome onSignIn={signIn} />
 
             <section className="op-hero">
                 <div className="op-sky" aria-hidden="true"><i className="c1" /><i className="c2" /><i className="c3" /><i className="c4" /></div>
                 <div className="op-wrap op-hero-copy">
-                    <h1>An Agentic Operating System<br />For Businesses</h1>
+                    <h1>An <span className="op-accent">Agentic</span> Operating System <br />For Businesses</h1>
                     <p>Projects, clients, ledgers, payroll and documents in one workspace, with AI that answers from your own books.</p>
                     <div className="op-hero-ctas">
                         <button type="button" className="op-btn op-btn-red op-btn-lg" onClick={getStarted}>Start Free</button>
                         <a href="#product" className="op-btn op-btn-outline op-btn-lg">Tour The Product</a>
                     </div>
+                    <ul className="op-trust">
+                        {TRUST.map(({ icon: Icon, label }) => <li key={label}><Icon size={14} /> {label}</li>)}
+                    </ul>
                 </div>
                 <div className="op-wrap op-wrap-wide"><ProductTour /></div>
             </section>
 
             <section className="op-band">
-                <div className="op-wrap op-band-inner">
-                    <p>Built for teams that bill by the project.</p>
-                    <ul>
-                        {['Design Studios', 'Architects', 'Consultancies', 'Agencies', 'Engineering Firms'].map((t) => <li key={t}>{t}</li>)}
-                    </ul>
+                <div className="op-wrap">
+                    <div className="op-facts op-reveal">
+                        {FACTS.map(([n, label, sub]) => (
+                            <div key={label} className="op-fact">
+                                <b>{n}</b>
+                                <span>{label}</span>
+                                <small>{sub}</small>
+                            </div>
+                        ))}
+                    </div>
+                    <p className="op-band-for">Works for any business. Built with founding clients in <a href="#industries">construction and design, real estate, healthcare and finance</a>.</p>
+                    <div className="op-works">
+                        <span className="op-works-label">Works with what you already use</span>
+                        <ul>
+                            {WORKS_WITH.map(({ icon: Icon, label }) => <li key={label}><Icon size={15} /> {label}</li>)}
+                        </ul>
+                    </div>
                 </div>
             </section>
+
+            <SystemSection />
 
             <section className="op-section" id="features">
                 <div className="op-wrap">
                     <div className="op-section-head">
-                        <h2>Everything Your Company Runs On,<br />Already Connected</h2>
+                        <h2>Everything Your Company Runs On, <br />Already Connected</h2>
                         <p>Record a payment once. It lands in the project, the client ledger, your P&amp;L and your GST report.</p>
                     </div>
                     <div className="op-bento">
-                        {FEATURES.map(({ title, body, Mini, span }) => (
-                            <article key={title} className={`op-feature ${span === 2 ? 'span-2' : ''}`}>
-                                <div className="op-feature-copy"><h3>{title}</h3><p>{body}</p></div>
+                        {FEATURES.map(({ title, body, Mini, span, href }) => (
+                            <article key={title} className={`op-feature op-reveal ${span === 2 ? 'span-2' : ''}`}>
+                                <div className="op-feature-copy">
+                                    <h3>{title}</h3><p>{body}</p>
+                                    {href && <Link to={href} className="op-more">See how it works <ArrowRight size={14} /></Link>}
+                                </div>
                                 <div className="op-feature-ui" aria-hidden="true"><Mini /></div>
                             </article>
                         ))}
@@ -354,19 +313,39 @@ export default function LandingPage({ onEnter }) {
 
             <NeuralsSection />
 
+            <IndustriesSection />
+
             <WhyStory />
 
             <StepsStory steps={STEPS} />
+
+            {QUOTES.length > 0 && (
+                <section className="op-section op-section-tint" id="customers">
+                    <div className="op-wrap">
+                        <div className="op-section-head"><h2>Teams Running On Opstead</h2></div>
+                        <div className="op-quotes">
+                            {QUOTES.map(({ quote, name, role, company }) => (
+                                <figure key={name} className="op-quote op-reveal">
+                                    <blockquote>{quote}</blockquote>
+                                    <figcaption><b>{name}</b><span>{role}, {company}</span></figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            <CatalogueSection source="home" />
 
             <section className="op-section" id="faq">
                 <div className="op-wrap op-faq-grid">
                     <div className="op-section-head op-left">
                         <h2>Questions Teams Ask First</h2>
-                        <p>Something else on your mind? <a href="/support">Talk to us</a>.</p>
+                        <p>Something else on your mind? <Link to="/support">Talk to us</Link>.</p>
                     </div>
                     <div className="op-faq">
-                        {FAQ.map(([q, a], i) => (
-                            <details key={q} open={i === 0}>
+                        {FAQ.map(([q, a]) => (
+                            <details key={q}>
                                 <summary>{q}<Plus size={18} /></summary>
                                 <p>{a}</p>
                             </details>
@@ -378,12 +357,12 @@ export default function LandingPage({ onEnter }) {
             <section className="op-cta">
                 <div className="op-wrap op-cta-inner">
                     <div>
-                        <h2>Bring Your Whole Company<br />Into One Place</h2>
+                        <h2>Bring Your Whole Company <br />Into One Place</h2>
                         <p>Create a workspace, invite your team, and send your first invoice today.</p>
                     </div>
                     <div className="op-cta-actions">
                         <button type="button" className="op-btn op-btn-red op-btn-lg" onClick={getStarted}>Create Your Workspace <ArrowRight size={16} /></button>
-                        <button type="button" className="op-btn op-btn-ghost-light op-btn-lg" onClick={signIn}>Sign In</button>
+                        <a {...demoLink} className="op-btn op-btn-ghost-light op-btn-lg"><CalendarClock size={16} /> Book a Demo</a>
                     </div>
                     <div className="op-cta-icons" aria-hidden="true">
                         {[Wallet, Users, Receipt, FileText, Sparkles, Globe].map((Icon, i) => <span key={i}><Icon size={18} /></span>)}
@@ -391,18 +370,9 @@ export default function LandingPage({ onEnter }) {
                 </div>
             </section>
 
-            <footer className="op-footer">
-                <div className="op-wrap op-footer-grid">
-                    <div className="op-footer-brand">
-                        <img src="/opstead-logo-white.png" alt="Opstead" />
-                        <p>One workspace for projects, clients, money and people.</p>
-                    </div>
-                    <div><h4>Product</h4><a href="/invoicing">Invoicing</a><a href="/offer-letters">Offer Letters</a><a href="/legal-documents">Legal Documents</a><a href="/certificates">Certificates</a><a href="/ai-cofounder">AI</a><a href="/pricing">Pricing</a></div>
-                    <div><h4>Resources</h4><a href="/documentation">Documentation</a><a href="/changelog">Changelog</a><a href="/support">Support</a></div>
-                    <div><h4>Company</h4><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/security">Security</a></div>
-                </div>
-                <div className="op-wrap op-footer-base"><span>© 2026 Opstead</span></div>
-            </footer>
+            <SiteFooter />
+            <ToTop />
+            <PhoneCta onStart={getStarted} />
         </div>
     );
 }

@@ -3,7 +3,7 @@ import { Check, CircleCheck, Sparkles, Minus, Plus, ArrowRight, LayoutGrid, Mess
 import { Link } from 'react-router-dom';
 import './pricing.css';
 
-const SALES_EMAIL = 'edgeossuite@gmail.com';
+const SALES_EMAIL = 'info@agentrive.com';
 
 // Gmail compose in a new tab; hold Alt/Option to use the OS mail client instead.
 const mailBody = (plan) =>
@@ -34,6 +34,7 @@ const LAYERS = {
 const PLANS = [
   {
     name: 'Basic',
+    pill: 'Free',
     desc: 'For businesses starting with automation.',
     layers: ['workspace', 'convo'],
     basis: 'Everything you need to start',
@@ -46,9 +47,6 @@ const PLANS = [
     ],
     limits: [
       'Up to 2 projects',
-      '5 offer letters',
-      '5 invoices & quotations',
-      '1 MoU / NDA',
     ],
     cta: 'Get Started',
   },
@@ -68,10 +66,7 @@ const PLANS = [
       'Connectors (Apollo.io)',
     ],
     limits: [
-      'Up to 20 projects',
-      '25 offer letters',
-      '25 invoices & quotations',
-      '20 MoU / NDA & agreements',
+      'Up to 10 projects',
     ],
     cta: 'Get Started',
     featured: true,
@@ -118,16 +113,21 @@ const COMPARE = [
   { label: 'Custom roles & branding', v: [false, false, true] },
   { label: 'Support', v: ['Email', 'Priority', 'Dedicated manager'] },
   { group: 'Limits' },
-  { label: 'Projects', v: ['2', '20', 'Unlimited'] },
-  { label: 'Offer letters', v: ['5', '25', 'Unlimited'] },
-  { label: 'Invoices & quotations', v: ['5', '25', 'Unlimited'] },
-  { label: 'MoU / NDA & agreements', v: ['1', '20', 'Unlimited'] },
+  { label: 'Projects', v: ['2', '10', 'Unlimited'] },
 ];
 
 const FAQS = [
   {
     q: 'What is Opstead?',
     a: 'Opstead is one operating system for your business: projects, clients, vendors, finance, documents and team in a single workspace, with AI agents that work on top of your real data.',
+  },
+  {
+    q: 'Is the Basic plan really free?',
+    a: 'Yes. Basic is free to use, and signing up does not ask for a card. Upgrade only when you need more projects or the background agents.',
+  },
+  {
+    q: 'When can I get the Growth plan?',
+    a: 'Growth is rolling out and goes live in the next few days. Start on Basic today and move to Growth when it opens; your projects, documents and ledgers stay exactly where they are.',
   },
   {
     q: 'What is the difference between conversational and background agents?',
@@ -158,7 +158,7 @@ const Cell = ({ value }) => {
 };
 
 const PricingPage = () => {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
 
   return (
     <div className="pr">
@@ -177,7 +177,7 @@ const PricingPage = () => {
                 <div className="pr-card-top">
                   <div className="pr-title">
                     {p.name} plan
-                    {p.pill && <span className="pr-pill">{p.pill}</span>}
+                    {p.pill && <span className={`pr-pill${p.pill === 'Free' ? ' is-free' : ''}`}>{p.pill}</span>}
                   </div>
                   <div className="pr-big">
                     <strong>{p.layers.length}</strong>
