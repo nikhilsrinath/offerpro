@@ -34,6 +34,7 @@ const LAYERS = {
 const PLANS = [
   {
     name: 'Basic',
+    pill: 'Free',
     desc: 'For businesses starting with automation.',
     layers: ['workspace', 'convo'],
     basis: 'Everything you need to start',
@@ -46,9 +47,7 @@ const PLANS = [
     ],
     limits: [
       'Up to 2 projects',
-      '5 offer letters',
-      '5 invoices & quotations',
-      '1 MoU / NDA',
+      '10 invoices & quotations',
     ],
     cta: 'Get Started',
   },
@@ -68,10 +67,7 @@ const PLANS = [
       'Connectors (Apollo.io)',
     ],
     limits: [
-      'Up to 20 projects',
-      '25 offer letters',
-      '25 invoices & quotations',
-      '20 MoU / NDA & agreements',
+      'Up to 10 projects',
     ],
     cta: 'Get Started',
     featured: true,
@@ -118,10 +114,8 @@ const COMPARE = [
   { label: 'Custom roles & branding', v: [false, false, true] },
   { label: 'Support', v: ['Email', 'Priority', 'Dedicated manager'] },
   { group: 'Limits' },
-  { label: 'Projects', v: ['2', '20', 'Unlimited'] },
-  { label: 'Offer letters', v: ['5', '25', 'Unlimited'] },
-  { label: 'Invoices & quotations', v: ['5', '25', 'Unlimited'] },
-  { label: 'MoU / NDA & agreements', v: ['1', '20', 'Unlimited'] },
+  { label: 'Projects', v: ['2', '10', 'Unlimited'] },
+  { label: 'Invoices & quotations', v: ['10', '25', 'Unlimited'] },
 ];
 
 const FAQS = [
@@ -177,7 +171,7 @@ const PricingPage = () => {
                 <div className="pr-card-top">
                   <div className="pr-title">
                     {p.name} plan
-                    {p.pill && <span className="pr-pill">{p.pill}</span>}
+                    {p.pill && <span className={`pr-pill${p.pill === 'Free' ? ' is-free' : ''}`}>{p.pill}</span>}
                   </div>
                   <div className="pr-big">
                     <strong>{p.layers.length}</strong>

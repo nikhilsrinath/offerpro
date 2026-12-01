@@ -54,6 +54,8 @@
 }
 .pr-btn-red { background: var(--pr-red); color: #fff; }
 .pr-btn-red:hover { background: var(--pr-red-hover); }
+/* beat the site-wide `.op-landing a { color: inherit }` */
+.pr a.pr-btn-red, .pr a.pr-btn-red:hover { color: #fff; }
 .pr-btn-outline { background: #fff; color: var(--pr-ink); border-color: #C9D6E2; }
 .pr-btn-outline:hover { border-color: var(--pr-ink); }
 
@@ -151,6 +153,7 @@
   background: rgba(255,255,255,.85);
   font-size: 11px; font-weight: 500; color: var(--pr-muted);
 }
+.pr-pill.is-free { color: var(--pr-ink); font-weight: 600; }
 .pr-big { display: flex; align-items: baseline; gap: 6px; margin-top: 18px; }
 .pr-big strong {
   font-family: var(--pr-display);
