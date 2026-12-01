@@ -1486,6 +1486,20 @@ function persistToLS() {
   }
 }
 
+/** Erase every company's cached copy from this browser. The cache holds
+    employees with pay, bank details, clients and invoices in plain text, so it
+    must not outlive the session that wrote it. */
+export function forgetLocalOrgData() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('edgeos_org_')) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch { /* storage unavailable: nothing was written either */ }
+}
+
 function readFromLS(orgId) {
   try {
     const raw = localStorage.getItem(LS_KEY(orgId));
