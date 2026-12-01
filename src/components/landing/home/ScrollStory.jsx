@@ -67,9 +67,11 @@ function ToolChip({ tool, p }) {
     );
 }
 
+// Counts in navy and turns brand red only once it lands on the final number.
 function Counter({ lp, from, to }) {
     const value = useTransform(lp, (v) => Math.round(from + (to - from) * v));
-    return <motion.span>{value}</motion.span>;
+    const color = useTransform(value, (n) => (n === to && from !== to ? 'var(--op-red)' : 'var(--op-ink)'));
+    return <motion.span style={{ color }}>{value}</motion.span>;
 }
 
 function ReasonPanel({ reason, index, p, still }) {
