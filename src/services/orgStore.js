@@ -1540,7 +1540,7 @@ export const orgStore = {
       _cache = createEmptyCache();
     }
 
-    const [orgRes, bankingRes, subRes, settingsRes, usageRes, mine] = await Promise.all([
+    const [orgRes, bankingRes, subRes, settingsRes, usageRes, mine, deptRes] = await Promise.all([
       supabase.from('organizations').select('*').eq('id', orgId).maybeSingle(),
       // Admin-only: a plain member gets null here, not an error.
       supabase.from('org_banking').select('*').eq('org_id', orgId).maybeSingle(),
@@ -1549,6 +1549,10 @@ export const orgStore = {
       // Read-only for every client role; the server and the triggers write it.
       supabase.from('usage_counters').select('*').eq('org_id', orgId).maybeSingle(),
       loadMyPermissions(orgId).catch(() => ({ role: null, perms: {} })),
+      // Departments in the first round, not a round of their own: employee rows
+      // map department_id -> name against them, and they are mapped below,
+      // before the other sections.
+      supabase.from('departments').select('*').eq('org_id', orgId).order('name'),
     ]);
 
     if (orgRes.error) throw orgRes.error;
@@ -1584,11 +1588,13 @@ export const orgStore = {
     _cache.hierarchy = settingsRes.data?.hierarchy || SINGLETONS.hierarchy.empty();
 
     // Departments first: employee rows map department_id -> name against them.
-    const deptRes = await supabase.from('departments').select('*').eq('org_id', orgId).order('name');
     if (deptRes.error) throw deptRes.error;
     _cache.departments = keyById(deptRes.data, SECTIONS.departments.fromRow);
 
     const names = Object.keys(SECTIONS).filter((s) => s !== 'departments');
+    // Invoices, quotations and proformas load alongside the sections rather
+    // than after them; only the notification reads need the sections first.
+    const finDocsLoaded = hydrateFinancialDocuments(orgId);
     const results = await Promise.all(names.map(async (name) => {
       const def = SECTIONS[name];
       if (!sectionAllowed(def)) return [name, {}];
@@ -1605,8 +1611,7 @@ export const orgStore = {
     }));
     for (const [name, section] of results) _cache[name] = section;
 
-    await hydrateNotificationReads();
-    await hydrateFinancialDocuments(orgId);
+    await Promise.all([hydrateNotificationReads(), finDocsLoaded]);
 
     _loaded = true;
     persistToLS();

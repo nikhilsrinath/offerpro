@@ -510,7 +510,10 @@ function AppContent() {
   const [myRole, setMyRole] = useState(undefined);
   useEffect(() => {
     let cancelled = false;
-    Promise.resolve(user && activeOrg?.id ? meService.getMyRole(activeOrg.id) : null)
+    // orgStore.load already read this membership's role for the active org;
+    // asking again only delayed the first screen by another round trip.
+    const known = activeOrg?.id && orgStore.getOrgId() === activeOrg.id ? orgStore.getRole() : null;
+    Promise.resolve(known || (user && activeOrg?.id ? meService.getMyRole(activeOrg.id) : null))
       .then((r) => { if (!cancelled) setMyRole(r); })
       .catch(() => { if (!cancelled) setMyRole(null); });
     return () => { cancelled = true; };
