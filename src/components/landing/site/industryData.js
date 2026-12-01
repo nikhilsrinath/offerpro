@@ -5,12 +5,13 @@
 import {
     HardHat, Building, Stethoscope, Calculator,
     Search, Hammer, RefreshCw,
-    LayoutGrid, Sparkles, Factory,
 } from 'lucide-react';
 
 export const INDUSTRIES = [
     {
         slug: 'construction',
+        image: '/site/industry-construction.jpg',
+        imageAlt: 'Tower cranes over a building under construction',
         name: 'Construction & Design',
         icon: HardHat,
         tagline: 'Site To Office. No One Chasing Anyone.',
@@ -23,6 +24,8 @@ export const INDUSTRIES = [
     },
     {
         slug: 'real-estate',
+        image: '/site/industry-real-estate.jpg',
+        imageAlt: 'A modern two-storey house at dusk',
         name: 'Real Estate',
         icon: Building,
         tagline: 'Every Inquiry Answered. Every Deal Tracked.',
@@ -35,6 +38,8 @@ export const INDUSTRIES = [
     },
     {
         slug: 'healthcare',
+        image: '/site/industry-healthcare.jpg',
+        imageAlt: 'Two doctors talking in a bright clinic',
         name: 'Healthcare & Clinics',
         icon: Stethoscope,
         tagline: 'Care That Continues, Long After The Visit.',
@@ -48,6 +53,8 @@ export const INDUSTRIES = [
     },
     {
         slug: 'finance',
+        image: '/site/industry-finance.jpg',
+        imageAlt: 'Tax forms, a calculator and coffee on a desk',
         name: 'Finance & Accounting',
         icon: Calculator,
         tagline: 'Documents In. Filings Out. Always On Time.',
@@ -61,13 +68,6 @@ export const INDUSTRIES = [
 ];
 
 export const INDUSTRY_NOTE = 'Industry modules are built with founding clients and released in stages, as part of the Enterprise plan.';
-
-// The three layers, bottom to top.
-export const LAYERS = [
-    { icon: LayoutGrid, name: 'Workspace', role: 'Runs your operations', body: 'Clients, projects, tasks, finance, team and documents in one place. Works for any business.' },
-    { icon: Sparkles, name: 'Intelligence', role: 'Runs your automations', body: 'AI agents on top of the workspace that answer when you ask and keep working when you do not.' },
-    { icon: Factory, name: 'Industry', role: 'Makes it fit yours', body: 'Workflows built for one industry\'s daily work, mapped with the people who do it.' },
-];
 
 export const HOW_WE_WORK = [
     { icon: Search, title: 'Understand', body: 'We map your workflows, systems and bottlenecks, and find where time is lost, where errors happen and where automation pays off first.' },

@@ -14,6 +14,8 @@ import {
 import { InvoicesMini, BillMini, PayrollMini, TodayMini, DocumentsMini, CalendarMini } from './featureMinis';
 import NeuralsSection from './NeuralsSection';
 import IndustriesSection from './IndustriesSection';
+import { SystemSection } from '../site/LayersDiagram';
+import { CatalogueSection } from '../site/Catalogue';
 import { WhyStory, StepsStory } from './ScrollStory';
 import SiteHeader from '../site/SiteHeader';
 import SiteFooter from '../site/SiteFooter';
@@ -287,6 +289,8 @@ export default function LandingPage({ onEnter }) {
                 </div>
             </section>
 
+            <SystemSection />
+
             <section className="op-section" id="features">
                 <div className="op-wrap">
                     <div className="op-section-head">
@@ -330,6 +334,8 @@ export default function LandingPage({ onEnter }) {
                     </div>
                 </section>
             )}
+
+            <CatalogueSection source="home" />
 
             <section className="op-section" id="faq">
                 <div className="op-wrap op-faq-grid">

@@ -49,6 +49,7 @@ export const FOOTER = [
     { title: 'Industries', links: INDUSTRY_LINKS },
     {
         title: 'Resources', links: [
+            { href: '/#catalogue', label: 'Product Catalogue' },
             { href: '/documentation', label: 'Documentation' },
             { href: '/support', label: 'Support' },
         ],
