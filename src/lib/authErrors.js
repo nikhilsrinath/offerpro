@@ -1,3 +1,5 @@
+import { MIN_PASSWORD_LENGTH } from './passwordPolicy';
+
 // Maps Supabase auth errors to the messages the UI used to show for Firebase
 // error codes. Supabase returns AuthApiError with a `code` on recent SDKs and
 // only a `message` on older ones, so both are checked.
@@ -8,7 +10,7 @@ const BY_CODE = {
   user_not_found: 'No account found with this email.',
   user_already_exists: 'An account with this email already exists.',
   email_exists: 'An account with this email already exists.',
-  weak_password: 'Password is too weak. Use at least 6 characters.',
+  weak_password: `Password is too weak. Use at least ${MIN_PASSWORD_LENGTH} characters, ideally a phrase you do not use anywhere else.`,
   over_request_rate_limit: 'Too many attempts. Please try again later.',
   over_email_send_rate_limit: 'Too many attempts. Please try again later.',
   same_password: 'The new password must be different from the current one.',
