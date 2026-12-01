@@ -62,7 +62,7 @@ async function processDocument(orgId, docId, user) {
   if (!doc) throw new HttpError(404, 'Document not found');
   // The file is read with the service role, so the row's path is the only thing
   // tying it to this org. Uploads always use '<org_id>/<uuid>.<ext>'; anything
-  // else is refused before it is downloaded (0117 enforces the same on write).
+  // else is refused before it is downloaded (0127 enforces the same on write).
   if (!inOrgFolder(doc.storage_path, orgId)) throw new HttpError(404, 'Document not found');
 
   await db.from('library_documents')

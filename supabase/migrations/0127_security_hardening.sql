@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- 0117 — Security hardening from the Nov 2026 audit
+-- 0127 — Security hardening from the Nov 2026 audit
 --
 -- 1. Portal passwords and join codes from a cryptographic generator.
 --    app.new_portal_password() (0031) and app.new_join_code() (0030) picked

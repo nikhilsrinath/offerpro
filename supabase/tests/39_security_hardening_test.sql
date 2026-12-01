@@ -1,5 +1,5 @@
 -- ============================================================================
--- Opstead · Security hardening (0117)
+-- Opstead · Security hardening (0127)
 --
 --   · portal passwords and join codes keep their exact shape and alphabet,
 --     and come out different every call
