@@ -8,7 +8,7 @@ import { Menu, X, ChevronDown, ArrowRight } from 'lucide-react';
 import { NAV, navHref, PRODUCT_MENU } from './siteLinks';
 
 // The home page sections the header follows while scrolling.
-const SPY = ['product', 'features', 'ai', 'why'];
+const SPY = ['product', 'features', 'ai', 'industries', 'why'];
 
 function useSectionInView(enabled) {
     const [current, setCurrent] = useState(null);

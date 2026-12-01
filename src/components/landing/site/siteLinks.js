@@ -8,6 +8,7 @@ import { FolderKanban, Handshake, Building2, Users, FileText, Sparkles } from 'l
 export const NAV = [
     { section: 'features', label: 'Features' },
     { section: 'ai', label: 'AI' },
+    { section: 'industries', label: 'Industries' },
     { section: 'why', label: 'Why Opstead' },
     { href: '/pricing', label: 'Pricing' },
 ];
@@ -35,8 +36,17 @@ export const PRODUCT_LINKS = [
     { href: '/pricing', label: 'Pricing' },
 ];
 
+// One link per industry module, each to its part of the Industries page.
+export const INDUSTRY_LINKS = [
+    { href: '/industries#construction', label: 'Construction & Design' },
+    { href: '/industries#real-estate', label: 'Real Estate' },
+    { href: '/industries#healthcare', label: 'Healthcare & Clinics' },
+    { href: '/industries#finance', label: 'Finance & Accounting' },
+];
+
 export const FOOTER = [
     { title: 'Product', links: PRODUCT_LINKS },
+    { title: 'Industries', links: INDUSTRY_LINKS },
     {
         title: 'Resources', links: [
             { href: '/documentation', label: 'Documentation' },
@@ -53,11 +63,26 @@ export const FOOTER = [
 ];
 
 export const CONTACT_EMAIL = 'info@agentrive.com';
+export const CONTACT_PHONE = '+91 90305 40251';
+export const CONTACT_PHONE_HREF = 'tel:+919030540251';
+export const AGENTRIVE_URL = 'https://www.agentrive.com';
+export const LINKEDIN_URL = 'https://www.linkedin.com/company/agentrive';
 
-// Book a Demo: a Gmail draft in a new tab, as the Pricing page does; hold Alt
-// (Option) to use the computer's own mail app instead.
-const DEMO_SUBJECT = 'Opstead demo';
-const DEMO_BODY = `Hi Opstead team,
+// A Gmail draft to the team in a new tab; hold Alt (Option) to use the
+// computer's own mail app instead. Spread onto an <a>.
+const mailLink = (subject, body) => ({
+    href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    onClick: (e) => {
+        if (!e.altKey) return;
+        e.preventDefault();
+        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    },
+});
+
+// Book a Demo, as the Pricing page does.
+export const demoLink = mailLink('Opstead demo', `Hi Opstead team,
 
 I'd like a short demo of Opstead for my team.
 
@@ -66,21 +91,25 @@ Team size:
 A good time to talk:
 
 Thanks,
-`;
-export const demoLink = {
-    href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(DEMO_SUBJECT)}&body=${encodeURIComponent(DEMO_BODY)}`,
-    target: '_blank',
-    rel: 'noopener noreferrer',
-    onClick: (e) => {
-        if (!e.altKey) return;
-        e.preventDefault();
-        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(DEMO_SUBJECT)}&body=${encodeURIComponent(DEMO_BODY)}`;
-    },
-};
+`);
+
+// The free 30-minute automation audit offered on the Industries page.
+export const auditLink = mailLink('Free automation audit', `Hi Opstead team,
+
+I'd like to book the free 30-minute automation audit.
+
+Company:
+Industry:
+Team size:
+Where the most time goes today:
+A good time to talk:
+
+Thanks,
+`);
 
 // The public site's addresses. Their loading screens stay light whatever theme
 // the app is set to (index.html keeps its own copy of this list).
-const SITE_PATHS = new Set(['/', '/login', '/signup', '/pricing', '/documentation', '/support', '/privacy', '/terms', '/security']);
+const SITE_PATHS = new Set(['/', '/login', '/signup', '/pricing', '/documentation', '/support', '/privacy', '/terms', '/security', '/industries']);
 export const isSitePath = (pathname) => SITE_PATHS.has(pathname) || pathname.startsWith('/product/');
 
 // Older public addresses, kept working: each now lands on the page that covers it.

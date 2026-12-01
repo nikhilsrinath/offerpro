@@ -13,6 +13,7 @@ const META = {
     '/product/people-and-payroll': ['People & Payroll', 'Employee registry, attendance, leave and one-click salary pay that posts straight to the books.'],
     '/product/documents': ['Documents', 'Offer letters, NDAs, MoUs and certificates on your letterhead, ready to share and sign.'],
     '/product/ai': ['Opstead AI', 'Ask about cash, deals or deadlines and get answers from your own records. Agents watch the business for you.'],
+    '/industries': ['Industries', 'Opstead for construction and design, real estate, healthcare and finance: industry workflows built with founding clients, and a free automation audit.'],
     '/pricing': ['Pricing', 'Opstead plans: start with the workspace, add agents as you grow.'],
     '/documentation': ['Documentation', 'Step-by-step guides for setting up your company, billing, documents and the client portal in Opstead.'],
     '/support': ['Support', 'Get help with Opstead by email, inside the app, or from the documentation.'],

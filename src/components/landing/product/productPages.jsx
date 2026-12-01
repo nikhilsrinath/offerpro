@@ -13,6 +13,7 @@ import ModulePage from '../site/ModulePage';
 import { ProjectsScreen, AiScreen } from '../home/ProductScreens';
 import { InvoicesMini, BillMini, PayrollMini, TodayMini } from '../home/featureMinis';
 import { BillingScreen, VendorsScreen, PeopleScreen, DocumentsScreen } from './screens';
+import AgentRoster from './AgentRoster';
 import '../site/site.css';
 
 const PAGES = {
@@ -141,6 +142,7 @@ const PAGES = {
             list: ['Needs attention, this week, recent activity', 'Your own tasks and events', 'Suggested questions to ask'],
             Mini: () => <TodayMini />,
         },
+        Extra: AgentRoster,
     },
 };
 

@@ -11,6 +11,7 @@ const subPages = {
   '/product/people-and-payroll': lazy(() => product().then((m) => ({ default: m.PeoplePayrollPage }))),
   '/product/documents': lazy(() => product().then((m) => ({ default: m.DocumentsProductPage }))),
   '/product/ai': lazy(() => product().then((m) => ({ default: m.AiProductPage }))),
+  '/industries': lazy(() => import('./pages/IndustriesPage')),
   '/pricing': lazy(() => import('./pages/PricingPage')),
   '/documentation': lazy(() => import('./pages/DocumentationPage')),
   '/support': lazy(() => import('./pages/SupportPage')),

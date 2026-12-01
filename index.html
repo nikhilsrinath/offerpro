@@ -48,7 +48,7 @@
     // The public site (home, footer pages, sign in) loads on white, whatever the device theme.
     (function () {
       var p = location.pathname;
-      if (/^\/(|login|signup|pricing|documentation|support|privacy|terms|security)$/.test(p) || p.indexOf('/product/') === 0) {
+      if (/^\/(|login|signup|pricing|documentation|support|privacy|terms|security|industries)$/.test(p) || p.indexOf('/product/') === 0) {
         document.documentElement.className += ' site';
       }
     })();
@@ -60,4 +60,5 @@
   <script type="module" src="/src/main.jsx"></script>
 </body>
 
-</html>
+</html>
+

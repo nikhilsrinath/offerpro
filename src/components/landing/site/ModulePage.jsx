@@ -1,6 +1,7 @@
 // One product page (Projects, Clients & Billing, ...), laid out like the home
 // page: sky hero with a product screen, what it does, a closer look, how it
-// connects to the rest of Opstead, and the closing call to action.
+// connects to the rest of Opstead, and the closing call to action. A page can
+// add one more section of its own (Extra) before "Connected To The Rest".
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarClock } from 'lucide-react';
@@ -9,7 +10,7 @@ import { PRODUCT_LINKS, demoLink } from './siteLinks';
 
 export default function ModulePage({ page }) {
     const navigate = useNavigate();
-    const { icon: Icon, name, title, lead, Screen, points, pointsTitle, pointsLead, showcase, path } = page;
+    const { icon: Icon, name, title, lead, Screen, points, pointsTitle, pointsLead, showcase, Extra, path } = page;
     const getStarted = () => navigate('/signup');
     const others = PRODUCT_LINKS.filter((l) => l.href !== path && l.href !== '/pricing');
 
@@ -67,6 +68,8 @@ export default function ModulePage({ page }) {
                     </div>
                 </section>
             )}
+
+            {Extra && <Extra />}
 
             <section className="op-section op-connects">
                 <div className="op-wrap">

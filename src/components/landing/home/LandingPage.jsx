@@ -13,6 +13,7 @@ import {
 } from './ProductScreens';
 import { InvoicesMini, BillMini, PayrollMini, TodayMini, DocumentsMini, CalendarMini } from './featureMinis';
 import NeuralsSection from './NeuralsSection';
+import IndustriesSection from './IndustriesSection';
 import { WhyStory, StepsStory } from './ScrollStory';
 import SiteHeader from '../site/SiteHeader';
 import SiteFooter from '../site/SiteFooter';
@@ -276,7 +277,7 @@ export default function LandingPage({ onEnter }) {
                             </div>
                         ))}
                     </div>
-                    <p className="op-band-for">Built for teams that bill by the project: design studios, architects, consultancies, agencies and engineering firms.</p>
+                    <p className="op-band-for">Works for any business. Built with founding clients in <a href="#industries">construction and design, real estate, healthcare and finance</a>.</p>
                     <div className="op-works">
                         <span className="op-works-label">Works with what you already use</span>
                         <ul>
@@ -307,6 +308,8 @@ export default function LandingPage({ onEnter }) {
             </section>
 
             <NeuralsSection />
+
+            <IndustriesSection />
 
             <WhyStory />
 

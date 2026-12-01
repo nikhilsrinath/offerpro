@@ -2,7 +2,7 @@ import React from 'react';
 import { HeadphonesIcon, Mail, LifeBuoy, BookOpen, ArrowRight } from 'lucide-react';
 
 const contacts = [
-  { icon: Mail, title: 'Email Us', desc: 'Write to info@agentrive.com. We reply within one business day.' },
+  { icon: Mail, title: 'Email Or Call', desc: 'Write to info@agentrive.com or call +91 90305 40251. We reply within one business day.' },
   { icon: LifeBuoy, title: 'Help Inside The App', desc: 'Open Help & Support from the sidebar for a guide to the page you are on.' },
   { icon: BookOpen, title: 'Documentation', desc: 'Step-by-step guides for setting up your company, billing, documents and the client portal.' },
 ];

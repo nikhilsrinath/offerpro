@@ -40,6 +40,32 @@
   background: var(--op-teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 9px no-repeat;
 }
 
+/* ── Agent roster (Opstead AI page) ── */
+.op-roster { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1000px; margin: 0 auto; }
+.op-roster-col { padding: 22px; border-radius: 18px; background: var(--op-mist); border: 1px solid var(--op-line); }
+.op-roster-head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--op-line); }
+.op-roster-head .op-point-icon { margin: 0; flex: none; }
+.op-roster-head h3 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; }
+.op-roster-head p { margin: 2px 0 0; color: var(--op-muted); font-size: 13px; }
+.op-roster ol { list-style: none; margin: 0; padding: 0; }
+.op-roster li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; }
+.op-roster li + li { border-top: 1px dashed var(--op-line); }
+.op-roster-no { font-family: var(--op-display); font-weight: 700; font-size: 12px; color: var(--op-muted); }
+.op-roster-name b { display: block; font-family: var(--op-display); font-size: 14px; font-weight: 600; color: var(--op-ink); }
+.op-roster-name small { display: block; color: var(--op-muted); font-size: 12.5px; }
+.op-roster-tag {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; white-space: nowrap;
+  font-size: 11.5px; font-weight: 600; background: #fff; border: 1px solid var(--op-line); color: var(--op-muted);
+}
+.op-roster-tag.is-live { background: #DDF3E6; border-color: #C3E8D2; color: #1C6B3D; }
+.op-roster-brain {
+  display: flex; align-items: center; gap: 14px; max-width: 1000px; margin: 18px auto 0; padding: 18px 22px;
+  border-radius: 18px; background: var(--op-sky); border: 1px solid var(--op-sky-2);
+}
+.op-roster-brain .op-point-icon { margin: 0; flex: none; background: #fff; }
+.op-roster-brain p { margin: 0; font-size: 14px; color: var(--op-text); }
+.op-roster-brain b { color: var(--op-ink); }
+
 /* ── Connected to the rest ── */
 .op-connects { padding-top: 24px; }
 .op-module-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -135,6 +161,8 @@
 /* ── Responsive ── */
 @media (max-width: 960px) {
   .op-points, .op-landing .sp-features-grid, .op-landing .sp-contact-grid { grid-template-columns: 1fr 1fr; }
+  .op-roster { grid-template-columns: 1fr; max-width: 560px; }
+  .op-roster-brain { max-width: 560px; align-items: flex-start; }
 }
 @media (max-width: 640px) {
   .op-backrow { top: 114px; }
