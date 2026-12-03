@@ -107,7 +107,7 @@ export default function PartyLedger({ party = 'client', projectId = null, onOpen
   const toolbar = (
     <LedgerBar search={search} onSearch={setSearch} view={view} onView={setView} period={period}
       placeholder="Search client, invoice no., receipt no..."
-      views={[['due', 'Outstanding invoices'], ['gst', 'GST invoices'], ['other', 'Other money inward']]}
+      views={[['due', 'Outstanding invoices'], ['advance', 'Received in advance'], ['gst', 'GST invoices'], ['other', 'Other money inward']]}
       selects={[
         !projectId && { label: 'Filter by project', value: projectFilter, onChange: setProjectFilter, options: projectChoices(projects, projectFilter) },
         {
@@ -130,6 +130,9 @@ export default function PartyLedger({ party = 'client', projectId = null, onOpen
   const flip = (side) => setView(view === side ? 'all' : side);
   // Narrowed to unpaid invoices, what is outstanding is what is still owed on them.
   const outstanding = view === 'due' ? totals?.due || 0 : totals?.balance || 0;
+  // Owed, the tile opens the unpaid invoices; paid ahead, the clients who paid
+  // beyond their invoices and every entry with them (ProjectLedger 'advance').
+  const ahead = outstanding < 0;
   return (
     <div style={{ maxWidth: '100%' }}>
       <RecordMoneyCard t={t} scoped logs={logs} onRecord={record} style={{ marginBottom: 12 }} labels={CLIENT_LABELS} />
@@ -140,9 +143,10 @@ export default function PartyLedger({ party = 'client', projectId = null, onOpen
         {/* The cash; TDS clients withheld (0124) settles what they owe too, and is said under it. */}
         <Stat icon={<ArrowDownLeft size={15} />} label="Received" value={money((totals?.credit || 0) - (totals?.tds || 0), 2)}
           sub={view === 'in' ? 'Showing credit only' : totals?.tds > 0.005 ? `+ ${money(totals.tds, 2)} TDS deducted` : undefined} onClick={() => flip('in')} />
-        <Stat icon={<Scale size={15} />} label={outstanding < 0 ? 'Received in Advance' : 'Outstanding'}
+        <Stat icon={<Scale size={15} />} label={ahead ? 'Received in Advance' : 'Outstanding'}
           value={money(Math.abs(outstanding), 2)} accent="var(--text-primary)"
-          sub={view === 'due' ? 'Showing unpaid invoices only' : undefined} onClick={() => flip('due')} />
+          sub={view === 'due' ? 'Showing unpaid invoices only' : view === 'advance' ? 'Showing what was paid in advance' : undefined}
+          onClick={() => flip(view === 'due' || view === 'advance' ? view : ahead ? 'advance' : 'due')} />
         <Stat icon={<Receipt size={15} />} label="GST on Invoices" value={money(totals?.tax || 0, 2)}
           sub={view === 'gst' ? 'Showing GST invoices only' : undefined} onClick={() => flip('gst')} />
         {/* Miscellaneous and Internal Purpose credits: listed, not counted against what clients owe. */}

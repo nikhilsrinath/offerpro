@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FOCUS_PARAM } from '../shell/focusTarget';
 import {
@@ -29,6 +29,7 @@ import { useToast } from '../shared/Toast';
 import { useProjectScope } from './projectScope';
 import { currencySymbol } from '../../shared/currency.js';
 import { isReceiptShare, linkedEntryOf } from '../../shared/invoiceReceipt.js';
+import { advanceRows } from './advanceRows.js';
 import { countOf } from '../../utils/plural';
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -428,7 +429,9 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
     const [sort, setSort] = useState(null);
     // The Type picked in the bar ('all', or a type as the Type column shows it).
     const [type, setType] = useState('all');
-    const narrowKey = (narrow ? [narrow.view, narrow.search, narrow.from, narrow.to].join('|') : '') + (sort ? `|${sort.key}:${sort.dir}` : '') + `|${type}`;
+    // The Status picked in the bar (the Client and Vendor ledgers): 'all', 'paid', 'partpaid', 'unpaid' or 'cancelled'.
+    const [status, setStatus] = useState('all');
+    const narrowKey = (narrow ? [narrow.view, narrow.search, narrow.from, narrow.to].join('|') : '') + (sort ? `|${sort.key}:${sort.dir}` : '') + `|${type}|${status}`;
     const [pager, setPager] = useState({ key: narrowKey, page: 1 });
     const page = pager.key === narrowKey ? pager.page : 1;
     const setPage = (n) => setPager({ key: narrowKey, page: n });
@@ -568,21 +571,57 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
             .reverse();
     }, [allocations, sources, project, company, general, projectsOf, only, billById, filtered, keep, party, partyId, sign]);
 
+    // Paid or not, as the Status column says it: [label, tone].
+    const statusOf = useCallback((r) => {
+        const { a, s } = r;
+        if (a.source_type === 'purchase_invoice') {
+            const b = billInfo[a.source_id];
+            if (!b) return ['-', 'mute'];
+            if (b.status === 'void') return ['Void', 'mute'];
+            if (b.status === 'paid') return ['Paid', 'up'];
+            return Number(b.amount_paid) > 0.009 ? ['Part Paid', 'warn'] : ['Unpaid', 'down'];
+        }
+        if (a.source_type === 'invoice') {
+            if (s?.void) return ['Cancelled', 'mute'];
+            if (!(s?.due > 0.005)) return ['Paid', 'up'];
+            return s.due < s.gross - 0.005 ? ['Part Paid', 'warn'] : ['Unpaid', 'down'];
+        }
+        if (a.source_type === 'expense' && s?.paid === false) return ['Unpaid', 'down'];
+        return ['Paid', 'up'];
+    }, [billInfo]);
+    // The Status picker's choice against a row's Status: Cancelled takes in a voided bill.
+    const statusMatches = useCallback((r) => {
+        if (status === 'all') return true;
+        const [label] = statusOf(r);
+        if (status === 'cancelled') return label === 'Cancelled' || label === 'Void';
+        return label === { paid: 'Paid', partpaid: 'Part Paid', unpaid: 'Unpaid' }[status];
+    }, [status, statusOf]);
+
     // What the filter bar keeps, with the balance carried again over just those rows.
     const nView = narrow?.view || 'all';
     const nSearch = (narrow?.search || '').trim().toLowerCase();
     const nFrom = narrow?.from || null;
     const nTo = narrow?.to || null;
     const shown = useMemo(() => {
-        if (nView === 'all' && !nSearch && !nFrom && !nTo && type === 'all') return rows;
+        if (nView === 'all' && !nSearch && !nFrom && !nTo && type === 'all' && status === 'all') return rows;
         let balance = 0;
-        return rows.slice().reverse()
-            .filter((r) => (!nFrom && !nTo) || inRange(r.s?.date, nFrom, nTo))
+        const dated = rows.slice().reverse()
+            .filter((r) => (!nFrom && !nTo) || inRange(r.s?.date, nFrom, nTo));
+        // 'advance': only the entries the advance came from. No receipt is marked
+        // as an advance, so each party's money is matched to their invoices
+        // (or bills) oldest first, as a ledger settles them: a receipt pays what
+        // is open, and what is left of it waits for the next invoice. Receipts
+        // still holding money at the end are the advance; with them go the
+        // invoices they paid and every other receipt on those invoices, so the
+        // balance carried over just these rows ends at what is held in advance.
+        const ahead = nView === 'advance' ? advanceRows(dated, sign) : null;
+        return dated
             .filter((r) => type === 'all' || String(kindOfRow(r)) === type)
-            // 'due': invoices still owed in part or whole; 'gst': invoices and bills carrying GST.
+            .filter(statusMatches)
             // 'due': invoices still owed, or bills still payable; 'gst': invoices
             // and bills carrying GST; 'other': salaries, Miscellaneous and Internal Purpose.
             .filter((r) => (nView === 'due' ? (r.a.source_type === 'invoice' || r.a.source_type === 'purchase_invoice') && (r.s?.due || 0) > 0.005
+                : nView === 'advance' ? ahead.has(r)
                 : nView === 'gst' ? (r.s?.tax || 0) > 0 && !r.s?.void
                 : nView === 'other' ? !!r.other
                     : nView === 'all' || r.credit === (nView === 'in')))
@@ -595,7 +634,7 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
                 return { ...r, balance };
             })
             .reverse();
-    }, [rows, nView, nSearch, nFrom, nTo, sign, type]);
+    }, [rows, nView, nSearch, nFrom, nTo, sign, type, status, statusMatches]);
     // The types the ledger has, for the Type picker.
     const types = useMemo(() => [...new Set(rows.map(kindOfRow).filter(Boolean).map(String))].sort((x, y) => x.localeCompare(y)), [rows]);
 
@@ -700,24 +739,6 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
         const full = Number(s.tax ?? s.gstShown) || 0;
         return s.gross > 0 ? full * (r.value / s.gross) : full;
     };
-    // Paid or not, as the Status column says it: [label, tone].
-    const statusOf = (r) => {
-        const { a, s } = r;
-        if (a.source_type === 'purchase_invoice') {
-            const b = billInfo[a.source_id];
-            if (!b) return ['-', 'mute'];
-            if (b.status === 'void') return ['Void', 'mute'];
-            if (b.status === 'paid') return ['Paid', 'up'];
-            return Number(b.amount_paid) > 0.009 ? ['Part Paid', 'warn'] : ['Unpaid', 'down'];
-        }
-        if (a.source_type === 'invoice') {
-            if (s?.void) return ['Cancelled', 'mute'];
-            if (!(s?.due > 0.005)) return ['Paid', 'up'];
-            return s.due < s.gross - 0.005 ? ['Part Paid', 'warn'] : ['Unpaid', 'down'];
-        }
-        if (a.source_type === 'expense' && s?.paid === false) return ['Unpaid', 'down'];
-        return ['Paid', 'up'];
-    };
     const projectText = (r) => (r.projects?.length ? r.projects.map((p) => p.code || p.name).join(', ') : 'General');
     const projectNameText = (r) => (r.projects?.length ? r.projects.map((p) => p.name || p.code).join(', ') : 'General');
 
@@ -771,7 +792,17 @@ export function ProjectLedger({ project = null, onOpen, onEdit, only, here, bill
             {type !== 'all' && !types.includes(type) && <option value={type}>{type}</option>}
         </select>
     );
-    const lead = toolbar ? <>{toolbar}{typePick}</> : null;
+    // The Status picker, on the Client and Vendor General Ledgers' filter bar.
+    const statusPick = toolbar && (only === 'sales' || party === 'vendor') && (
+        <select aria-label="Status" title="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="prod-select">
+            <option value="all">All statuses</option>
+            <option value="paid">Paid</option>
+            <option value="partpaid">Part Paid</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+    );
+    const lead = toolbar ? <>{toolbar}{typePick}{statusPick}</> : null;
     // With nothing to list, the page's filters stay over the message.
     const bare = (text) => (
         <div>
