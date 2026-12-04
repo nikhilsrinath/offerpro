@@ -5,27 +5,33 @@ import { useT } from '../../ui/edgeUtils';
 import { useToast } from '../../shared/Toast';
 import { orgStore } from '../../../services/orgStore';
 import {
-    PLATFORMS, platformOf, count, latestFigures, sumOf, change, monthLabel, accountLink, webLink, socialError,
+    PLATFORMS, platformOf, count, latestFigures, sumOf, change, monthKey, monthLabel, engagementRate, accountLink, webLink, socialError,
 } from './socialModel';
 import { useProjectRows, useSocialAccess } from './socialHooks';
-import { FormError, PlatformBadge } from './socialUi';
+import { FormError, PlatformBadge, PlatformNumbers } from './socialUi';
+import { MetricSheet } from './SocialAnalytics';
 
 /* ══════════════════════════════════════════════════════════════════════════
    Social › Overview › Our Accounts: the brand's own profiles on each
    platform (0125), a card each: the platform's mark, the handle, the latest
    followers from Analytics with the change on the month before, and Visit
-   Profile (a new tab). Competitors keep their handles on their own page.
+   Profile (a new tab). A click on the card opens the platform's numbers month
+   by month, the same figures as Analytics. Competitors have their own page.
    ══════════════════════════════════════════════════════════════════════════ */
 
 // The order the panel lists platforms in: as the platform list.
 const RANK = Object.fromEntries(PLATFORMS.map((p, i) => [p.id, i]));
 
-export default function SocialAccounts({ project, onOpen }) {
+export default function SocialAccounts({ project }) {
     const t = useT();
     const accounts = useProjectRows('social_accounts', project.id);
     const metrics = useProjectRows('social_metrics', project.id);
     const access = useSocialAccess(project);
     const [editing, setEditing] = useState(null);
+    // The account whose numbers are open, and the month being added or edited.
+    const [viewing, setViewing] = useState(null);
+    const [metric, setMetric] = useState(null);
+    const blankMonth = (platform) => ({ project_id: project.id, platform, period: monthKey(new Date()) });
 
     const rows = useMemo(() => [...accounts].sort((a, b) =>
         (RANK[a.platform] ?? 99) - (RANK[b.platform] ?? 99) || String(a.created_at).localeCompare(String(b.created_at))), [accounts]);
@@ -54,7 +60,8 @@ export default function SocialAccounts({ project, onOpen }) {
                 {rows.map((a) => (
                     <AccountCard key={a.id} account={a} figures={figuresOf(a)} month={month}
                         onEdit={access.edit ? () => setEditing(a) : null}
-                        onFigures={onOpen && access.edit ? () => onOpen('social-analytics') : null} />
+                        onOpen={() => setViewing(a)}
+                        onFigures={access.edit ? () => { setViewing(a); setMetric(blankMonth(a.platform)); } : null} />
                 ))}
                 {access.edit && rows.length === 0 && (
                     <button type="button" onClick={add} style={{
@@ -73,12 +80,25 @@ export default function SocialAccounts({ project, onOpen }) {
                 )}
             </div>
             {editing && <AccountSheet account={editing} access={access} onClose={() => setEditing(null)} />}
+            {/* The month's form takes the panel's place; closing it comes back to the panel. */}
+            {viewing && !metric && (
+                <Modal open onClose={() => setViewing(null)} width={900} title={`${viewing.handle || project.name} on ${platformOf(viewing.platform).label}`}
+                    footer={<><div style={{ flex: 1 }} /><Btn onClick={() => setViewing(null)}>Close</Btn></>}>
+                    <PlatformNumbers id={viewing.platform} when="Month"
+                        rows={metrics.filter((m) => m.platform === viewing.platform)
+                            .sort((a, b) => b.period.localeCompare(a.period))
+                            .map((m) => ({ ...m, when: monthLabel(m.period), engagement: engagementRate(m), source: m }))}
+                        onAdd={access.edit ? () => setMetric(blankMonth(viewing.platform)) : null}
+                        onEdit={access.edit ? setMetric : null} />
+                </Modal>
+            )}
+            {metric && <MetricSheet metric={metric} access={access} onClose={() => setMetric(null)} />}
         </Panel>
     );
 }
 
 /** One account: its platform's mark, the handle, followers and the month's change, and a way to the profile. */
-function AccountCard({ account, figures, month, onEdit, onFigures }) {
+function AccountCard({ account, figures, month, onOpen, onEdit, onFigures }) {
     const t = useT();
     const p = platformOf(account.platform);
     const link = accountLink(account);
@@ -86,16 +106,21 @@ function AccountCard({ account, figures, month, onEdit, onFigures }) {
     const diff = change(followers, figures?.before?.followers);
     const rising = diff && !diff.startsWith('-');
     const name = account.handle || (link ? link.replace(/^https?:\/\/(www\.)?/i, '') : p.label);
+    // The whole card opens the numbers; its own buttons and link keep their clicks.
+    const onCard = (e) => { if (!e.target.closest('a, button')) onOpen(); };
     return (
-        <div style={{
-            minWidth: 0, borderRadius: 12, padding: 14, display: 'grid', gap: 14, alignContent: 'space-between',
+        <div onClick={onCard} style={{
+            cursor: 'pointer', minWidth: 0, borderRadius: 12, padding: 14, display: 'grid', gap: 14, alignContent: 'space-between',
             border: '1px solid ' + t.line,
             background: `linear-gradient(135deg, ${p.color}${t.isDark ? '2e' : '14'} 0%, ${t.card} 65%)`,
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                 <PlatformBadge id={account.platform} size={40} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                    <div title={name} style={{ fontSize: 14, fontWeight: 650, color: t.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div>
+                    <button type="button" onClick={onOpen} title={name} aria-label={`${name} on ${p.label}: numbers by month`} style={{
+                        display: 'block', maxWidth: '100%', padding: 0, border: 0, background: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer',
+                        fontSize: 14, fontWeight: 650, color: t.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                    }}>{name}</button>
                     <div style={{ fontSize: 11.5, color: t.faint }}>{p.label}</div>
                 </div>
                 {onEdit && (

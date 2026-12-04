@@ -74,7 +74,7 @@ export default function SocialOverview({ project, onOpen }) {
     if (empty) {
         return (
             <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-            <SocialAccounts project={project} onOpen={onOpen} />
+            <SocialAccounts project={project} />
             <Panel>
                 <Empty icon={Sparkles} title="Start this project's social plan" action={<Row gap={8} wrap style={{ justifyContent: 'center' }}>
                     <Btn primary onClick={() => onOpen('social-calendar')}>Plan the first post</Btn>
@@ -89,7 +89,7 @@ export default function SocialOverview({ project, onOpen }) {
 
     return (
         <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-            <SocialAccounts project={project} onOpen={onOpen} />
+            <SocialAccounts project={project} />
             <StatBand items={stats} />
             <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>
                 <Panel title="Coming up" note="Next 14 days" actions={<Btn size="sm" onClick={() => onOpen('social-calendar')}>Calendar</Btn>}>

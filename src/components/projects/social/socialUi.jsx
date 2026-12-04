@@ -1,7 +1,8 @@
 import React, { useContext } from 'react';
 import { Instagram, Facebook, Linkedin, Youtube, MessageCircle, Store, AtSign, Pin, Globe } from 'lucide-react';
+import { Btn, Table, Td, Tr, Muted } from '../../ui/edge';
 import { useT, MONO, InDrawer } from '../../ui/edgeUtils';
-import { PLATFORMS, platformOf } from './socialModel';
+import { PLATFORMS, platformOf, count } from './socialModel';
 
 /* ══════════════════════════════════════════════════════════════════════════
    The marks and form pieces the Social pages share (their hooks are in
@@ -85,6 +86,42 @@ export function PlatformChips({ value = [], onChange, options = PLATFORMS.map((p
                     </button>
                 );
             })}
+        </div>
+    );
+}
+
+/**
+ * One platform's numbers over time, with Add Numbers beside its name and Edit
+ * on each row. Each row: { when, followers, posts, engagement, source };
+ * onEdit gets the row's source. Without onAdd and onEdit it is read-only.
+ */
+export function PlatformNumbers({ id, when, rows, onAdd, onEdit }) {
+    const t = useT();
+    const p = platformOf(id);
+    return (
+        <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <PlatformBadge id={id} size={24} />
+                <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: t.text }}>{p.label}</span>
+                {onAdd && <Btn size="sm" onClick={onAdd} aria-label={`Add ${p.label} numbers`}>+ Add Numbers</Btn>}
+            </div>
+            {rows.length === 0 ? <Muted>No numbers yet.</Muted> : (
+                <Table cols={[
+                    { key: 'w', label: when }, { key: 'f', label: 'Followers', align: 'right' },
+                    { key: 'p', label: 'Posts / month', align: 'right' }, { key: 'e', label: 'Engagement', align: 'right' },
+                    ...(onEdit ? [{ key: 'x', label: '', align: 'right' }] : []),
+                ]}>
+                    {rows.map((r, i) => (
+                        <Tr key={i}>
+                            <Td nowrap>{r.when}</Td>
+                            <Td align="right">{count(r.followers)}</Td>
+                            <Td align="right">{count(r.posts)}</Td>
+                            <Td align="right">{r.engagement == null ? '-' : `${Number(r.engagement).toFixed(2)}%`}</Td>
+                            {onEdit && <Td align="right"><Btn size="sm" onClick={() => onEdit(r.source)} aria-label={`Edit ${r.when}`}>Edit</Btn></Td>}
+                        </Tr>
+                    ))}
+                </Table>
+            )}
         </div>
     );
 }

@@ -110,7 +110,8 @@ export default function SocialAnalytics({ project }) {
     );
 }
 
-function MetricSheet({ metric, access, onClose }) {
+/** One platform's figures for one month (Overview's account panels open it too). */
+export function MetricSheet({ metric, access, onClose }) {
     const toast = useToast();
     const isEdit = !!metric.id;
     const [form, setForm] = useState(() => ({
