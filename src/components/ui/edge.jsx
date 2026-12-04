@@ -713,7 +713,7 @@ export function TableBar({ lead, actions }) {
 export function TableTitle({ children, note }) {
     const t = useT();
     return (
-        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10, minWidth: 0, padding: '0 4px', whiteSpace: 'nowrap' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10, minWidth: 0, padding: '0 4px', lineHeight: '32px', whiteSpace: 'nowrap' }}>
             <span style={{ fontSize: 13, color: t.text, fontWeight: 600, letterSpacing: '-0.005em' }}>{titleCaseNode(children)}</span>
             {note && <span style={{ fontSize: 11.5, color: t.faint, overflow: 'hidden', textOverflow: 'ellipsis' }}>{note}</span>}
         </span>
