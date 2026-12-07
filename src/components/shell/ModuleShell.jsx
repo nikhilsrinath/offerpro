@@ -162,10 +162,13 @@ export default function ModuleShell({
     const [menu, setMenu] = useState(null);
     const [logsOpen, setLogsOpen] = useState(false);
     useFocusTarget(navigate);
-    // On a tablet (1024px and under) the rail stays a strip of icons even when
-    // pinned open: its labels would take a quarter of the screen. Desktop
-    // keeps the person's choice.
-    const tablet = winW <= 1024;
+    // On a tablet (1024px and under, or a touch screen up to 1366px: an iPad
+    // on its side) the rail stays a strip of icons even when pinned open: its
+    // labels would take a quarter of the screen. A computer with a mouse keeps
+    // the person's choice at any width.
+    const touchTablet = winW <= 1366 && typeof window !== 'undefined'
+        && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
+    const tablet = winW <= 1024 || touchTablet;
     const rail = railSlot || (railPinned && !tablet) || hoverRail;
     const [slotEl, setSlotEl] = useState(null);
     // Rail items with a sub-list (Projects → each project), open or shut.

@@ -1537,35 +1537,24 @@
   .edge-shell main .edge-panel-head { flex-wrap: wrap; row-gap: 8px; }
   .edge-shell main .edge-panel-head .edge-btn { flex-shrink: 0; }
 
-  /* Today's figures: the line under a figure ("₹74,77,100.00 in · ₹28,02,236.00
-     out") wraps instead of being cut short. */
-  .edge-shell main .td-fig > span:last-child { white-space: normal !important; overflow: visible !important; }
-  /* …and the figure itself a size smaller, the same as the other pages' tiles,
+  /* Today's figures (the note under each wraps on every touch screen, below):
+     the figure itself a size smaller, the same as the other pages' tiles,
      so a figure in crores fits a half-width tile on a 360px phone. */
   .edge-shell main .td-fig { padding: 12px !important; }
   .edge-shell main .td-fig > span:nth-child(2) { font-size: 17px !important; }
 
-  /* Dashboard widgets that pair a figure with a chart (Cash Flow and the like):
-     the figure on top, the chart under it, so the figure is not cut short. */
-  .edge-shell main .w-duo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .edge-shell main .w-duo-side { min-height: 72px; }
-  .edge-shell main .w-duo-stat .w-legend { margin-top: 8px; flex-direction: row; gap: 14px; }
 }
 
 /* ── Phone and tablet (up to 1024px) ─────────────────────────────────────── */
 @media (max-width: 1024px) {
-  /* A row of options (All · Planned · Active · On Hold …, All Time · This
-     Month …) wider than the screen swipes inside its own frame, instead of
-     pushing the whole page sideways. */
-  .edge-shell main .edge-segbar { max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  .edge-shell main .edge-segbar::-webkit-scrollbar { display: none; }
-  .edge-shell main .edge-segbar > .edge-seg { flex-shrink: 0; }
-
-  /* Social pages: one column the width of the screen. Without it the column
-     grew to fit the platform filter, and every card under it ran off the edge. */
-  .edge-shell main .soc-page { grid-template-columns: minmax(0, 1fr); }
+  /* Dashboard widgets that pair a figure with a chart (Revenue, Cash Flow and
+     the like): the figure on top, the chart under it, so "₹1,08,900.00" is not
+     cut to "₹1,08,90…" in half a widget. (Widgets are measured, not given
+     desktop heights, at this width, so a taller widget is laid out whole.) */
+  .edge-shell main .w-duo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .edge-shell main .w-duo-side { min-height: 72px; }
+  .edge-shell main .w-duo-stat .w-legend { margin-top: 8px; flex-direction: row; gap: 14px; }
 }
-
 
 /* ── Touch screens: small buttons answer a finger, look unchanged ──────────
    A column's "⋯" menu (22px) and the Portfolio's stacked sort arrows (16×11)
@@ -1577,4 +1566,22 @@
   .edge-shell .edge-menu-trigger::after { content: ''; position: absolute; inset: -5px; }
   .edge-shell .edge-sort:first-child::after { content: ''; position: absolute; inset: -8px -8px 0; }
   .edge-shell .edge-sort:last-child::after { content: ''; position: absolute; inset: 0 -8px -8px; }
+}
+
+/* ── Phones, tablets, and touch screens up to 1366px (an iPad on its side) ──
+   The same rules as up to 1024px where a wider touch screen needs them too;
+   a computer with a mouse never meets this block. */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) and (max-width: 1366px) {
+  /* A row of options (All · Planned · Active · On Hold …, All Time · This
+     Month …) wider than the screen swipes inside its own frame, instead of
+     pushing the whole page sideways. */
+  .edge-shell main .edge-segbar { max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .edge-shell main .edge-segbar::-webkit-scrollbar { display: none; }
+  .edge-shell main .edge-segbar > .edge-seg { flex-shrink: 0; }
+  /* Social pages: one column the width of the screen. Without it the column
+     grew to fit the platform filter, and every card under it ran off the edge. */
+  .edge-shell main .soc-page { grid-template-columns: minmax(0, 1fr); }
+  /* Today's figures: the note under a figure ("₹74,77,100.00 in · ₹28,02,236.00
+     out, all time") wraps instead of being cut short. */
+  .edge-shell main .td-fig > span:last-child { white-space: normal !important; overflow: visible !important; }
 }
