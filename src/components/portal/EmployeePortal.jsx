@@ -215,7 +215,7 @@ export default function EmployeePortal() {
   const outAt = today?.check_out;
 
   return frame(
-      <div style={{ height: '100vh', display: 'flex', overflow: 'hidden', background: t.shell }}>
+      <div className="emp-portal-frame" style={{ height: '100vh', display: 'flex', overflow: 'hidden', background: t.shell }}>
         {/* ── rail ───────────────────────────────────────────────────────── */}
         {!mobile && (
           <RailIsland t={rt} open={!narrow} label="Portal navigation" widths={{ open: 244, shut: 80 }}>

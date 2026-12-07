@@ -15541,3 +15541,27 @@ html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"
 @keyframes wb-spin { to { transform: rotate(360deg); } }
 .wb-spin { animation: wb-spin 0.9s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .wb-spin { animation: none; } }
+
+/* ── Phones and tablets: the page fits the part of the screen that shows ─────
+   A phone browser's own bars (address bar, tab bar) cover part of the screen,
+   but 100vh measures the screen as if they were hidden. The app frame was that
+   tall, so its foot (the module bar: Team, Documents, Finance, More) sat under
+   the browser's bottom bar and could not be reached, and a tall dialog's
+   buttons could be cut off the same way. 100dvh is the part actually showing;
+   a browser that does not know it keeps the 100vh above. Touch screens and
+   widths up to 1024px only: on a computer the two are the same height. */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  .app-layout { min-height: 100dvh; }
+  .main-content { height: 100dvh; }
+  .app-loading { height: 100dvh; }
+  .emp-portal-frame { height: 100dvh !important; }
+
+  .img-editor-modal,
+  .customer-modal,
+  .prod-modal { max-height: 90dvh; }
+}
+@media (max-width: 640px) {
+  .prod-modal { max-height: 94dvh; }
+  .img-editor-modal { max-height: 100dvh; }
+  .rp-modal { max-height: 85dvh; }
+}
