@@ -45,7 +45,7 @@ export default function Launches({ project }) {
     const newBtn = access.edit && <Btn primary onClick={() => setEditing(blank())}>New launch</Btn>;
 
     return (
-        <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+        <div className="soc-page" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             {rows.length === 0 ? (
                 <div>
                     <TableBar lead={typePick} actions={newBtn} />

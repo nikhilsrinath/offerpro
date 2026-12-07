@@ -73,7 +73,7 @@ export default function SocialOverview({ project, onOpen }) {
 
     if (empty) {
         return (
-            <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+            <div className="soc-page" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <SocialAccounts project={project} />
             <Panel>
                 <Empty icon={Sparkles} title="Start this project's social plan" action={<Row gap={8} wrap style={{ justifyContent: 'center' }}>
@@ -88,7 +88,7 @@ export default function SocialOverview({ project, onOpen }) {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+        <div className="soc-page" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <SocialAccounts project={project} />
             <StatBand items={stats} />
             <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>

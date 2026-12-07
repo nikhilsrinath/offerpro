@@ -94,7 +94,7 @@ export function Panel({ children, title, note, actions, pad = 0, style }) {
             background: t.card, overflow: 'clip', display: 'flow-root', minWidth: 0, ...style,
         }}>
             {(title || actions) && (
-                <header style={{
+                <header className="edge-panel-head" style={{
                     display: 'flex', alignItems: 'center', gap: 10, borderBottom: hasBody ? '1px solid ' + t.line : 'none',
                     ...(drawer ? { padding: '12px 20px', background: t.panelAlt } : { padding: '10px 14px' }),
                 }}>
@@ -190,7 +190,7 @@ export function Seg({ value, onChange, options, size = 'md', label: groupLabel }
         el?.focus();
     };
     return (
-        <div role="radiogroup" aria-label={groupLabel} onKeyDown={onKeyDown} style={{
+        <div role="radiogroup" aria-label={groupLabel} onKeyDown={onKeyDown} className="edge-segbar" style={{
             display: 'inline-flex', alignItems: 'center', gap: 2, height: h,
             padding: 2, boxSizing: 'border-box', border: '1px solid ' + t.line, borderRadius: 8, background: t.panelAlt,
         }}>

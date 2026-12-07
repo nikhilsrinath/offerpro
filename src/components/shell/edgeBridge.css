@@ -1509,5 +1509,72 @@
   /* A dashboard card's row of figures (received · paid out · net): two to a
      line, so an amount in lakhs is not cut off in a third of the card. */
   .edge-shell main .ov-figrow { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important; }
+
+  /* 2026-12-07 phone pass ─────────────────────────────────────────────── */
+
+  /* The page's name in the top bar: beside the four round buttons it had
+     134px, so "Client General Ledger" read "Client General Le…". A long name
+     now takes a second line (two fit in the 50px bar); a short one is as it was. */
+  .edge-shell > div > header > div > :is(h1, h2) {
+    white-space: normal !important; font-size: 14px !important; line-height: 1.2 !important;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere;
+  }
+
+  /* A ledger's totals two to a row, as the other pages' headline tiles: the
+     icon chip makes way so a figure in crores still fits whole. */
+  .edge-shell main .prod-stats--top { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .edge-shell main .prod-stats--top .prod-stat { padding: 12px !important; }
+  .edge-shell main .prod-stats--top .prod-stat-icon { display: none !important; }
+  .edge-shell main .prod-stats--top .prod-stat-value { font-size: 15.5px !important; }
+
+  /* The ledger's Logs button: a whole line of its own, not a box alone under
+     the two Record buttons. */
+  .edge-shell main .gl-record .gl-logs-btn { flex: 1 1 100% !important; flex-direction: row !important; gap: 8px !important; padding: 10px 12px !important; }
+
+  /* A card's title bar (Custom Templates and the like): its buttons take the
+     next line when they do not fit, instead of being squeezed until "New
+     template" is cut. */
+  .edge-shell main .edge-panel-head { flex-wrap: wrap; row-gap: 8px; }
+  .edge-shell main .edge-panel-head .edge-btn { flex-shrink: 0; }
+
+  /* Today's figures: the line under a figure ("₹74,77,100.00 in · ₹28,02,236.00
+     out") wraps instead of being cut short. */
+  .edge-shell main .td-fig > span:last-child { white-space: normal !important; overflow: visible !important; }
+  /* …and the figure itself a size smaller, the same as the other pages' tiles,
+     so a figure in crores fits a half-width tile on a 360px phone. */
+  .edge-shell main .td-fig { padding: 12px !important; }
+  .edge-shell main .td-fig > span:nth-child(2) { font-size: 17px !important; }
+
+  /* Dashboard widgets that pair a figure with a chart (Cash Flow and the like):
+     the figure on top, the chart under it, so the figure is not cut short. */
+  .edge-shell main .w-duo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .edge-shell main .w-duo-side { min-height: 72px; }
+  .edge-shell main .w-duo-stat .w-legend { margin-top: 8px; flex-direction: row; gap: 14px; }
 }
 
+/* ── Phone and tablet (up to 1024px) ─────────────────────────────────────── */
+@media (max-width: 1024px) {
+  /* A row of options (All · Planned · Active · On Hold …, All Time · This
+     Month …) wider than the screen swipes inside its own frame, instead of
+     pushing the whole page sideways. */
+  .edge-shell main .edge-segbar { max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .edge-shell main .edge-segbar::-webkit-scrollbar { display: none; }
+  .edge-shell main .edge-segbar > .edge-seg { flex-shrink: 0; }
+
+  /* Social pages: one column the width of the screen. Without it the column
+     grew to fit the platform filter, and every card under it ran off the edge. */
+  .edge-shell main .soc-page { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* ── Touch screens: small buttons answer a finger, look unchanged ──────────
+   A column's "⋯" menu (22px) and the Portfolio's stacked sort arrows (16×11)
+   are drawn small; an invisible margin around each takes the tap. Nothing
+   moves, and a mouse never meets this. */
+@media (hover: none) and (pointer: coarse) {
+  .edge-shell .edge-menu-trigger,
+  .edge-shell .edge-sort { position: relative; }
+  .edge-shell .edge-menu-trigger::after { content: ''; position: absolute; inset: -5px; }
+  .edge-shell .edge-sort:first-child::after { content: ''; position: absolute; inset: -8px -8px 0; }
+  .edge-shell .edge-sort:last-child::after { content: ''; position: absolute; inset: 0 -8px -8px; }
+}
