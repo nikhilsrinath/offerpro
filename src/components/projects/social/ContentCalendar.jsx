@@ -95,7 +95,7 @@ export default function ContentCalendar({ project }) {
     const statuses = postStatusesFor(project, posts.map((p) => p.status));
 
     return (
-        <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+        <div className="soc-page" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <Toolbar right={(
                 <Row gap={8}>
                     {history
@@ -358,7 +358,7 @@ function History({ posts, platforms, range, onOpen }) {
     );
 
     return (
-        <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+        <div className="soc-page" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <Panel>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: 14 }}>
                     <div style={{ minWidth: 150 }}>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-    clampRect, compact, firstFit, pack, readingOrder, shift as shiftRect, bottom, colsFor,
+    clampRect, compact, firstFit, landing, pack, readingOrder, shift as shiftRect, bottom, colsFor,
 } from './freeGridEngine';
 import './freeGrid.css';
 
@@ -185,12 +185,16 @@ export default function FreeGrid({
             offX: e.clientX - ib.left, offY: e.clientY - ib.top,
             startLeft: ib.left - box0.left, startTop: ib.top - box0.top,
             startW: ib.width, startH: ib.height, rects: null, key: '', active: false,
+            dir: 0, // which way the pointer last travelled: -1 up, 1 down
         };
         const html = document.documentElement;
         const busy = ['fg-busy', mode === 'move' ? 'fg-busy-move' : `fg-busy-${mode}`];
 
         const step = (ev) => {
-            if (ev) { g.cx = ev.clientX; g.cy = ev.clientY; }
+            if (ev) {
+                if (Math.abs(ev.clientY - g.cy) >= 2) g.dir = Math.sign(ev.clientY - g.cy);
+                g.cx = ev.clientX; g.cy = ev.clientY;
+            }
             if (!g.active) {
                 if (Math.hypot(g.cx - g.sx, g.cy - g.sy) < 5) return;
                 g.active = true;
@@ -220,6 +224,7 @@ export default function FreeGrid({
                 ghost = { left: g.startLeft, top: g.startTop, w, h };
             }
             rect = clampRect(rect, m.cols, it?.min, it?.max);
+            if (mode === 'move') rect = landing(baseRects, rect);
             const key = `${rect.x},${rect.y},${rect.w},${rect.h}`;
             if (key !== g.key) {
                 g.key = key;
@@ -231,7 +236,9 @@ export default function FreeGrid({
 
         /* Near the top or bottom of the scrolling area the page scrolls by
            itself, so a widget can be carried to rows that are out of view
-           (the top row once the page has been scrolled down). */
+           (the top row once the page has been scrolled down). It only scrolls
+           the way the pointer is heading: a widget picked up near the bottom
+           of the screen and pulled upward must not send the page downward. */
         const scroller = scrollParentOf(grid);
         let raf = 0;
         const autoScroll = () => {
@@ -243,8 +250,8 @@ export default function FreeGrid({
             const top = Math.max(view.top, 0);
             const bot = Math.min(view.bottom, window.innerHeight);
             let dy = 0;
-            if (g.cy < top + EDGE) dy = -Math.ceil(((top + EDGE - g.cy) / EDGE) * MAX_SPEED);
-            else if (g.cy > bot - EDGE) dy = Math.ceil(((g.cy - (bot - EDGE)) / EDGE) * MAX_SPEED);
+            if (g.dir < 0 && g.cy < top + EDGE) dy = -Math.ceil(((top + EDGE - g.cy) / EDGE) * MAX_SPEED);
+            else if (g.dir > 0 && g.cy > bot - EDGE) dy = Math.ceil(((g.cy - (bot - EDGE)) / EDGE) * MAX_SPEED);
             if (!dy) return;
             dy = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, dy));
             if (scroller === window) window.scrollBy(0, dy); else scroller.scrollTop += dy;

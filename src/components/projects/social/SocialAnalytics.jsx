@@ -60,7 +60,7 @@ export default function SocialAnalytics({ project }) {
     const blank = () => ({ project_id: project.id, platform: platform || used[0] || 'instagram', period: monthKey(new Date()) });
 
     return (
-        <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+        <div className="soc-page" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <Toolbar right={access.edit && <Btn primary onClick={() => setEditing(blank())}>Add figures</Btn>}>
                 <Select aria-label="Platform" value={platform} onChange={(e) => setPlatform(e.target.value)} style={{ width: 190 }}>
                     <option value="">All platforms</option>
@@ -110,7 +110,8 @@ export default function SocialAnalytics({ project }) {
     );
 }
 
-function MetricSheet({ metric, access, onClose }) {
+/** One platform's figures for one month (Overview's account panels open it too). */
+export function MetricSheet({ metric, access, onClose }) {
     const toast = useToast();
     const isEdit = !!metric.id;
     const [form, setForm] = useState(() => ({

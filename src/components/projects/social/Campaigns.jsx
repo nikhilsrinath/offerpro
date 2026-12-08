@@ -60,7 +60,7 @@ export default function Campaigns({ project }) {
     const newBtn = access.edit && <Btn primary onClick={() => setEditing(blank())}>New campaign</Btn>;
 
     return (
-        <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+        <div className="soc-page" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
             <StatBand items={stats} />
             {rows.length === 0 ? (
                 <div>

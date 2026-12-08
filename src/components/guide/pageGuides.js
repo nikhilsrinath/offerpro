@@ -336,7 +336,7 @@ export const GUIDES = {
     'project:social-competitors': {
         title: 'Competitors',
         body: 'The accounts you measure yourself against, with their numbers over time.',
-        steps: ['Add a competitor and their handles.', 'Note their numbers now and then.', 'Compare them with yours, platform by platform.'],
+        steps: ['Add a competitor with their website and social media.', 'Click one to open its profile.', 'Use Add Numbers there to track each platform over time.'],
     },
     'project:social-campaigns': {
         title: 'Campaigns',

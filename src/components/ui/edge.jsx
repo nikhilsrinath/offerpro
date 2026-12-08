@@ -94,7 +94,7 @@ export function Panel({ children, title, note, actions, pad = 0, style }) {
             background: t.card, overflow: 'clip', display: 'flow-root', minWidth: 0, ...style,
         }}>
             {(title || actions) && (
-                <header style={{
+                <header className="edge-panel-head" style={{
                     display: 'flex', alignItems: 'center', gap: 10, borderBottom: hasBody ? '1px solid ' + t.line : 'none',
                     ...(drawer ? { padding: '12px 20px', background: t.panelAlt } : { padding: '10px 14px' }),
                 }}>
@@ -190,7 +190,7 @@ export function Seg({ value, onChange, options, size = 'md', label: groupLabel }
         el?.focus();
     };
     return (
-        <div role="radiogroup" aria-label={groupLabel} onKeyDown={onKeyDown} style={{
+        <div role="radiogroup" aria-label={groupLabel} onKeyDown={onKeyDown} className="edge-segbar" style={{
             display: 'inline-flex', alignItems: 'center', gap: 2, height: h,
             padding: 2, boxSizing: 'border-box', border: '1px solid ' + t.line, borderRadius: 8, background: t.panelAlt,
         }}>
@@ -713,7 +713,7 @@ export function TableBar({ lead, actions }) {
 export function TableTitle({ children, note }) {
     const t = useT();
     return (
-        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10, minWidth: 0, padding: '0 4px', whiteSpace: 'nowrap' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10, minWidth: 0, padding: '0 4px', lineHeight: '32px', whiteSpace: 'nowrap' }}>
             <span style={{ fontSize: 13, color: t.text, fontWeight: 600, letterSpacing: '-0.005em' }}>{titleCaseNode(children)}</span>
             {note && <span style={{ fontSize: 11.5, color: t.faint, overflow: 'hidden', textOverflow: 'ellipsis' }}>{note}</span>}
         </span>
